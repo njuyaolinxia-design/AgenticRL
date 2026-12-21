@@ -1,5 +1,7 @@
 # Agentic RL 可靠性源码导读
 
+[在线学习](https://njuyaolinxia-design.github.io/AgenticRL/) · [verl 入门](https://njuyaolinxia-design.github.io/AgenticRL/docs/frameworks/verl/intro/) · [Uni-Agent 入门](https://njuyaolinxia-design.github.io/AgenticRL/docs/frameworks/uni-agent/intro/) · [技术博客](https://njuyaolinxia-design.github.io/AgenticRL/blog/) · [学习路线](LEARNING_PATHS.md)
+
 2026-12-21 · [源码拉取脚本](fetch_sources.py) · [完整提交与子模块版本](frameworks.lock.json) · [验证记录与复现](CHECKS.md)
 
 先看一个实际问题。**一个 prompt 采样四次，已成功两次，Driver 这时退出。重启后要重新跑几次？** 这取决于采样队列里保存了什么，以及恢复端能否识别已完成的会话。只看模型的 `global_step` 无法回答这个问题。
