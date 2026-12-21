@@ -1,0 +1,146 @@
+{
+  "snapshot_date": "2026-12-21",
+  "repositories": [
+    {
+      "path": "frameworks/AReaL",
+      "url": "https://github.com/areal-project/AReaL.git",
+      "commit": "0d9916e5d8ea43917793aec2e192a679d79e243f",
+      "commit_time": "2026-12-20T22:08:47+08:00",
+      "shallow": true,
+      "ref": "main"
+    },
+    {
+      "path": "frameworks/Belayer",
+      "url": "https://github.com/Zhou-jiecheng/Belayer.git",
+      "commit": "9102256a10741f74727b3e9e6e5826a11295a72c",
+      "commit_time": "2026-07-10T21:25:14+08:00",
+      "shallow": true,
+      "ref": "main",
+      "submodules": [
+        {
+          "path": "frameworks/Belayer/docker-full-checkpoint",
+          "url": "https://github.com/Zhou-jiecheng/docker-full-checkpoint.git",
+          "commit": "dbafe57a3804ea56dd94d9ee59288f31773d3081",
+          "commit_time": "2026-07-10T21:20:23+08:00",
+          "shallow": true
+        }
+      ]
+    },
+    {
+      "path": "frameworks/OpenRLHF",
+      "url": "https://github.com/OpenRLHF/OpenRLHF.git",
+      "commit": "69686e5d108af8dfa7f8bcdbd9b5f741b1591a71",
+      "commit_time": "2026-12-17T13:22:03+08:00",
+      "shallow": true,
+      "ref": "main"
+    },
+    {
+      "path": "frameworks/ROLL",
+      "url": "https://github.com/alibaba/ROLL.git",
+      "commit": "344f0838734a18def8f60a27e4b965b63cca9afe",
+      "commit_time": "2026-12-09T15:45:49+08:00",
+      "shallow": true,
+      "ref": "main",
+      "lfs_pointers_only": [
+        "data/geneval/test.jsonl",
+        "data/geneval/train.jsonl",
+        "data/geo3k/test.parquet",
+        "data/geo3k/train.parquet",
+        "data/ocr/test.json",
+        "data/ocr/train.json"
+      ],
+      "submodules": [
+        {
+          "path": "frameworks/ROLL/third_party/webshop-minimal",
+          "url": "https://github.com/ZihanWang314/webshop-minimal.git",
+          "commit": "ec82552d2458efb486701b138c9d038e1759489c",
+          "commit_time": "2025-05-07T23:35:45-07:00",
+          "shallow": true
+        }
+      ]
+    },
+    {
+      "path": "frameworks/TransferQueue",
+      "url": "https://github.com/Ascend/TransferQueue.git",
+      "commit": "b6baf34eec35038564dfee47fdf5bc93827aee78",
+      "commit_time": "2026-11-06T08:39:01+08:00",
+      "shallow": true,
+      "ref": "v0.1.12"
+    },
+    {
+      "path": "frameworks/agent-lightning",
+      "url": "https://github.com/microsoft/agent-lightning.git",
+      "commit": "3c7741de4d2e5cc67878c28ac2b1f9729bd2b739",
+      "commit_time": "2026-12-18T09:04:51+00:00",
+      "shallow": true,
+      "ref": "main"
+    },
+    {
+      "path": "frameworks/laminar",
+      "url": "https://github.com/verl-project/laminar.git",
+      "commit": "350326063e87175cbdea05ec96534142f4e0798c",
+      "commit_time": "2026-11-26T22:44:35-08:00",
+      "shallow": true,
+      "ref": "main"
+    },
+    {
+      "path": "frameworks/rllm",
+      "url": "https://github.com/rllm-org/rllm.git",
+      "commit": "61cbf29be16c91f6dd8ae1fde97a248904c5f4c4",
+      "commit_time": "2026-12-17T19:05:30-08:00",
+      "shallow": true,
+      "ref": "main"
+    },
+    {
+      "path": "frameworks/slime",
+      "url": "https://github.com/THUDM/slime.git",
+      "commit": "7acc88139631af1678dddb2abf7430c29135d26e",
+      "commit_time": "2026-12-18T11:57:19+08:00",
+      "shallow": true,
+      "ref": "main"
+    },
+    {
+      "path": "frameworks/uni-agent",
+      "url": "https://github.com/verl-project/uni-agent.git",
+      "commit": "e7e5ddf276a1df761e62083d4686581669c9e12a",
+      "commit_time": "2026-12-20T18:55:05+08:00",
+      "shallow": true,
+      "ref": "main",
+      "submodules": [
+        {
+          "path": "frameworks/uni-agent/verl",
+          "url": "https://github.com/verl-project/verl.git",
+          "commit": "769b3e600203af5257caad7b7cdb4588b75e4e2e",
+          "commit_time": "2026-12-02T17:36:33+08:00",
+          "shallow": true,
+          "submodules": [
+            {
+              "path": "frameworks/uni-agent/verl/recipe",
+              "url": "https://github.com/verl-project/verl-recipe.git",
+              "commit": "e7f889574b8301cc0f0fc1d57c6d67f31ffeb689",
+              "commit_time": "2026-04-20T16:14:07+08:00",
+              "shallow": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "frameworks/verl",
+      "url": "https://github.com/verl-project/verl.git",
+      "commit": "c147f560992eda47e4b599f20d536b63c51d23a4",
+      "commit_time": "2026-12-21T10:01:42+08:00",
+      "shallow": true,
+      "ref": "main",
+      "submodules": [
+        {
+          "path": "frameworks/verl/recipe",
+          "url": "https://github.com/verl-project/verl-recipe.git",
+          "commit": "e7f889574b8301cc0f0fc1d57c6d67f31ffeb689",
+          "commit_time": "2026-04-20T16:14:07+08:00",
+          "shallow": true
+        }
+      ]
+    }
+  ]
+}
