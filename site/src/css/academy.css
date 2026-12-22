@@ -110,7 +110,7 @@ button.arl-link:disabled{opacity:.5;text-decoration:none}
 .stamp-head h2{font-size:36px}
 .stamp-head .arl-track{display:none}
 .stamp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;margin:24px 0}
-.stamp-grid a{display:flex;gap:10px;flex-direction:column;align-items:center;color:var(--muted)}
+.stamp-grid a,.stamp-grid button{display:flex;gap:10px;flex-direction:column;align-items:center;color:var(--muted)}
 .arl-stamp{display:inline-block;flex-shrink:0;width:2.42em;height:2.42em;padding:.08em;text-align:center;border:3px double currentColor;border-radius:9px;color:var(--muted);font:700 28px/1 var(--serif);letter-spacing:.02em;opacity:.55;box-shadow:0 0 0 1px currentColor}
 .arl-stamp.earned{color:var(--red);opacity:1;transform:rotate(-5deg)}
 @keyframes stamp-in{0%{transform:rotate(6deg) scale(1.5);opacity:0}85%{transform:rotate(-5deg) scale(.95)}}
@@ -378,3 +378,23 @@ button.arl-danger{color:var(--red);font-weight:bold}
 }
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Each acquired seal is a short, optional review. */
+.stamp-grid button small{color:var(--red)}
+.stamp-grid :is(a,button):hover small{text-decoration:underline;text-underline-offset:4px}
+.seal-done{margin:0 0 14px}
+.seal-title,.seal-links{display:flex;gap:18px;align-items:center}
+.seal-title{border-block:1px solid var(--line);margin:20px 0;padding:20px 0}
+.seal-title small{color:var(--muted);letter-spacing:.12em}
+.seal-title h2{margin:4px 0 0;font-size:21px;text-wrap:balance;line-height:1.6}
+.seal-title h2:focus{outline:0}
+.seal-review p{font-size:17px;line-height:1.95;margin-bottom:12px}
+.seal-review button[aria-expanded=true] svg{transform:rotate(180deg)}
+#seal-answer{background:var(--wash);margin-top:12px;border-left:2px solid var(--jade);padding:12px 16px;font-size:15px}
+.seal-links{flex-wrap:wrap;gap:8px 15px;justify-content:space-between;padding-top:18px;margin-top:22px;border-top:1px solid var(--line);font-size:15px}
+@media(max-width:480px){
+  .stamp-grid{gap:18px 2px}
+  .stamp-grid small{font-size:11px}
+  .seal-title h2{font-size:18px}
+  .seal-review p{font-size:16px}
+}

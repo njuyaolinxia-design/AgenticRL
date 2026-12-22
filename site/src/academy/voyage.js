@@ -1,7 +1,7 @@
 import {
   BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LinearFilter,
   Mesh, PerspectiveCamera, PlaneGeometry, RedFormat, RepeatWrapping, Scene,
-  ShaderMaterial, WebGLRenderer, WebGLRenderTarget,
+  ShaderMaterial, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 
 // Each stretch of river is a single batch of hand-built triangles. The boat
@@ -367,7 +367,7 @@ function ferry(material,rng) {
 // One small tiled random field doubles as paper grain and soft cloud wash.
 const ink = `
   uniform sampler2D paper;
-  uniform float clockTime, reflection;
+  uniform float clockTime, reflection, evening;
   float noiseAt(vec2 p) { return texture2D(paper,p / 128.).r; }
   float wash(vec2 p) {
     return noiseAt(p)*.54+noiseAt(p*2.31)*.27+noiseAt(p*5.23)*.13+noiseAt(p*12.)*.06;
@@ -404,7 +404,9 @@ const landShader = ink + `
     float veil=clamp((cloud-.28)*1.5,0.,.72)*smoothstep(16.,46.,d)
         *(1.-smoothstep(.3,7.,abs(point.y-3.)));
     color=mix(color,vec3(.902,.914,.845),haze);
-    color=mix(color,mist,veil);
+    color=mix(color,mist,veil*(1.-evening*.72));
+    color*=mix(vec3(1.),vec3(1.03,.94,.84),evening);
+    if(dye.r>.8 && dye.g<.48 && dye.b<.22)color+=evening*vec3(.08,.065,.016);
     gl_FragColor=vec4(color+grain(),1.);
   }
 `;
@@ -426,6 +428,7 @@ const skyShader = ink + `
     float dist=length(dir-normalize(vec3(.035,.215,-.976)));
     float sun=1.-smoothstep(.054,.056,dist);
     vec3 sky=mix(mist,vec3(.972,.852,.731),clamp(v.y*1.82,0.,1.));
+    sky=mix(sky,sky*vec3(1.04,.93,.83),evening);
     sky+=vec3(.03,.013,.0)*exp(-dist*7.);
     sky=mix(sky,vec3(.887,.369,.213)+vec3(.1,.25,.16)*clamp((.25-v.y)*10.,0.,1.),sun);
     float clouds=wash(v*vec2(8.,47.)+vec2(clockTime*.055,0.));
@@ -506,8 +509,28 @@ const viewpoints = [
 ];
 const easing = t => t*t*(3-2*t);
 
-export function createVoyage(container, initial, reduced = false) {
-  const renderer = new WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});
+// Points just above the landing, falls, pavilion, bridge, library and terrace.
+// A single set of world coordinates anchors the lights and the HTML callout.
+const posts=[
+  [-6.4,5.48,-11],[5.7,7.37,-50],[-8,7.93,-88],
+  [0,6.93,-126],[6.58,7.58,-164.3],[6.25,8.06,-200.4]
+];
+function beacons(material){
+  const b=brush(seedRandom(8281));
+  lantern(b,0,.63,0,2.12);
+  b.stone(0,-.03,.32,.21,.26,.12,0xffc363,10);
+  const model=b.finish(material);
+  return posts.map(([x,y,z])=>{
+    const light=model.clone();
+    light.position.set(x,y,z);
+    return light;
+  });
+}
+
+// Both views use this river. Only the explicit full-screen tour owns gestures.
+export function createVoyage(container, initial, reduced=false, {home,levels}={}) {
+  const renderer = new WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power',
+    ...(home && {canvas:home.canvas,context:home.context})});
   const canvas=renderer.domElement;
   const scene=new Scene();
   const camera=new PerspectiveCamera(50,1,.085,180);
@@ -518,7 +541,7 @@ export function createVoyage(container, initial, reduced = false) {
   grain.needsUpdate=true;
   const mirror=new WebGLRenderTarget(1,1);
   const common={
-    paper:{value:grain}, clockTime:{value:0}, reflection:{value:1},
+    paper:{value:grain}, clockTime:{value:0}, reflection:{value:1}, evening:{value:0},
   };
   const waterUniforms={
     ...common, mirrored:{value:mirror.texture}, dimensions:{value:[1,1]},
@@ -554,6 +577,15 @@ export function createVoyage(container, initial, reduced = false) {
   }
   scene.add(sky,water,boat,valley,ridge,upstream,birds,banks(terrain));
 
+  const lights=beacons(terrain);
+  const point=new Vector3();
+  scene.add(...lights);
+  function illuminate(grades){
+    lights.forEach((light,i)=>{light.visible=grades?.[i]===2;});
+    common.evening.value=lights.filter(light=>light.visible).length/6;
+  }
+  illuminate(levels);
+  let paused=false,ready=false,warm=0,overBudget=0,quality=1,still=reduced;
   let frame=0, disposed=false, last=0, time=0;
   let position=clamp(initial-1,0,5), origin=position, target=position;
   let duration=0, travel=0, flight=0;
@@ -562,21 +594,50 @@ export function createVoyage(container, initial, reduced = false) {
   let portrait=0;
 
   function request() {
-    if(!disposed && !frame && !document.hidden) frame=requestAnimationFrame(draw);
+    if(!disposed && !paused && !frame && !document.hidden) frame=requestAnimationFrame(draw);
   }
   function project() {
-    const wide=50+portrait*11;
+    const wide=(home?54:50)+portrait*11;
     // Scale the focal length rather than dollying into a cliff or bridge.
     camera.fov=360/Math.PI*Math.atan(Math.tan(wide*Math.PI/360)/zoom);
     camera.updateProjectionMatrix();
   }
+  function pause(value){
+    paused=value;
+    last=0;
+    if(value)stop();else request();
+  }
   function draw(now) {
+    if(!home)return render(now);
+    try{render(now);}catch{home.fail();}
+  }
+  function render(now) {
     frame=0;
-    if(disposed || document.hidden) return;
+    if(disposed || paused || document.hidden) return;
+    // Background throttling and slow GPUs both affect frame intervals. Lower
+    // the pixel budget first, then render only on demand. Keep the river and
+    // all destinations usable without repeatedly switching views.
+    if(home && last && !still){
+      const interval=now-last;
+      if(interval<32){request();return;}
+      if(warm++>3 && interval<750){
+        overBudget=Math.max(0,overBudget+(interval>94?1:-1));
+        if(overBudget>=9){
+          if(quality===1){
+            quality=.74;
+            warm=overBudget=0;
+            resize();
+            return;
+          }
+          still=true;
+          duration=0;
+        }
+      }
+    }
     const delta=last ? clamp((now-last)*.001,0,.08) : 0;
-    if(!reduced && delta<.027 && last && !pointers.size) { request(); return; }
+    if(!still && delta<.027 && last && !pointers.size) { request(); return; }
     last=now;
-    if(!reduced) time+=delta;
+    if(!still) time+=delta;
     if(travel<duration) {
       travel=Math.min(duration,travel+delta);
       const t=travel/duration;
@@ -586,7 +647,7 @@ export function createVoyage(container, initial, reduced = false) {
       position=target;
       flight=0;
     }
-    const blend=reduced ? 1 : 1-Math.exp(-delta*(pointers.size?24:13));
+    const blend=still ? 1 : 1-Math.exp(-delta*(pointers.size?24:13));
     yaw=mix(yaw,wantYaw,blend);
     pitch=mix(pitch,wantPitch,blend);
     if(zoom!==wantZoom) {
@@ -597,17 +658,20 @@ export function createVoyage(container, initial, reduced = false) {
     const t=easing(position-from);
     const aim=mix(viewpoints[from].yaw,viewpoints[to].yaw,t);
     const high=mix(viewpoints[from].height,viewpoints[to].height,t);
-    const z=-span*position;
+    // Linger at the learner's stop. A slow arc reveals foreground parallax
+    // without changing the chosen lesson or moving its controls.
+    const glide=home?(1-flight)*Math.sin(time*.29):0;
+    const z=-span*position+glide*1.55;
     // Follow the clear channel under the bridge. Panning rotates the view
     // in place, independent of the camera's path along the river.
     const radius=10.35+1.82*high+portrait*.66;
     const gap=Math.abs(z+span*3+12+radius);
     const nearBridge=easing(clamp((16-gap)/12,0,1));
-    const turn=aim*(1-nearBridge*.6);
+    const turn=aim*(1-nearBridge*.6)+glide*.061;
     const x=-Math.sin(turn)*radius;
-    const eyeY=mix(radius*(.313+portrait*.049),2.97,nearBridge);
+    const eyeY=mix(radius*(.313+portrait*.049),2.97,nearBridge)+glide*.13;
     const eyeZ=z+Math.cos(turn)*radius;
-    const down=.07-high*.048+pitch;
+    const down=.07-high*.048+pitch+(home ? .055 : 0);
     camera.position.set(x,eyeY,eyeZ);
     camera.lookAt(x+Math.sin(turn+yaw),eyeY-Math.tan(down),eyeZ-Math.cos(turn+yaw));
     boat.position.set(0,Math.sin(time*1.28)*.033,z);
@@ -631,11 +695,28 @@ export function createVoyage(container, initial, reduced = false) {
     common.reflection.value=1;
     water.visible=true;
     renderer.render(scene,camera);
-    if(!reduced) request();
+    if(home){
+      // Project after render so camera matrices are current. Keep the sign
+      // out of the sky during long crossings and out of the controls.
+      point.copy(lights[target].position).project(camera);
+      const x=(1+point.x)*.5,y=(1-point.y)*.5;
+      const visible=point.z<1 && x>.1 && x<.91 && y>.09 && y<.73 && Math.abs(target-position)<.08;
+      home.marker.hidden=!visible;
+      if(visible){
+        home.marker.style.left=(x*100)+'%';
+        home.marker.style.top=(y*100)+'%';
+      }
+      if(!ready && warm>=3){
+        ready=true;
+        home.ready();
+      }
+    }
+    if(!still)request();
   }
   function resize() {
     const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);
-    const dpr=Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(1320000/(w*h)));
+    const budget=home?825000:1320000;
+    const dpr=quality*Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(budget/(w*h)));
     const width=Math.max(1,Math.floor(w*dpr)),height=Math.max(1,Math.floor(h*dpr));
     renderer.setSize(width,height,false);
     mirror.setSize(Math.max(1,Math.floor(width*.48)),Math.max(1,Math.floor(height*.48)));
@@ -705,10 +786,11 @@ export function createVoyage(container, initial, reduced = false) {
   function stop() { if(frame) cancelAnimationFrame(frame); frame=0; }
   function goTo(id) {
     if(disposed || !Number.isInteger(id) || id<1 || id>6) return;
+    if(home && target===id-1)return;
     origin=position;
     target=id-1;
     travel=0;
-    duration=(reduced || origin===target) ? 0 : 1.17+Math.sqrt(Math.abs(target-origin))*1.21;
+    duration=(still || origin===target) ? 0 : 1.17+Math.sqrt(Math.abs(target-origin))*1.21;
     resetView();
   }
   function dispose() {
@@ -732,23 +814,15 @@ export function createVoyage(container, initial, reduced = false) {
     renderer.forceContextLoss();
   }
   const observer=new ResizeObserver(resize);
-  const listeners=[
+  const listeners=home?[['webglcontextlost',home.fail]]:[
     ['pointerdown',grab],['pointermove',move],['pointerup',release],['pointercancel',release],
     ['lostpointercapture',release],['webglcontextlost',stop],['wheel',wheel,{passive:false}],
   ];
-  Object.assign(canvas.style,{display:'block',width:'100%',height:'100%',touchAction:'none',cursor:'grab'});
+  Object.assign(canvas.style,{display:'block',width:'100%',height:'100%',touchAction:home?'auto':'none',cursor:home?'auto':'grab'});
   for(const [type,fn,options] of listeners) canvas.addEventListener(type,fn,options);
   document.addEventListener('visibilitychange',visible);
   container.appendChild(canvas);
   observer.observe(container);
   resize();
-  return {goTo,lookBy,zoomBy,resetView,dispose};
-}
-
-// Use the same physical models for the elevated view and the water-level tour.
-export function mapModels(material) {
-  const random=seedRandom(1441);
-  const b=brush(random);
-  pavilion(b,0,0,0,1,1);
-  return {kiosk:b.finish(material),skiff:ferry(material,random)};
+  return {goTo,lookBy,zoomBy,resetView,pause,updateLights(grades){illuminate(grades);request();},dispose};
 }

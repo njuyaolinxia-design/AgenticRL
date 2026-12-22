@@ -1,6 +1,8 @@
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import Link from '@docusaurus/Link';
 import {lessons} from './lessons';
+import {describeProgress,progressActions,readProgress,serverProgress,subscribeProgress} from './progress.js';
+import {lessonToSystem,stages,systemPath} from './path';
 
 export const repo = 'https://github.com/njuyaolinxia-design/AgenticRL';
 export const numerals = '〇一二三四五六七八九';
@@ -30,42 +32,12 @@ export function Icon({name,size=20}) {
   return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]}/></svg>;
 }
 
-const key='arl.academy.v1';
-const blank='000000';
-let local=blank, volatile=false;
-const listeners = new Set();
-function read() {
-  if(!volatile) {
-    try { local=window.localStorage.getItem(key)||blank; }
-    catch { volatile=true; }
-  }
-  return /^[012]{6}$/.test(local)?local:blank;
-}
-function notify(){listeners.forEach(fn=>fn());}
-function subscribe(fn){
-  listeners.add(fn);
-  window.addEventListener('storage',fn);
-  return ()=>{listeners.delete(fn);window.removeEventListener('storage',fn);};
-}
-function write(value){
-  local=value;
-  if(!volatile) {
-    try {window.localStorage.setItem(key,value);}
-    catch {volatile=true;}
-  }
-  notify();
-}
 export function useProgress(){
-  const value=useSyncExternalStore(subscribe,read,()=>blank);
-  const levels=[...value].map(Number);
-  const count=levels.filter(n=>n===2).length;
-  const next=levels.findIndex(n=>n!==2)+1;
-  function earn(id, n) {
-    const a=[...read()];
-    a[id-1]=String(Math.max(Number(a[id-1]),n));
-    write(a.join(''));
-  }
-  return {levels,count,next,earn,reset:()=>write(blank),volatile};
+  const value=useSyncExternalStore(subscribeProgress,readProgress,serverProgress);
+  return {...describeProgress(value),...progressActions()};
+}
+export function resumeCourse(id,levels){
+  return id?course(id)+(levels[id-1]===1?'#quiz':''):'/systems/';
 }
 export function Scene({id}){
   return <span className={'arl-scene scene-'+id} style={{backgroundPosition:((id-1)%3*50)+'% '+(id>3?'100%':'0%')}} aria-hidden="true"/>;
@@ -90,20 +62,73 @@ export function Dialog({title,onClose,children,wide=false}){
     </div>
   </dialog>;
 }
+// Each collected seal opens a short transfer question before showing the answer.
+const reviews=[
+  ['智能体看到「文件不存在」，选择新建文件，测试通过得 1 分。哪个信息是动作？',
+   '新建文件是动作。报错是它收到的观察，1 分是这次行动之后的奖励。读日志时先看是谁发出了这条消息。'],
+  ['甲和乙同时修代码。日志里先后出现「甲修改」「乙修改」「甲测试」。第二行属于甲的下一步吗？',
+   '它属于乙。先按任务和尝试编号分开，再在各自的记录里按步号排序。甲的下一步才是测试。'],
+  ['模型对一次修复的预期是 0.4，实际得了 1 分。只吸收一半偏差，新估计是多少？',
+   '新估计是 0.7。预期与结果相差 0.6，只往结果的方向移动 0.3。奖励记录结果，估值才是下次选择的参考。'],
+  ['先读日志得 0 分，下一步修好程序得 1 分。折扣为 0.8，第一步的两步回报是多少？',
+   '回报是 0 ＋ 0.8 × 1 ＝ 0.8。读日志的当下没得分，后面发生的事依然能影响它的回报。'],
+  ['同一道题的三份补丁得到 1、0 和超时。第一份分数减去全组均值，结果一定是三分之二吗？',
+   '只有把第三份计作 0 时才是三分之二。它如果实际得 1，差值只有三分之一。先查评分是否完成，再组批。'],
+  ['提交 10 个测试，6 个通过、2 个失败、2 个没返回。可以直接说模型的成功率是 75% 吗？',
+   '75% 是已有结果的 8 个测试中的通过率。按全部 10 个测试算，最终可能在 60% 到 80% 之间。要同时报告结果覆盖率 80%。']
+];
+function SealReview({id,onBack,onClose}){
+  const [revealed,setRevealed]=useState(false);
+  const lesson=lessons[id-1], [prompt,answer]=reviews[id-1];
+  const system=lessonToSystem[id-1];
+  const title=useRef();
+  useEffect(()=>{title.current?.focus();},[]);
+  return <div className="seal-review">
+    <button className="arl-link" onClick={onBack}><Icon name="back" size={17}/>我的印谱</button>
+    <div className="seal-title"><span className="arl-stamp earned">{lesson.scene}印</span>
+      <div><small>第{numerals[id]}关 · 温故</small><h2 tabIndex={-1} ref={title}>{lesson.concept}</h2></div>
+    </div>
+    <p>{prompt}</p>
+    <button className="arl-link" aria-expanded={revealed} aria-controls="seal-answer" onClick={()=>setRevealed(!revealed)}>
+      {revealed?'收起答案':'翻看答案'}<Icon name="chevron" size={16}/>
+    </button>
+    <div id="seal-answer" hidden={!revealed}>{answer}</div>
+    <div className="seal-links">
+      <Link to={course(id)} onClick={onClose}>重读{lesson.scene}</Link>
+      <Link to={systemPath(system)} onClick={onClose}>系统实战 · {stages[system-1][0]} →</Link>
+    </div>
+  </div>;
+}
 export function Stamps({onClose}){
-  const {count,levels,reset,volatile}=useProgress();
+  const {count,levels,reset,volatile,started}=useProgress();
   const [confirm,setConfirm]=useState(false);
+  const [review,choose]=useState(0);
+  const grid=useRef(null);
+  const showing=levels[review-1]===2;
+  useEffect(()=>{if(!showing&&review)choose(0);},[review,showing]);
   return <Dialog title="我的印谱" onClose={onClose}>
+    {showing?<SealReview id={review} onBack={()=>{
+      choose(0);
+      requestAnimationFrame(()=>grid.current?.children[review-1]?.focus());
+    }} onClose={onClose}/>:<>
     <div className="stamp-head"><h2 className="arl-brush">我的印谱</h2><Progress count={count}/></div>
-    <p>{count===6?'六印齐了！回看任意一关，或到知识地图继续探索。':'每关答对两题，收下一枚印。点任意印章可进入对应课程。'}</p>
-    <div className="stamp-grid">{lessons.map(l=>
-      <Link to={course(l.id)} key={l.id} onClick={onClose}>
-        <span className={'arl-stamp'+(levels[l.id-1]===2?' earned':'')}>{l.scene}印</span>
-        <small>第{numerals[l.id]}关 · {['待启程','已答一题','已通关'][levels[l.id-1]]}</small>
+    <p>{count===6?'六灯齐明。点任意一枚朱印，换一道题检验自己。':count?'点朱印翻看复习题，点灰印继续闯关。':'每关答对两题，就能点亮一盏灯、收下一枚朱印。点灰印进入课程。'}</p>
+    <div className="stamp-grid" ref={grid}>{lessons.map(l=>levels[l.id-1]===2?
+      <button type="button" key={l.id} onClick={()=>{
+        choose(l.id);setConfirm(false);
+      }}>
+        <span className="arl-stamp earned">{l.scene}印</span>
+        <small>第{numerals[l.id]}关 · 去复习</small>
+      </button>:
+      <Link to={resumeCourse(l.id,levels)} key={l.id} onClick={onClose}>
+        <span className="arl-stamp">{l.scene}印</span>
+        <small>第{numerals[l.id]}关 · {levels[l.id-1]?'还差一题':'待点亮'}</small>
       </Link>)}</div>
-    <p className="arl-note">{volatile?'浏览器存储不可用。本次仍可学习，刷新后记录可能丢失。':'答题进度仅保存在当前浏览器，换设备或清除站点数据后不保留。'}</p>
-    {confirm?<div className="stamp-reset"><strong>清空本机的答题进度与印章？</strong><button className="arl-link" onClick={()=>setConfirm(false)}>取消</button><button className="arl-danger" onClick={()=>{reset();setConfirm(false);}}>确认清空</button></div>:
-      <button className="arl-link" disabled={levels.every(n=>!n)} onClick={()=>setConfirm(true)}><Icon name="refresh" size={16}/> 重新开始</button>}
+    {count===6&&<Link className="arl-link seal-done" to="/systems/" onClick={onClose}>进入系统实战 <Icon name="arrow" size={17}/></Link>}
+    <p className="arl-note">{volatile?'浏览器存储不可用。本次仍可学习，刷新后记录可能丢失。':'进度和停靠位置保存在当前浏览器，清除站点数据后会重置。'}</p>
+    {confirm?<div className="stamp-reset"><strong>清空本机的进度、印章和停靠位置？</strong><button className="arl-link" onClick={()=>setConfirm(false)}>取消</button><button className="arl-danger" onClick={()=>{reset();setConfirm(false);}}>确认清空</button></div>:
+      <button className="arl-link" disabled={!started} onClick={()=>setConfirm(true)}><Icon name="refresh" size={16}/> 重新开始</button>}
+    </>}
   </Dialog>;
 }
 export function Intro({title,children,eyebrow='RL INFRA'}){

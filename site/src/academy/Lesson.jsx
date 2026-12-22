@@ -2,7 +2,7 @@ import React,{useEffect,useState,useRef} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import {Scene,Progress,Icon,useProgress,numerals,course,Stamps,pad} from './common';
+import {Scene,Progress,Icon,useProgress,numerals,course,resumeCourse,Stamps,pad} from './common';
 import {lessons} from './lessons';
 import {domains} from './domains';
 import {basics} from './basics';
@@ -10,22 +10,47 @@ import {reliability} from './reliability';
 import {Worked,Pause,Further} from './StudyTools';
 import {lessonToSystem,stages,systemPath} from './path';
 import Experiment from './Experiments';
+import {LanternArtwork} from './RiverLights';
+import './LessonLights.css';
 
 const guides=[...basics,...reliability];
 const modules=domains.flatMap(d=>d.modules);
+
+function LessonLights({levels,id}){
+ return <ol className="lesson-lights" aria-label="六关灯火">
+   {lessons.map(({id:n,scene})=>{
+     const lit=levels[n-1]===2;
+     return <li key={n} className={'lesson-lamp'+(lit?' is-lit':'')} aria-current={n===id?'step':undefined}>
+       <svg viewBox="-21 -23 42 54" width="36" height="46" aria-hidden="true">
+         {n===1&&<LanternArtwork/>}
+         {lit?<><circle r="33" fill="url(#lamp-halo)"/><use href="#painted-lamp"/></>:
+           <g stroke="currentColor" strokeWidth="1.5" fill="none" opacity=".65">
+             <ellipse rx="15" ry="16"/>
+             <path d="M0-22v7M-9-15H9M-9 15H9M0 15v12M-6-15q-13 15 0 30M6-15q13 15 0 30"/>
+           </g>}
+       </svg>
+       <span>{scene}</span>
+       <span className="sr-only">{['待点亮','已答一题','已点亮'][levels[n-1]]}</span>
+     </li>;
+   })}
+ </ol>;
+}
+
 function Quiz({lesson:l}){
  const {levels,earn,count,next,volatile}=useProgress();
  const saved=levels[l.id-1];
  const [step,setStep]=useState(null);
  const [selected,select]=useState(null);
  const [album,showAlbum]=useState(false);
+ const [review,setReview]=useState(false);
  const title=useRef();
  const i=step??(saved===1?1:0);
  const q=l.questions[i];
  const picked=selected!==null;
  const passed=picked&&q.correct===selected;
  const finish=passed&&i===1;
- const jump=l.id<6&&levels[l.id]!==2?l.id+1:next;
+ const outcome=review?'review':count===6?'complete':'lit';
+ const message=review?l.scene+'复习完成':count===6?'六关已通，六灯齐明！':l.scene+'亮灯了！';
  useEffect(()=>{
    if(saved===0){setStep(null);select(null);}
  },[saved]);
@@ -35,23 +60,37 @@ function Quiz({lesson:l}){
  function answer(n){
    if(passed)return;
    setStep(i);select(n);
+   if(i===1&&n===q.correct)setReview(saved===2);
    if(n===q.correct) earn(l.id,i+1);
  }
  return <section className="learn-block quiz-block" id="quiz">
    <div className="learn-heading"><h2 tabIndex={-1} ref={title}><Icon name="quiz"/>答题闯关</h2><span>第 {i+1} / 2 题</span></div>
-   {saved===2&&!finish&&<div className="quiz-known"><Icon name="check" size={17}/>这关已获得印章。可以重新练习，印章会保留。</div>}
+   {!finish&&(saved===2
+     ?<div className="quiz-known"><Icon name="check" size={17}/>这关的灯已点亮。重新练习会保留朱印。</div>
+     :<p className="quiz-light-tip">{saved===1&&i===1?'再答对一题，':'答对两题，'}点亮{l.scene}的灯，收下一枚朱印。</p>)}
    <h3>{q.prompt}</h3>
    <div className="quiz-answers">{q.choices.map((o,n)=>
      <button key={n} type="button" disabled={passed} aria-pressed={n===selected} onClick={()=>answer(n)} className={n===selected?(passed?'right':'wrong'):''}>
        <b>{'ABC'[n]}</b><span>{o.text}</span>{n===selected&&<Icon name={passed?'check':'close'}/>}
      </button>)}</div>
    <div role="status" aria-live="polite">{picked&&<div className={'quiz-result '+(passed?'right':'wrong')}>
-     <strong>{passed?'答对了！':'再想一想。'}</strong>{q.choices[selected].reason}{!passed&&' 换个选项试试。'}</div>}</div>
+     <strong>{passed?'答对了！':'再想一想。'}</strong>{q.choices[selected].reason}{!passed&&' 换个选项试试。'}
+     {finish&&<span className="sr-only">{message} 已点亮 {count} 盏灯。</span>}</div>}</div>
    {passed&&!finish&&<button className="arl-btn" onClick={()=>start(1)}>下一题<Icon name="arrow"/></button>}
-   {finish&&<section className="quiz-earned">
+   {finish&&<section className="quiz-earned" data-outcome={outcome} aria-labelledby="light-heading">
      <span className="arl-stamp earned">{l.scene}印</span>
-     <div><h3>{count===6?'六关已通！':'第'+numerals[l.id]+'关通过'}</h3><p>{count===6?'六枚印章已集齐。接下来，跟着四份代码补丁走进真实的训练流程。':l.takeaway}</p></div>
-     <div className="quiz-links"><Link className="arl-btn" to={jump?course(jump):'/systems/'}>{jump?'前往第'+numerals[jump]+'关':'进入系统实战'}<Icon name="arrow"/></Link>
+     <div className="light-copy">
+       <h3 id="light-heading">{message}</h3>
+       <small>第{numerals[l.id]}关{review?' · 已有朱印':'通过'}　已点亮 {count} / 6 盏灯</small>
+     </div>
+     <LessonLights levels={levels} id={l.id}/>
+     <p className="light-recap">{l.takeaway}</p>
+     {count===6&&<p className="light-next">六枚朱印已集齐。去系统实战，看看四份代码补丁怎样变成一次模型更新。</p>}
+     <div className="quiz-links">
+       <Link className="arl-btn" to={resumeCourse(next,levels)}>
+         {next?(levels[next-1]===1?'继续':'前往')+'第'+numerals[next]+'关':'进入系统实战'}<Icon name="arrow"/>
+       </Link>
+       <Link className="arl-link" to="/">回书院看灯</Link>
        <button className="arl-link" onClick={()=>showAlbum(true)}>我的印谱</button>
        <button className="arl-link" onClick={()=>start(0)}>再练一次</button></div>
    </section>}
@@ -62,7 +101,8 @@ function Quiz({lesson:l}){
 }
 
 function StudyNav({id}){
- const {levels,count}=useProgress();
+ const {levels,count,visit}=useProgress();
+ useEffect(()=>{visit(id);},[id,visit]);
  return <aside className="study-nav" aria-label="六关进度">
    <Link to="/journey/" className="arl-link"><Icon name="back" size={17}/>入门六关</Link>
    <Progress count={count}/>

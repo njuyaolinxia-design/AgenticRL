@@ -1,0 +1,46 @@
+.quiz-block .quiz-light-tip{font-size:15px;color:var(--jade);margin:-6px 0 14px;line-height:1.65;text-wrap:balance}
+.quiz-earned[data-outcome]{grid-template-columns:auto minmax(0,1fr);gap:14px 19px}
+.quiz-earned .light-copy h3{font:600 22px/1.55 var(--serif);color:var(--red);text-wrap:balance}
+.quiz-earned .light-copy small{display:block;font-size:14px;color:var(--muted);line-height:1.6}
+.quiz-earned[data-outcome=review] .arl-stamp{animation:none}
+.quiz-earned .light-recap,.quiz-earned .light-next{grid-column:1/-1;line-height:1.75;text-wrap:balance}
+.quiz-earned .light-next{color:var(--jade);margin-top:-6px}
+.quiz-earned .quiz-links{align-items:center;gap:6px 20px}
+.quiz-earned .quiz-links .arl-link{min-height:44px}
+
+.quiz-earned .lesson-lights{
+  grid-column:1/-1;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  width:100%;max-width:575px;justify-self:center;padding:4px 0 0;margin:0;list-style:none
+}
+.lesson-lights::before{
+  content:"";position:absolute;inset:4px 8.33% auto;height:1px;
+  background:linear-gradient(90deg,var(--line),#bd8f57,var(--line))
+}
+.lesson-lights .lesson-lamp{
+  display:flex;align-items:center;flex-direction:column;gap:5px;margin:0;min-width:0;
+  font:500 14px/1.5 var(--serif);color:var(--muted);white-space:nowrap
+}
+.lesson-lights .lesson-lamp.is-lit{color:var(--red);font-weight:700}
+.lesson-lights .lesson-lamp svg{display:block;overflow:visible;max-width:100%}
+.lesson-lamp[aria-current] span:first-of-type{
+  text-decoration:underline;text-decoration-color:#bd8f57;text-underline-offset:4px
+}
+@media(prefers-reduced-motion:no-preference){
+  .quiz-earned:not([data-outcome=review]) .lesson-lamp[aria-current] svg{
+    transform-origin:center top;animation:lesson-lamp-sway 1.2s ease-out
+  }
+}
+@keyframes lesson-lamp-sway{
+  0%{opacity:.2;transform:rotate(-12deg)}
+  30%{opacity:1;transform:rotate(7deg)}
+  60%{transform:rotate(-4deg)}
+  80%{transform:rotate(1deg)}
+}
+@media(max-width:640px){
+  .quiz-earned[data-outcome]{gap:13px}
+  .quiz-earned .light-copy h3{font-size:18px}
+  .quiz-earned .light-copy small{font-size:13px}
+  .quiz-earned .arl-stamp{font-size:22px}
+  .lesson-lights .lesson-lamp{font-size:clamp(12px,3.2vw,14px)}
+  .quiz-earned .quiz-links{justify-content:space-between;gap:4px 8px}
+}

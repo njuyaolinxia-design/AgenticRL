@@ -6,6 +6,7 @@ import {promisify} from 'node:util';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
+import {checkProgress} from './check-progress.mjs';
 
 const root=process.argv[2] || 'build';
 const site='https://njuyaolinxia-design.github.io/AgenticRL/';
@@ -26,13 +27,15 @@ const rootLinks=['docs/frameworks/verl/intro/','docs/frameworks/uni-agent/intro/
   'docs/labs/verl-reissue/','blog/why-rollouts-repeat/'];
 assert(rootLinks.every(p=>pages.includes(p)));
 const read=route=>readFileSync(join(root,route,'index.html'),'utf8');
-async function test(start,dest){
+async function withPage(start,verify,saved={}){
   const errors=[];
   const vc=new VirtualConsole();
   vc.on('jsdomError',err=>errors.push(err.message));
   vc.on('error',(...args)=>errors.push(args.map(e=>String(e)).join(' ')));
   const dom=new JSDOM(read(start),{url:site+start,resources:new LocalScripts(),runScripts:'dangerously',
     pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+      // Simulate a reload by giving a new document the previous tab's storage.
+      for(const [key,value] of Object.entries(saved))w.localStorage.setItem(key,value);
       // jsdom has no layout. Give headings a nonzero box so the TOC doesn't
       // walk up through zero-size parents. Never supply or patch the navbar.
       w.HTMLHeadingElement.prototype.getBoundingClientRect=()=>new w.DOMRect(0,110,380,30);
@@ -40,7 +43,7 @@ async function test(start,dest){
       w.scrollTo=w.HTMLElement.prototype.scrollIntoView=()=>{};
       w.IntersectionObserver=class {
         constructor(callback){this.callback=callback;}
-        observe(el){if(start===''&&el.classList.contains('scroll-art')){
+        observe(el){if(start===''&&el.classList.contains('river-stage')){
           this.callback([{isIntersecting:true,target:el}],this);
         }}
         unobserve(){} disconnect(){}
@@ -52,15 +55,19 @@ async function test(start,dest){
     }});
   try{
     const doc=dom.window.document;
-    const ready=async pred=>{
+    const ready=async (pred,description='page did not become ready')=>{
       for(let i=0;i<160&&!pred()&&!errors.length;i++)await delay(25);
       await delay(80);
       assert(!errors.length,errors.join(' | ').slice(0,380));
-      assert(pred(),'page did not become ready');
+      assert(pred(),description+' at '+dom.window.location.href);
     };
     await ready(()=>doc.documentElement.dataset.hasHydrated==='true');
+    return await verify(dom.window,doc,ready);
+  }finally{dom.window.close();}
+}
+async function test(start,dest){
+  return withPage(start,async (w,doc,ready)=>{
     if(start===''){
-      const w=dom.window;
       const marks=[...doc.querySelectorAll('.map-sign .sign-face')];
       assert.equal(marks.length,6);
       assert.equal(doc.querySelector('.river-canvas canvas'),null,'no WebGL available');
@@ -86,7 +93,7 @@ async function test(start,dest){
       w.dispatchEvent(new w.StorageEvent('storage',{key:'arl.academy.v1'}));
       await ready(()=>doc.querySelectorAll('.map-sign.stamped').length===1);
       assert.equal(doc.querySelector('.sign-1 .place-seal').textContent,'印');
-      assert.equal(doc.querySelector('.scroll-heading .arl-btn').href,site+'journey/2/');
+      assert.equal(doc.querySelector('.scroll-heading .arl-btn').href,site+'journey/2/#quiz');
       const groups=[...doc.querySelectorAll('button.nav-trigger')];
       assert.equal(groups.length,3);
       for(const trigger of groups){
@@ -115,7 +122,7 @@ async function test(start,dest){
       assert(a,'missing link from '+start);
       a.click();
     }
-    await ready(()=>dom.window.location.href===site+dest && !!doc.querySelector('article h1'));
+    await ready(()=>w.location.href===site+dest && !!doc.querySelector('article h1'));
     assert(doc.querySelector('nav.navbar'));
     assert(doc.querySelector('article h2'));
     if(dest==='docs/frameworks/uni-agent/intro/'){
@@ -126,17 +133,18 @@ async function test(start,dest){
       const lab=doc.querySelector('.infra-lab');
       const before=lab.querySelector('[role=status]').textContent;
       const range=lab.querySelector('input[type=range]');
-      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set.call(range,range.max);
-      range.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
+      Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(range,range.max);
+      range.dispatchEvent(new w.Event('input',{bubbles:true}));
       await ready(()=>lab.querySelector('[role=status]').textContent!==before);
       lab.querySelector('button').click();
       await ready(()=>lab.querySelector('[role=status]').textContent===before);
     }
     assert(!doc.body.textContent.includes("reading 'clientHeight'"));
     console.log('OK',start===dest?'direct':start+' →',dest);
-  }finally{dom.window.close();}
+  });
 }
 await test('','journey/4/');
+await checkProgress(withPage,site);
 for (const page of pages) {
   try{await test(page,page);}
   catch(e){console.error(page,e.message);process.exitCode=1;}

@@ -24,3 +24,5 @@ dialog.arl-dialog.wide .arl-modal-inner{padding:0;height:100%;display:flex;flex-
   .arl-dialog .sail-meta .arl-btn{width:auto;min-width:114px}
 }
 @media(prefers-reduced-motion:reduce){.sail-mount.painted{transition:none}}
+.sail-select button.lit-stop{position:relative}
+.sail-select .lit-stop:after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:#d04b27;box-shadow:0 0 0 2px #ffe3a0,0 0 9px #ff9335}

@@ -1,15 +1,17 @@
 import React,{useEffect,useState,useRef} from 'react';
 import Link from '@docusaurus/Link';
-import {Icon,Dialog,course,numerals} from './common';
+import {Icon,Dialog,resumeCourse,numerals} from './common';
 import {lessons} from './lessons';
 import './BoatTour.css';
 
-export default function Voyage({onClose,onFailure,initial}){
+export default function Voyage({onClose,onFailure,initial,levels}){
   const [id,select]=useState(initial);
   const [painted,paint]=useState(false);
   const mount=useRef();
   const view=useRef();
   const latest=useRef(id);
+  const grades=useRef(levels);
+  useEffect(()=>{grades.current=levels;view.current?.updateLights(levels);},[levels]);
   useEffect(()=>{
     let disposed=false,frame;
     const el=mount.current;
@@ -17,7 +19,7 @@ export default function Voyage({onClose,onFailure,initial}){
     el.addEventListener('webglcontextlost',leave,true);
     import('./voyage.js').then(({createVoyage})=>{
       if(disposed)return;
-      view.current=createVoyage(el,latest.current,window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      view.current=createVoyage(el,latest.current,window.matchMedia('(prefers-reduced-motion: reduce)').matches,{levels:grades.current});
       frame=requestAnimationFrame(()=>{if(!disposed)paint(true);});
     }).catch(leave);
     function key(e){
@@ -54,8 +56,8 @@ export default function Voyage({onClose,onFailure,initial}){
       </div>
     </div>
     <div className="sail-meta">
-      <div className="sail-select">{lessons.map(s=><button key={s.id} aria-label={'前往'+s.scene} aria-pressed={s.id===id} onClick={()=>select(s.id)}>{numerals[s.id]}</button>)}</div>
-      <span>{l.title}</span><Link key={id} className="arl-btn" to={course(id)}>进入本关<Icon name="arrow" size={18}/></Link>
+      <div className="sail-select">{lessons.map(s=><button key={s.id} className={levels[s.id-1]===2?'lit-stop':''} aria-label={'前往'+s.scene+(levels[s.id-1]===2?'，已点亮':'')} aria-pressed={s.id===id} onClick={()=>select(s.id)}>{numerals[s.id]}</button>)}</div>
+      <span>{l.title}</span><Link key={id} className="arl-btn" to={resumeCourse(id,levels)}>{['进入本关','继续答题','重温本关'][levels[id-1]]}<Icon name="arrow" size={18}/></Link>
     </div>
   </Dialog>;
 }

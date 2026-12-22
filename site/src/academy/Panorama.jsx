@@ -1,10 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import {course,Icon,numerals} from './common';
+import {course,Icon,numerals,resumeCourse} from './common';
 import {lessons} from './lessons';
 import {landmarks,width,height} from './landmarks';
 import Voyage from './BoatTour';
+import {useLandscape} from './landscape';
+import {LanternArtwork,Lamp,RiverJourney,Mist} from './RiverLights';
 import './Panorama.css';
 
 const variants=['wide','mid','small'];
@@ -12,24 +14,25 @@ const pct=(x,total)=>(100*x/total)+'%';
 
 // Until enhancement the links work like ordinary course links, including
 // opening in another tab. On touch screens the first tap only previews.
-function Sign({lesson,level,active,select,pin}){
+function Sign({lesson,level,current,active,select,pin,viewed}){
   const {id,scene,title,concept}=lesson;
   const open=id===active;
   const ref=useRef();
   const point=landmarks[id-1];
   const style={};
   variants.forEach((size,i)=>{
-    const [x,y]=point[3+i];
+    const [x,y]=point[2+i];
     style['--'+size+'-x']=pct(x,width);
     style['--'+size+'-y']=pct(y,height);
   });
-  const url=useBaseUrl(course(id));
+  const path=course(id)+(level===1?'#quiz':'');
+  const url=useBaseUrl(path);
   return <div ref={ref} style={style}
-    className={'map-sign sign-'+id+(open?' revealed':'')+(level===2?' stamped':'')}
+    className={'map-sign sign-'+id+(open?' revealed':'')+(level===2?' stamped':'')+(current?' moored':'')+(viewed?' viewed':'')}
     onPointerEnter={e=>{if(e.pointerType==='mouse')select(id);}}
     onPointerLeave={e=>{if(e.pointerType==='mouse'&&!ref.current.contains(document.activeElement))select(0);}}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)&&open)select(0);}}>
-    <a className="sign-face" href={url} role="button" aria-expanded={open} aria-controls={'preview-'+id}
+    <a className="sign-face" href={url} role="button" aria-current={current?'step':undefined} aria-expanded={open} aria-controls={'preview-'+id}
       onClick={e=>{
         if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
         e.preventDefault();
@@ -46,20 +49,24 @@ function Sign({lesson,level,active,select,pin}){
     </a>
     <div className="sign-question" id={'preview-'+id} hidden={!open}>
       <div>{title}</div>
-      <Link to={course(id)} aria-label={(level===2?'重温':'进入')+scene}>
-        {level===2?'重温本关':'进入本关'} <Icon name="arrow" size={17}/>
+      <small className="preview-status">{level===2?'灯已点亮 · 已获朱印':level===1?'再答对一题即可点灯':'答对两题即可点灯'}</small>
+      <Link to={path} aria-label={(level===2?'重温':level?'继续答题，':'进入')+scene}>
+        {level===2?'重温本关':level?'继续答题':'进入本关'} <Icon name="arrow" size={17}/>
       </Link>
     </div>
   </div>;
 }
 
-function InkLines({active,pin,select}){
+function InkLines({active,pin,select,levels,berth,count,next}){
   return <svg className="ink-lines" aria-hidden="true" viewBox={'0 0 '+width+' '+height}>
+    <LanternArtwork/>
     <defs>
       <radialGradient id="golden-light"><stop stopColor="#fff5b6" stopOpacity=".78"/><stop offset="1" stopColor="#ffe292" stopOpacity="0"/></radialGradient>
     </defs>
-    {landmarks.map(([x,y,depth,wide,mid,small,path],i)=>
-      <g key={i} className={'sign-thread'+(active===i+1?' lit':'')}>
+    <RiverJourney berth={berth} count={count}/>
+    {landmarks.map(([x,y,wide,mid,small,path],i)=>
+      <g key={i} className={'sign-thread'+(active===i+1?' lit':'')+
+        (levels[i]===2?' earned':'')+(i+1===next?' moored':'')}>
         <path className="thread-path" d={path} pathLength="100"/>
         <g className="moving-thread"
           onPointerEnter={e=>{if(e.pointerType==='mouse')select(i+1);}}
@@ -67,103 +74,22 @@ function InkLines({active,pin,select}){
           onClick={()=>pin(i+1)}>
           <ellipse className="lit-eaves" fill="url(#golden-light)" cx={x} cy={y} rx="116" ry="69"/>
           {[wide,mid,small].map(([a,b],j)=><line key={j} className={'stem '+variants[j]} x1={x} y1={y} x2={a} y2={b} vectorEffect="non-scaling-stroke"/>)}
+          {levels[i]===2?<Lamp x={x} y={y}/>:<circle className="post-light" cx={x} cy={y} r="6.5"/>}
           <circle className="post-hit" cx={x} cy={y} r="34"/>
-          <circle className="post-light" cx={x} cy={y} r="6.5"/>
         </g>
       </g>)}
   </svg>;
 }
 
-// The poster, routes and six links are server-rendered. No canvas work on
-// hidden tabs or outside the viewport. Reduced motion still allows manual touring.
-function useLandscape(art,active,visiting){
-  const engine=useRef();
-  const [roam,setRoam]=useState(false);
-  useEffect(()=>{
-    const el=art.current;
-    let observer,closed=false,started=false,visible=true,idle,generation=0;
-    let failed=false;
-    const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const saving=navigator.connection?.saveData;
-    function release(){
-      el.classList.remove('in-depth');
-      engine.current?.dispose();
-      engine.current=null;
-    }
-    function fail(){
-      if(closed)return;
-      failed=true;
-      release();
-      setRoam(false);
-    }
-    function start(){
-      idle=null;
-      if(closed||started||failed||!visible||document.hidden)return;
-      started=true;
-      if(!window.WebGL2RenderingContext||!window.ResizeObserver)return;
-      const attempt=++generation;
-      const canvas=document.createElement('canvas');
-      const options={alpha:true,antialias:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:true};
-      let context;
-      try{context=canvas.getContext('webgl2',options);}catch{return;}
-      if(!context)return;
-      const drop=()=>context.getExtension('WEBGL_lose_context')?.loseContext();
-      if(motion.matches||saving){
-        drop();
-        setRoam(true);
-        return;
-      }
-      import('./landscape').then(({createLandscape})=>{
-        if(closed||motion.matches||generation!==attempt){drop();return;}
-        engine.current=createLandscape(el,canvas,context,()=>{
-          if(!closed){el.classList.add('in-depth');setRoam(true);}
-        },fail);
-        engine.current.pause(!visible);
-      }).catch(()=>{drop();fail();});
-    }
-    function queue(){
-      if(started||idle!=null||!visible||document.hidden)return;
-      if(window.requestIdleCallback)idle=window.requestIdleCallback(start,{timeout:1400});
-      else idle=window.setTimeout(start,90);
-    }
-    function change(){
-      generation++;
-      release();
-      started=false;
-      queue();
-    }
-    if(window.IntersectionObserver){
-      visible=false;
-      observer=new IntersectionObserver(([entry])=>{
-        visible=entry.isIntersecting;
-        engine.current?.pause(!visible);
-        queue();
-      });
-      observer.observe(el);
-    }else queue();
-    motion.addEventListener('change',change);
-    document.addEventListener('visibilitychange',queue);
-    return ()=>{
-      closed=true;
-      observer?.disconnect();
-      if(window.cancelIdleCallback)window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
-      motion.removeEventListener('change',change);
-      document.removeEventListener('visibilitychange',queue);
-      release();
-    };
-  },[]);
-  useEffect(()=>{engine.current?.highlight(active);},[active]);
-  useEffect(()=>{engine.current?.cover(visiting);},[visiting]);
-  return [roam,()=>setRoam(false)];
-}
-
-export default function Panorama({river,levels,next}){
+export default function Panorama({river,levels,next,count,berth,started}){
   const art=useRef();
   const [active,select]=useState(0);
   const [fixed,fix]=useState(0);
   const [visit,tour]=useState(0);
-  const [roam,disable]=useLandscape(art,active,Boolean(visit));
+  const [destination,sail]=useState(0);
+  useEffect(()=>sail(0),[berth]);
+  const stop=destination||berth;
+  const {live,canTour,canSwitch,toggle,disable}=useLandscape(art,stop,levels,Boolean(visit));
   const closeTimer=useRef();
   useEffect(()=>()=>clearTimeout(closeTimer.current),[]);
   function hover(id){
@@ -173,6 +99,7 @@ export default function Panorama({river,levels,next}){
   }
   function pin(id){
     clearTimeout(closeTimer.current);
+    if(live)sail(id);
     const next=fixed===id?0:id;
     fix(next);
     select(next);
@@ -184,7 +111,7 @@ export default function Panorama({river,levels,next}){
         if(e.key!=='Escape')return;
         if(art.current.contains(document.activeElement))
           art.current.querySelector('.revealed .sign-face')?.focus({preventScroll:true});
-      }else if(e.target.closest?.('.map-sign,.sign-thread'))return;
+      }else if(e.target.closest?.('.map-sign,.sign-thread,.enter-voyage'))return;
       clearTimeout(closeTimer.current);
       select(0);
       fix(0);
@@ -199,20 +126,25 @@ export default function Panorama({river,levels,next}){
     };
   },[active,fixed]);
   return <>
-    <section className="academy-stage" aria-labelledby="school-name">
+    <section className="academy-stage" aria-labelledby="school-name" data-berth={berth} data-lights={count}
+      style={{'--evening':count/6}}>
       <div className="scroll-heading">
         <div className="arl-kicker">RL INFRA <em/> 强化学习基础设施</div>
         <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
-        <p>从一叶小舟开始，读懂 AI 如何在尝试中学习。</p>
+        <p className={started?'book-progress':''} aria-live="polite">
+          {!started?'读懂 AI 怎样学习，每关答对两题点亮一盏灯。':
+            !next?<><strong>六灯齐明</strong><em/>下一程，走进训练系统。</>:
+            <><strong>点灯 {count} / 6</strong><em/><span>舟停{lessons[berth-1].scene}{levels[berth-1]===1?'，还差一题':''}</span></>}
+        </p>
         <div className="hero-actions">
-          <Link className="arl-btn" to={next?course(next):'/journey/'}>
-            {!next?'回顾六关':levels.some(Boolean)?'继续闯关':'开始闯关'}<Icon name="arrow" size={20}/>
+          <Link className="arl-btn" to={resumeCourse(next,levels)}>
+            {!next?'进入系统实战':levels[berth-1]===1?'继续答题':started?'继续闯关':'开始闯关'}<Icon name="arrow" size={20}/>
           </Link>
           <Link to="/journey/" className="catalog-link"><Icon name="book" size={18}/>六关目录</Link>
         </div>
       </div>
-      <div className="river-stage" aria-label="山水选关" role="group">
-        <div className="scroll-art" ref={art}>
+      <div ref={art} className={'river-stage'+(live?' sailing':'')} aria-label="山水选关" role="group">
+        <div className="scroll-art chart-art">
           <img src={river} alt="红篷船停在溪口，过了石桥，沿山路可登上书院" fetchPriority="high"/>
           <svg className="poster-kiosk" aria-hidden="true" viewBox="0 0 2001 786">
             <g transform="translate(811 447)">
@@ -222,16 +154,29 @@ export default function Panorama({river,levels,next}){
               <path d="M0 2V8M-22 25H22" stroke="#584631" strokeWidth="3"/>
             </g>
           </svg>
-          <div className="river-atmosphere" aria-hidden="true"/>
-          <div className="river-canvas" aria-hidden="true"/>
-          <InkLines active={active} pin={pin} select={hover}/>
-          {lessons.map(lesson=><Sign key={lesson.id} {...{lesson,active,pin}}
-            select={hover} level={levels[lesson.id-1]}/>)}
+          <div className="dusk-wash" aria-hidden="true"/>
+          <Mist levels={levels} count={count}/>
+          <InkLines {...{active,pin,levels,berth,count,next}} select={hover}/>
         </div>
-        {roam&&<button className="enter-voyage" aria-haspopup="dialog" onClick={()=>tour(fixed||next||1)}><Icon name="cube" size={18}/>自由漫游</button>}
+        <div className="river-canvas" aria-hidden="true">
+          <div data-stop={stop} className={'dock-label'+(levels[stop-1]===2?' aglow':'')}>
+            <span>{numerals[stop]} · {lessons[stop-1].scene}</span><i/>
+          </div>
+        </div>
+        <div className="scroll-art waypoints">
+          {lessons.map(lesson=><Sign key={lesson.id} {...{lesson,active,pin}}
+            select={hover} level={levels[lesson.id-1]} current={lesson.id===next} viewed={live&&lesson.id===stop}/>)}
+        </div>
+        {canTour&&<div className="river-options">
+          {canSwitch&&<button className="switch-atlas" onClick={()=>{
+            clearTimeout(closeTimer.current);
+            fix(0);select(0);toggle();
+          }}><Icon name={live?'map':'cube'} size={17}/>{live?'水墨地图':'3D 行舟'}</button>}
+          <button className="enter-voyage" aria-haspopup="dialog" onClick={()=>tour(fixed||stop)}><Icon name="compass" size={18}/>自由漫游</button>
+        </div>}
       </div>
     </section>
-    {visit>0&&<Voyage initial={visit} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
+    {visit>0&&<Voyage initial={visit} levels={levels} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
     <nav className="fast-track" aria-label="进阶直达">
       <span><Icon name="compass" size={20}/>已有 RL 基础？</span>
       {[

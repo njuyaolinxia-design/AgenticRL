@@ -1,0 +1,69 @@
+/* Dawn haze clears locally at the first correct answer and disappears
+   at each earned stop. Ink and text stay above the atmospheric layers. */
+.mountain-mist,.mountain-mist:before,.dusk-wash{
+  position:absolute;inset:0;pointer-events:none
+}
+.mountain-mist:before{
+  content:"";background:radial-gradient(ellipse 50% 15% at 58% 46%,#fff9e27a,transparent),
+    radial-gradient(ellipse 30% 8% at 74% 33%,#fff9f563,transparent),
+    radial-gradient(ellipse 27% 10% at 60% 72%,#fff8dd59,transparent);
+  opacity:var(--fog);transition:opacity 1.6s
+}
+.mountain-mist i{
+  position:absolute;width:20%;height:18%;transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse 48% 35% at 54% 54%,#fff5e79c,transparent),
+    radial-gradient(ellipse 32% 27% at 38% 46%,#fffef198,transparent);
+  transition:opacity 1.5s
+}
+.dusk-wash{
+  background:linear-gradient(133deg,#fae5ba20 20%,#ffd28839 46%,#36506070 73%,#102e3c9e),
+    radial-gradient(ellipse 24% 38% at 58% 13%,#ffd17382,transparent);
+  transition:opacity 1.4s;opacity:var(--evening)
+}
+.scroll-art>img{
+  filter:saturate(calc(1 + var(--evening) * .16)) brightness(calc(1 - var(--evening) * .09));
+  transition:filter 1.5s
+}
+.scroll-art .lamp-shade{filter:drop-shadow(0 2px 3px #83311082)}
+.scroll-art .lamp-glow{mix-blend-mode:screen}
+.scroll-art .lit-lantern{pointer-events:none}
+.scroll-art .sign-thread.earned .stem{stroke:#995027}
+.scroll-art .sign-thread.earned:not(.lit) .thread-path{
+  opacity:.85;stroke:#fff1ae;stroke-width:2.6;stroke-dasharray:1 3;
+  filter:drop-shadow(0 1px 1.3px #784514)
+}
+.scroll-art .sign-thread.moored .stem{stroke:#174d42;stroke-width:1.8}
+.scroll-art .sign-thread.moored .post-light{fill:#1c6251;stroke:#ffefbe}
+.scroll-art .map-sign.moored:not(.revealed) .sign-face{
+  color:#fff6dc;background:#184c41f7;border-color:#173f35;
+  box-shadow:inset 0 0 0 3px #164638,inset 0 0 0 4px #eed49e96,0 4px 16px #14291652
+}
+.scroll-art .map-sign.moored:not(.revealed) :is(.place-name b,.place-subject){color:#fae9bd}
+.scroll-art .map-sign.moored:not(.revealed) .place-name i{background:#e4bc81}
+.scroll-art .map-sign.moored:not(.revealed) .place-seal{border-color:#f6d88b;color:#fff9c9}
+.map-sign.stamped:not(.revealed) .sign-face{background:#fff4d9f7;border-color:#a5663d}
+.scroll-heading .book-progress{color:#204f42;display:flex;align-items:center;gap:.6em}
+.book-progress em{background:#ae492d;transform:rotate(45deg);width:5px;height:5px;flex-shrink:0}
+.book-progress strong{color:#96321f;font-weight:700}
+.scroll-heading .book-progress span{white-space:nowrap}
+.ink-lines .evening-sky,.ink-lines .landing{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .sky-light{animation:sky-drift 9s ease-in-out infinite alternate}
+  .lamp-glow{animation:warm-lamp 3.5s ease-in-out infinite alternate}
+  .lamp-shade{animation:hang-lamp .7s cubic-bezier(.18,.85,.32,1.2) both}
+  .mountain-mist i{animation:river-mist 23s ease-in-out infinite alternate}
+  .mountain-mist i:nth-child(even){animation-delay:-8s;animation-direction:alternate-reverse}
+}
+@keyframes hang-lamp{from{opacity:0;transform:scale(.62) translateY(-15px)}to{opacity:1;transform:scale(1)}}
+@keyframes warm-lamp{from{opacity:.77}to{opacity:1}}
+@keyframes sky-drift{to{transform:translate(18px,-67px)}}
+@keyframes river-mist{to{transform:translate(-36%,-53%)}}
+@media(max-width:745px){
+  .scroll-heading .book-progress{justify-content:center}
+}
+@media(max-width:619px){
+  .lamp-shade{scale:1.2}
+}
+@media(prefers-reduced-motion:reduce){
+  .mountain-mist i,.mountain-mist:before,.dusk-wash,.paper-ferry,.scroll-art>img{transition:none}
+}
