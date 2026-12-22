@@ -1,50 +1,65 @@
-import React from 'react';
+import React,{useState} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import Recover from '../components/Recover';
+import brush from '../../static/img/brush.woff2';
+import river from '../../static/img/river.jpg';
+import Head from '@docusaurus/Head';
+import {lessons} from '../academy/lessons';
+import {course,Icon,Scene,numerals,Progress,useProgress} from '../academy/common';
+import Voyage from '../academy/BoatTour';
 
-const repo='https://github.com/njuyaolinxia-design/AgenticRL';
-const guides=[
- {id:'verl',name:'verl',meta:'01  /  模型训练',title:'给三份数学答案打分',copy:'明明算对了，为什么还是零分？亲手运行评分函数，读懂第一条训练日志。'},
- {id:'uni-agent',name:'Uni-Agent',meta:'02  /  智能体任务',title:'用标准答案检查评分器',copy:'把一道修代码的题交给程序，看看如何区分模型答错和运行环境出错。'}
-];
-
-function Icon({kind}){
-  return <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {kind==='verl'?<><path d="m4 16 20-10 20 10-20 10z" fill="currentColor" fillOpacity=".12"/><path d="m5 24 19 10 19-10M5 32l19 10 19-10"/></>:<><rect x="5" y="13" width="38" height="27" rx="8" fill="currentColor" fillOpacity=".1"/><path d="M24 13V8m-9 16h.1M33 24h.1M19 32h10M2 23v6m44-6v6"/><circle cx="24" cy="6" r="2.5"/><path d="M15 23v3m18-3v3"/></>}
-  </svg>
+function Trail({levels,next,count}){
+  return <section className="arl-trail arl-wrap" aria-labelledby="stages">
+    <div className="trail-header">
+      <h2 className="arl-brush" id="stages">入门六关</h2>
+      <div className="trail-divider"/>
+      <Progress count={count}/>
+      <Link to="/journey/" className="arl-more">课程目录<Icon name="arrow" size={18}/></Link>
+    </div>
+    <ol className="trail-list">{lessons.map(l=>{
+      const done=levels[l.id-1]===2;
+      return <li key={l.id}>
+        <Link to={course(l.id)} className={'trail-stop'+(next===l.id?' current':'')+(done?' done':'')}>
+          <Scene id={l.id}/>
+          <span className="stage-num">{done?<Icon name="check" size={15}/>:numerals[l.id]}</span>
+          <span className="stage-desc"><b>{l.scene}</b><small>{l.concept}</small></span>
+          {done&&<span className="sr-only">已通关</span>}
+          <Icon name="arrow" size={17}/>
+        </Link>
+      </li>;
+    })}</ol>
+  </section>;
 }
 
 export default function Home(){
-  return <Layout title="从零开始学智能体强化学习" description="零基础中文教程。看懂 verl 训练和 Uni-Agent 评分，跟着四份答卷模拟训练中断。">
-    <main className="home">
-      <div className="heroBand">
-        <div className="bookWidth introGrid">
-          <div className="pitch">
-            <div className="eyebrow"><i/>智能体强化学习 · 中文入门</div>
-            <h1>从一道题开始，<br/>读懂 <span>Agentic RL<svg viewBox="0 0 286 13" preserveAspectRatio="none" aria-hidden="true"><path d="M2 11Q115 -4 283 6Q168 5 2 13Z" fill="currentColor"/></svg></span></h1>
-            <p>跟着模型做一道题，看它怎么尝试、怎么得到反馈，再亲手试试训练中断后，哪些答案还能用。</p>
-            <div className="actions">
-              <Link className="blueAction" to="/docs/start/intro/">开始第一课 <span>→</span></Link>
-              <Link className="quietAction" to="/docs/labs/verl-reissue/">动手做实验</Link>
+  const {levels,next,count}=useProgress();
+  const [sail,setSail]=useState(false);
+  return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
+    <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
+    <main className="arl-home">
+      <section className="arl-hero">
+        <img src={river} className="river-view" alt="翠峰映在江上，红篷小舟从石桥驶向山间书院" fetchPriority="high"/>
+        <div className="arl-mist" aria-hidden="true"/>
+        <div className="wind" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{left:(38+(i*37)%68)+'%',animationDelay:-i*3.1+'s',animationDuration:12+(i*7)%9+'s'}}/>)}</div>
+        <div className="arl-wrap hero-position">
+          <div className="hero-content">
+            <div className="arl-kicker">RL INFRA <em/> 强化学习基础设施</div>
+            <h1 className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
+            <p>从一叶小舟开始，读懂 AI 如何在尝试中学习。</p>
+            <div className="hero-actions">
+              <Link className="arl-btn" to={next?course(next):'/journey/'}>{!next?'回顾六关':levels.some(Boolean)?'继续闯关':'开始闯关'}<Icon name="arrow" size={21}/></Link>
+              <Link className="arl-btn alt" to="/map/"><Icon name="map" size={19}/>知识地图</Link>
             </div>
           </div>
-          <Recover compact/>
         </div>
-      </div>
-      <div className="bookWidth homeBody">
-        <div className="blockHead"><h2>框架入门</h2><Link href={repo+'/blob/main/LEARNING_PATHS.md'}>11 个项目的学习路线 ↗</Link></div>
-        <div className="classes">
-          {guides.map(g=><Link key={g.id} to={'/docs/frameworks/'+g.id+'/intro/'} className={'lesson '+g.id}>
-            <div className="lessonTop"><Icon kind={g.id}/><div><small>{g.meta}</small><h3>{g.name}</h3></div><span className="diagonal">↗</span></div>
-            <strong>{g.title}</strong><p>{g.copy}</p>
-          </Link>)}
-        </div>
-        <div className="blockHead"><h2>技术博客</h2><Link to="/blog/">所有文章 →</Link></div>
-        <Link className="feature" to="/blog/why-rollouts-repeat/">
-          <span>2026.12.21</span><div><h3>轨迹已经存下来了，为什么还要重跑？</h3><p>两版 verl、四份电子答卷，以及一条不能省略的交卷记录。</p></div><b>→</b>
-        </Link>
-      </div>
+        <button className="sail-launch" onClick={()=>setSail(true)}><Icon name="cube" size={19}/>3D 游览</button>
+      </section>
+      <Trail {...{levels,next,count}}/>
+      <section className="home-read arl-wrap" aria-label="延伸阅读">
+        <Link to="/practice/"><small>框架实践</small><b>从一份答卷走进 verl 和 Uni-Agent</b><Icon name="arrow"/></Link>
+        <Link to="/blog/why-rollouts-repeat/"><small>技术博客</small><b>轨迹已经存下来了，为什么还要重跑？</b><Icon name="arrow"/></Link>
+      </section>
     </main>
-  </Layout>
+    {sail&&<Voyage initial={next||1} onClose={()=>setSail(false)}/>}
+  </Layout>;
 }

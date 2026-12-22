@@ -1,0 +1,687 @@
+import {
+  BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LinearFilter,
+  Mesh, PerspectiveCamera, PlaneGeometry, RedFormat, RepeatWrapping, Scene,
+  ShaderMaterial, WebGLRenderer, WebGLRenderTarget,
+} from 'three';
+
+// Each stretch of river is a single batch of hand-built triangles. The boat
+// travels towards -Z. All paint colours below are specified in display RGB.
+const TAU = Math.PI * 2;
+const span = 38;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+const mix = (a, b, t) => a + (b - a) * t;
+const mid = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
+const rgb = hex => [hex >> 16, hex >> 8 & 255, hex & 255];
+function seedRandom(seed) {
+  return () => {
+    seed = Math.imul(1664525, seed) + 1013904223 | 0;
+    return (seed >>> 0) / 4294967296;
+  };
+}
+
+function brush(rng) {
+  const points = [], shades = [];
+  function tri(a, b, c, tint, value = 1) {
+    const x = b[0]-a[0], y = b[1]-a[1], z = b[2]-a[2];
+    const i = c[0]-a[0], j = c[1]-a[1], k = c[2]-a[2];
+    const nx = y*k-z*j, ny = z*i-x*k, nz = x*j-y*i;
+    // A washed skylight above, brighter highlights on the sunlit ridges.
+    const l = Math.hypot(nx, ny, nz) || 1;
+    const shade = value * (.81 + .18*Math.abs(ny/l) + .1*Math.abs((nx+ny*.4-nz*.5)/l) + rng()*.065);
+    const [r,g,h] = rgb(tint).map(v => Math.min(255, Math.round(v * shade)));
+    points.push(...a, ...b, ...c);
+    shades.push(r,g,h, r,g,h, r,g,h);
+  }
+  function quad(a, b, c, d, tint, v = 1) {
+    tri(a,b,c,tint,v);
+    tri(a,c,d,tint,v);
+  }
+  function box(x,y,z,w,h,d,tint) {
+    const ring = y => [[x-w*.5,y,z-d*.5],[x+w*.5,y,z-d*.5],[x+w*.5,y,z+d*.5],[x-w*.5,y,z+d*.5]];
+    const a = ring(y-h*.5), b = ring(y+h*.5);
+    quad(...b,tint);
+    quad(...a,tint,.72);
+    for(let i=0;i<4;i++) quad(a[i],a[(i+1)%4],b[(i+1)%4],b[i],tint);
+  }
+  // Tapered, arbitrarily oriented poles for branches, railings and spars.
+  function pole(a,b,r,tint,end=r,n=5) {
+    const x=b[0]-a[0], y=b[1]-a[1], z=b[2]-a[2];
+    const len = Math.hypot(x,y,z) || 1, h = Math.hypot(x,z);
+    const u = h ? [z/h,0,-x/h] : [1,0,0];
+    const v = [y*u[2]/len,(z*u[0]-x*u[2])/len,-y*u[0]/len];
+    let p, q;
+    for(let i=0; i<=n; i++) {
+      const t=i*TAU/n;
+      const d = u.map((l,k)=>l*Math.cos(t)+v[k]*Math.sin(t));
+      const s = a.map((l,k)=>l+d[k]*r), e=b.map((l,k)=>l+d[k]*end);
+      if(i) {
+        tri(p,s,q,tint);
+        if(end) {
+          tri(s,e,q,tint);
+          tri(q,e,b,tint);
+        }
+      }
+      p=s; q=e;
+    }
+  }
+  // Chipped boulders, flattened tufts of needles, lanterns and blossom.
+  function stone(x,y,z,w,h,d,tint,n=7) {
+    const top = [x+w*(rng()-.5)*.65,y+h,z+d*(rng()-.5)*.6], low=[x,y-h,z];
+    let first,prev;
+    for(let i=0;i<=n;i++) {
+      const t=i/n*TAU;
+      const p=i===n ? first : [x+w*Math.cos(t)*(.75+rng()*.45),y+h*(rng()-.3)*.72,z+d*Math.sin(t)*(.85+rng()*.4)];
+      if(i) { tri(top,prev,p,tint,1.11); tri(low,prev,p,tint,.83); }
+      else first=p;
+      prev=p;
+    }
+  }
+  function finish(material) {
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(points),3));
+    geo.setAttribute('pigment', new BufferAttribute(new Uint8Array(shades),3,true));
+    geo.computeBoundingSphere();
+    return new Mesh(geo, material);
+  }
+  return {tri,quad,box,pole,stone,finish};
+}
+
+const pineInk = [0x31493d,0x3f6554,0x426354,0x284c45,0x66816a];
+const stoneInk = [0x73837b,0x556a68,0x94a394,0x677873,0xb1aa93];
+const wood=0x763e29, gold=0xe3b46f, roof=0x2b4346, red=0xc74627;
+function tree(b,r,x,y,z,h,pink=false) {
+  const tilt=(r()-.5)*.62*h;
+  const crown=[x+tilt,y+h,z], bend=[x+tilt*.28,y+.51*h,z+.08*h];
+  b.pole([x,y,z],bend,h*.046,0x463e34,h*.033,4);
+  b.pole(bend,crown,h*.035,0x463e34,h*.011,4);
+  for(let i=0;i<5;i++) {
+    const t=i*2.42+r()*.6, d=h*(1-i*.17)*(.32+r()*.16);
+    const start=mid(bend,crown,i/5);
+    const end=[start[0]+Math.cos(t)*d,start[1]+.13*h,start[2]+Math.sin(t)*d];
+    b.pole(start,end,h*.021,0x463e34,.007,3);
+    for(let j=0;j<3;j++) {
+      const color = pink ? [0xe79888,0xffdcbb,0xf6bdac][j] : pineInk[Math.floor(r()*5)];
+      b.stone(end[0]+(r()-.5)*h*.25,end[1]+h*.043*j,end[2]+(r()-.5)*h*.18,
+        h*(.19+r()*.09), h*(pink?.145:.076), h*.18, color, 6);
+    }
+  }
+}
+
+// Uneven ridges following the grain of the rock, with dark vertical folds,
+// lighter high faces and a misty foot. Keep the river corridor clear.
+function mountain(b,r,x,z,w,h,d,far) {
+  const sides=far?13:22, bands=far?6:10, tilt=(r()-.5)*w*.76;
+  const ridge=Array.from({length:sides},()=>.71+r()*.48);
+  const summit=Array.from({length:sides},()=>r()*.13);
+  let last;
+  for(let j=0;j<=bands;j++) {
+    const u=j/bands;
+    const a=ridge.map((f,i)=>{
+      const t=i*TAU/sides, radius=(.17+Math.pow(1-u,1.36)*.87)*f;
+      return [x+u*tilt+Math.cos(t)*radius*w+(r()-.5)*w*.055,
+        -1+u*h*(1-summit[i])+(r()-.5)*.48,
+        z+Math.sin(t)*radius*d+Math.sin(u*8)*w*.062];
+    });
+    for(let i=0;i<sides;i++) {
+      const k=(i+1)%sides;
+      const tone = Math.cos(i/sides*TAU) * -Math.sign(x);
+      if(last) {
+        const color = far ? 0x638080 : j===bands ? 0x4f7466 : tone>.74 && ridge[i]>.94 ? 0xb1ad94 : ridge[i]>.9 ? 0x69827a : 0x4f6b69;
+        b.quad(last[i],a[i],a[k],last[k],color,.81+ridge[i]*.2);
+      }
+      if(j===bands) b.tri(a[i],a[k],[x+tilt,h-1,z],0x40685b);
+      if(!far && j>3 && r()<.17) b.stone(...a[i],.74,.48,.69,0x345a4e,6);
+    }
+    last=a;
+  }
+  if(!far) tree(b,r,x+tilt,h-1.3,z,1.3+r());
+}
+
+function lantern(b,x,y,z,s=1) {
+  b.pole([x,y,z],[x,y-.68*s,z],.018*s,0x623125,.014*s,3);
+  b.stone(x,y-.31*s,z,.19*s,.26*s,.19*s,0xf45622,9);
+  b.box(x,y-.52*s,z,.2*s,.06*s,.2*s,gold);
+  b.box(x,y-.72*s,z,.04*s,.23*s,.04*s,red);
+}
+
+function pavilion(b,x,y,z,size,floors) {
+  const p=(a,d,c)=>[x+a*size,y+d*size,z+c*size];
+  const beam=(a,d,c,w,h,l,color)=>b.box(...p(a,d,c),w*size,h*size,l*size,color);
+  beam(0,.1,0,2.26,.23,2.26,0x86796b);
+  beam(0,.25,0,2.36,.13,2.36,0xdcc5a1);
+  let level=.3;
+  for(let f=0;f<floors;f++) {
+    const w=1-f*.12;
+    if(floors>1) {
+      beam(0,level+.55,0,w*1.51,1.1*w,w*1.51,0xf2d4a4);
+      for(let side of [-1,1]) for(let k=-3;k<=3;k++) {
+        beam(k*.21*w,level+.55*w,.763*w,.041,.91*w,.04,wood);
+        beam(side*.763*w,level+.55*w,k*.21*w,.04,.91*w,.041,wood);
+      }
+    }
+    for(let i of [-1,1]) for(let j of [-1,1]) {
+      beam(w*i*.84,level+w*.59,w*j*.84,.11,1.2*w,.11,0x993f24);
+      if(j===1 && !f) lantern(b,...p(i*w*1.1,level+1.11*w,w*1.05),size*.71);
+    }
+    const top=level+1.09*w;
+    beam(0,top,0,2.05*w,.15,2.05*w,wood);
+    beam(0,top+.11,0,2.11*w,.055,2.11*w,gold);
+    for(let side=0;side<4;side++) {
+      const a=side*Math.PI*.5;
+      // Curved eaves and raised hips, with narrow ridges at each corner.
+      const tile=(u,v)=>{
+        const rad=v*w*1.38;
+        return p(rad*(Math.cos(a)+u*Math.sin(a)),
+          top+w*(.13+.84*(1-v)**2+.24*Math.abs(u)**3*v**2),
+          rad*(Math.sin(a)-u*Math.cos(a)));
+      };
+      for(let k=-4;k<4;k++) {
+        const lo=k/4, hi=(k+1)/4;
+        for(let j=0;j<4;j++) {
+          const v=j/4, t=(j+1)/4;
+          b.quad(tile(lo,v),tile(hi,v),tile(hi,t),tile(lo,t),k%2?roof:0x365155);
+          if(k===-4) b.pole(tile(lo,v),tile(lo,t),size*.038,0x849188,size*.038,4);
+        }
+        b.pole(tile(lo,1),tile(hi,1),size*.038,roof,size*.038,4);
+      }
+    }
+    level=top+.62*w;
+  }
+  b.pole(p(0,level+.05,0),p(0,level+.83,0),.084*size,roof,.002,7);
+  b.stone(...p(0,level+.42,0),.11*size,.14*size,.11*size,gold);
+}
+
+function bridge(b) {
+  const parts=36;
+  const point=(i,y,z)=>{
+    const x=22*(i/parts-.5);
+    return [x, y+Math.max(0,1-(x/11)**2)*3.75,z];
+  };
+  for(let i=0;i<parts;i++) {
+    const a=point(i,1.53,-1.12), c=point(i+1,1.53,-1.12);
+    b.quad(a,c,point(i+1,1.53,1.12),point(i,1.53,1.12),0xcbbea1);
+    const arch=(n,z)=>{
+      const x=22*(n/parts-.5);
+      return [x, -.6+4.93*Math.sqrt(Math.max(0,1-(x/7.92)**2)),z];
+    };
+    b.quad(arch(i,-1.1),arch(i,1.1),arch(i+1,1.1),arch(i+1,-1.1),0x726d60);
+    for(let z of [1.1,-1.1]) {
+      b.quad(point(i,1.53,z),point(i+1,1.53,z),arch(i+1,z),arch(i,z),i%2?0xaaa18c:0xb8ad95);
+      b.pole(arch(i,z),arch(i+1,z),.14,0xd8cba9,.14,4);
+      for(let h of [1.53,1.91,2.26]) b.pole(point(i,h,z),point(i+1,h,z),.066,h===1.53?0x655e54:0x8a492c,.066,4);
+      if(!(i%2)) {
+        b.box(...point(i,1.95,z),.19,1,.19,0xdbcbae);
+        b.stone(...point(i,2.52,z),.16,.19,.16,0xede2c3);
+      }
+    }
+  }
+}
+
+function scenery(index, material, rng) {
+  const b=brush(rng);
+  for (const side of [-1,1]) {
+    mountain(b,rng,side*(29+rng()*9),-9,17,24+rng()*17,19,true);
+    mountain(b,rng,side*(17+rng()*4),-11-rng()*12,9+rng()*3,10+rng()*11,12,false);
+    mountain(b,rng,side*(16+rng()*3),9,8,8+rng()*8,10,false);
+    for(let i=0;i<17;i++) {
+      const z=(i-8)*2.42, x=side*(10.9+1.1*Math.sin(z*.19+index*2)+rng()*1.5);
+      b.stone(x,-1,z,4+rng()*2,2.4+rng()*2.2,4.5,stoneInk[i%5],10);
+      for(let j=0;j<4;j++) {
+        const near = j<2;
+        b.stone(x-side*(near?3.5:1.7), near?-.18:.43, z+rng()*1.6,
+          .7+rng()*1.36, .55+rng()*1.24, .7+rng()*2,stoneInk[(i+j)%5]);
+      }
+      if(i%2===1) tree(b,rng,x-side*1.3,.66,z,2.1+rng()*3.3,(i+index)%4===0);
+    }
+  }
+  // All six landmarks are above the same waterline. The camera comes to
+  // rest twelve units upstream, leaving a safe margin at the bridge arch.
+  if(index===0 || index===4) {
+    const s=index===0?-1:1;
+    for(let i=0;i<20;i++) b.box(s*(4.25+i*.31),.62,1,.29,.15,2.18, i%2?0x9f643a:0xbb8250);
+    for(let i=0;i<=4;i++) for(let z of [0,2]) {
+      const x=s*(4.24+i*1.43);
+      b.pole([x,-.62,z],[x,1.29,z],.097,wood,.097,7);
+      if(i<4) b.pole([x,1.07,z],[x+s*1.43,1.07,z],.041,wood);
+      if(i===0) lantern(b,x,1.34,z+.14,.71);
+    }
+    if(index===0) {
+      pavilion(b,-6.4,.64,1,1.56,1);
+      b.stone(8.2,.4,-4,3.4,3.7,3.2,0x9a9f89);
+      tree(b,rng,7.6,3.2,-4,4.6,true);
+    } else {
+      b.box(9,1,-2,5.9,2.1,6.5,0x8e8a73);
+      pavilion(b,8.5,2,-2,2.04,3);
+      pavilion(b,8,1.22,-8.4,1.35,2);
+    }
+  }
+  if(index===1) {
+    for(let j=0;j<5;j++) b.stone(10+j*.5,1.1,-j,4.1,7+rng()*2,3.7,stoneInk[j]);
+    for(let j=0;j<19;j++) {
+      const x=5.44+j*.12, y=8.4+rng()*.3;
+      const color = j%3===0 ? 0xfaf3d8 : 0xd1e8df;
+      b.quad([x,y,-.99],[x+.1,y,-.99],[x-1.4,.08,1.4],[x-1.52,.08,1.4],color,1.16);
+      b.stone(x-1.52,.09,1.5+rng()*.7,.4,.19+rng()*.32,.45,0xf8f3e3,5);
+    }
+    tree(b,rng,9,8.6,-1,3.45);
+  }
+  if(index===2 || index===5) {
+    const s=index===2?-1:1, height=index===2?2.37:5.66;
+    b.stone(8*s,.15,0,4.6,height,5.6,0x829088,12);
+    b.box(8*s,height-.26,0,4.56,.77,4.56,0xad9b7d);
+    pavilion(b,8*s,height,0,index===2?1.95:1.73,index===2?1:2);
+    tree(b,rng,10*s,height*.78,-2.7,4.45,true);
+    for(let j=0;j<18;j++) b.box(7*s, .21+(height-.21)*j/18,7.6-.36*j,1.4,.42,.42,0xcbbd98);
+  }
+  if(index===3) bridge(b);
+  const mesh=b.finish(material);
+  mesh.position.z=-index*span-12;
+  return mesh;
+}
+
+function banks(material) {
+  const rng=seedRandom(86775);
+  const b=brush(rng);
+  // Vertical faces behind the falling water and below the summit terrace.
+  for(let stage of [1,5]) {
+    const z=-stage*span-12;
+    const ledge=stage===1 ? 8.35:5.39;
+    const x0=stage===1 ? 7.86:8;
+    const dz=stage===1 ? -3.95:0;
+    for(let i=0;i<20;i++) {
+      const a=i*TAU/20, width=(stage===1?2.92:2.69)+rng()*.58;
+      const x=x0+Math.cos(a)*width, zz=z+dz+Math.sin(a)*width;
+      const height=ledge-rng()*.43;
+      b.pole([x+.3,-.1,zz],[x,height,zz],1.34,stoneInk[i%5],.72,6);
+      if(i%3===0) b.stone(x,height,zz,.83,.55,.72,0x577357);
+    }
+    b.box(x0,ledge-.57,z+dz,5.04,.96,5.24,0x8f9582);
+    if(stage===1) {
+      b.quad([5.36,8.39,z-.91],[7.7,8.39,z-.91],[7.9,8.4,z-5.1],[5.6,8.4,z-5.1],0xdef3e5);
+      b.quad([5.36,8.39,z-.95],[7.7,8.39,z-.95],[6.26,.05,z+1.35],[3.93,.05,z+1.35],0x9bcac4);
+      for(let i=0;i<64;i++) {
+        b.stone(4+rng()*2.83,.06,z+2+rng()*.94,.13+rng()*.29,.08+rng()*.29,.19,0xe1f4e7,5);
+      }
+      tree(b,rng,5.92,7.97,z-5.72,2.56);
+    }
+  }
+  // Broken reeds and moss at the waterline, scalloped islands of green.
+  for(let stage=0;stage<6;stage++) {
+    for(let s of [-1,1]) for(let i=0;i<15;i++) {
+      const x=(5.89+rng()*2.09)*s,z=-stage*span-27+rng()*35;
+      const h=.32+rng()*.8;
+      b.stone(x,-.13,z,1.06,h,1.29,stoneInk[i%5]);
+      for(let k=0;k<12;k++) {
+        const a=x+(rng()-.5)*1.03,c=z+(rng()-.5)*.8;
+        b.stone(a,h*.61-.13,c,.16+rng()*.33,rng()*.18+.14,.25,pineInk[k%5],5);
+      }
+      if(i%3===0) for(let k=0;k<9;k++) {
+        const a=x+rng()*.5,c=z+rng()*.5;
+        b.tri([a-.044,h*.51,c],[a+.044,h*.51,c],[a+rng()*.43,h+rng()*.92,c],0xad9d57);
+      }
+    }
+  }
+  return b.finish(material);
+}
+
+function ferry(material,rng) {
+  const b=brush(rng);
+  // A shallow wooden hull with a raised prow, curved red awning and gold
+  // battens. Bow and stern occupy different heights above the river.
+  const edge=(s,t,h)=>[s*(.13+.51*(1-t*t))*(1+h*.14),.09+h*.41+.29*t**4-.055*t,t*2.67];
+  for(let i=0;i<20;i++) {
+    const a=i*.1-1, c=a+.1;
+    for(let side of [-1,1]) {
+      for(let j=0;j<3;j++) {
+        const at=(t,h)=>edge(side,t,(h-1)/3);
+        b.quad(at(a,j),at(c,j),at(c,j+1),at(a,j+1),[0x3a281f,0x805036,0xb37840][j]);
+      }
+      b.quad(edge(side,a,.66),edge(side,c,.66),edge(side,c,1),edge(side,a,1),0x563222);
+      b.pole(edge(side,a,1),edge(side,c,1),.032,gold,.032,4);
+    }
+    b.quad(edge(-1,a,.68),edge(1,a,.68),edge(1,c,.68),edge(-1,c,.68),i%2?0xbd8a58:0xb5804d);
+  }
+  for(let t of [-1,1]) b.quad(edge(-1,t,-.33),edge(-1,t,1),edge(1,t,1),edge(1,t,-.33),0x75472c);
+  for(let x of [-.55,.55]) {
+    for(let z of [-1,.02,1.04]) b.pole([x,.42,z],[x,1.48,z],.044,0x673c27);
+    b.pole([x,.73,-1.06],[x,.73,1.09],.04,wood);
+    b.pole([x,1.45,-1.18],[x,1.45,1.18],.046,gold);
+    b.box(x,.54,0,.1,.21,1.95,wood);
+  }
+  const arc=(i,z,d=0)=>[(.77+d)*Math.cos(i*Math.PI/14),1.38+(.57+d)*Math.sin(i*Math.PI/14),z];
+  for(let i=0;i<14;i++) {
+    b.quad(arc(i,-1.17),arc(i+1,-1.17),arc(i+1,1.17),arc(i,1.17),i%2?0xdf4224:0xd5361a);
+    for(let z of [-1.17,-.59,0,.59,1.17]) b.quad(arc(i,z-.021,.012),arc(i+1,z-.021,.012),
+      arc(i+1,z+.021,.012),arc(i,z+.021,.012),Math.abs(z)>1?gold:0x943526);
+  }
+  lantern(b,-.52,1.49,1.08,.86);
+  // Boatman, woven hat and bamboo pole.
+  b.pole([.08,.47,1.57],[.02,1.12,1.56],.185,0x243b3d,.14,7);
+  b.stone(.02,1.24,1.56,.119,.155,.124,0x60412c);
+  b.pole([.03,1.29,1.56],[.03,1.46,1.54],.29,0xe6bd76,0,12);
+  b.pole([.02,1.07,1.55],[.45,1.02,1.4],.084,0x2d4646,.056);
+  b.pole([.12,1.92,.64],[1.06,-.08,2.4],.021,0xa87145);
+  return b.finish(material);
+}
+
+// One small tiled random field doubles as paper grain and soft cloud wash.
+const ink = `
+  uniform sampler2D paper;
+  uniform float clockTime, reflection;
+  float noiseAt(vec2 p) { return texture2D(paper,p / 128.).r; }
+  float wash(vec2 p) {
+    return noiseAt(p)*.54+noiseAt(p*2.31)*.27+noiseAt(p*5.23)*.13+noiseAt(p*12.)*.06;
+  }
+  float grain() { return (noiseAt(gl_FragCoord.xy)-.5)*.044; }
+  const vec3 mist = vec3(.968,.935,.844);
+`;
+const worldVertex = `
+  uniform float reflection;
+  attribute vec3 pigment;
+  varying vec3 dye, point;
+  void main(){
+    dye=pigment;
+    point=(modelMatrix*vec4(position,1.)).xyz;
+    vec3 viewPoint=point;
+    viewPoint.y*=reflection;
+    gl_Position=projectionMatrix*viewMatrix*vec4(viewPoint,1.);
+  }
+`;
+const landShader = ink + `
+  varying vec3 point,dye;
+  void main(){
+    if(point.y<0.)discard;
+    vec2 p = point.xy + point.z * vec2(.63,.07);
+    float thread = wash(p*vec2(3.2,.54))-.5;
+    float d=length(point.xz-cameraPosition.xz);
+    float haze=1.-exp(-pow(d*.018,1.75));
+    vec3 color = dye * (1.+thread*.36) + .022;
+    if (point.z < -46. && point.z > -52. && dye.b>.68 && dye.g>.7 && point.x>3. && point.x<8.) {
+      float streaks=noiseAt(vec2(point.x*20.,point.y*.68+clockTime*4.7));
+      color=mix(color,vec3(1.,1.,.945),smoothstep(.39,.75,streaks)*.63);
+    }
+    float cloud=wash(vec2(p.x*.17+clockTime*.054,p.y*.58));
+    float veil=clamp((cloud-.28)*1.5,0.,.72)*smoothstep(16.,46.,d)
+        *(1.-smoothstep(.3,7.,abs(point.y-3.)));
+    color=mix(color,vec3(.902,.914,.845),haze);
+    color=mix(color,mist,veil);
+    gl_FragColor=vec4(color+grain(),1.);
+  }
+`;
+const skyVertex = `
+  varying vec3 ray;
+  void main(){
+    vec3 v=vec3(position.x/projectionMatrix[0][0],position.y/projectionMatrix[1][1],-1.);
+    ray=v*mat3(viewMatrix);
+    gl_Position=vec4(position.xy,1.,1.);
+  }
+`;
+const skyShader = ink + `
+  varying vec3 ray;
+  void main(){
+    vec3 dir=normalize(ray);
+    dir.y*=reflection;
+    vec2 v=dir.xy;
+    float dist=length(v-vec2(.035,.215));
+    float sun=1.-smoothstep(.054,.056,dist);
+    vec3 sky=mix(mist,vec3(.972,.852,.731),clamp(v.y*1.82,0.,1.));
+    sky+=vec3(.03,.013,.0)*exp(-dist*7.);
+    sky=mix(sky,vec3(.887,.369,.213)+vec3(.1,.25,.16)*clamp((.25-v.y)*10.,0.,1.),sun);
+    float clouds=wash(v*vec2(8.,47.)+vec2(clockTime*.055,0.));
+    sky=mix(sky,vec3(1.,.983,.911),smoothstep(.29,.8,clouds)*(.85-.57*sun));
+    gl_FragColor=vec4(sky+grain(),1.);
+  }
+`;
+const waterVertex = `
+  varying vec3 point;
+  void main(){
+    point=(modelMatrix*vec4(position,1.)).xyz;
+    gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+  }
+`;
+const waterShader = ink + `
+  varying vec3 point;
+  uniform sampler2D mirrored;
+  uniform vec2 dimensions;
+  uniform float locationZ, speed, heading;
+  void main(){
+    vec2 v=point.xz;
+    float d=length(v-cameraPosition.xz);
+    float w = sin(v.y*13.+v.x*1.2-clockTime*1.2);
+    vec2 p=vec2(v.x*1.8,v.y*10.)+vec2(clockTime*.26,-clockTime*1.5);
+    float wave=wash(p)-.5;
+    vec2 uv=gl_FragCoord.xy/dimensions;
+    vec2 bend=vec2(wave*.011,wave*.043+w*.0018);
+    vec3 other=texture2D(mirrored,uv+bend).rgb;
+    vec3 jade=mix(vec3(.306,.581,.534),vec3(.745,.844,.727),smoothstep(2.,32.,d));
+    float fresnel=clamp(1.-cameraPosition.y/d,.12,.95);
+    vec3 color=mix(jade,other,.29+.55*fresnel*fresnel);
+    color+=wave*.063;
+    vec2 fromHull=v-vec2(0.,locationZ);
+    vec2 local=mat2(cos(heading),sin(heading),-sin(heading),cos(heading))*fromHull;
+    float ring=length(local*vec2(1.08,.41));
+    color*=.68+.32*smoothstep(.4,1.42,ring);
+    float ripples=smoothstep(.84,1.,sin(ring*19.-clockTime*3.+wave*.78));
+    float decay=smoothstep(.78,.96,ring)*(1.-smoothstep(1.12,2.54,ring));
+    float trail=smoothstep(.84,.98,cos((abs(v.x)-fromHull.y*.28)*14.+wave*3.))
+      *smoothstep(.4,2.,fromHull.y)*(1.-smoothstep(2.3,8.,fromHull.y))*speed;
+    float gleam=pow(max(0.,1.-abs(v.x-.035*d)*.55),4.)*smoothstep(.01,.27,wave)*smoothstep(9.,20.,d);
+    float flash=smoothstep(.252,.38,wave)*.29+gleam*.74+.47*ripples*decay+.21*trail;
+    color=mix(color,vec3(1.,.981,.835),clamp(flash,0.,1.));
+    gl_FragColor=vec4(mix(color,mist,smoothstep(41.,114.,d))+grain(),1.);
+  }
+`;
+
+// Seven peaks at the far end of the gorge give a pale moving backdrop
+// behind the near cliffs and the red sun.
+function hills(material,rng) {
+  const b=brush(rng);
+  for(let i=-3;i<=3;i++) {
+    mountain(b,rng,i*15,-95-rng()*20,14+rng()*9,
+      i===0?15:20+rng()*15,10,true);
+  }
+  return b.finish(material);
+}
+
+function cranes(material,rng) {
+  const b=brush(rng);
+  for(let i=0;i<7;i++) {
+    const x=i*1.28, y=Math.sin(i)*.54, z=rng()*4;
+    const up=rng()*.36;
+    b.pole([x-.33,y,z],[x+.29,y,z],.052,0x50554c,.007,4);
+    for(let s of [-1,1]) {
+      const elbow=[x+s*.31,y+.16+up,z+s*.28];
+      const tip=[x+s*.63,y+.06+up*.7,z+s*.56];
+      b.tri([x-.08,y,z],elbow,[x+.11,y+.02,z],0x323735);
+      b.tri([x+.11,y+.02,z],elbow,tip,0x323735);
+    }
+  }
+  return b.finish(material);
+}
+
+const viewpoints = [
+  {yaw:-.12, height:0}, {yaw:.115, height:.4}, {yaw:-.14, height:.29},
+  {yaw:.025, height:0}, {yaw:.144, height:1}, {yaw:.127, height:1},
+];
+const easing = t => t*t*(3-2*t);
+
+export function createVoyage(container, initial, reduced = false) {
+  const renderer = new WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power'});
+  const canvas=renderer.domElement;
+  const scene=new Scene();
+  const camera=new PerspectiveCamera(50,1,.085,180);
+  const rng=seedRandom(15206);
+  const grain=new DataTexture(Uint8Array.from({length:128*128},()=>Math.floor(rng()*256)),128,128,RedFormat);
+  grain.minFilter=grain.magFilter=LinearFilter;
+  grain.wrapS=grain.wrapT=RepeatWrapping;
+  grain.needsUpdate=true;
+  const mirror=new WebGLRenderTarget(1,1);
+  const common={
+    paper:{value:grain}, clockTime:{value:0}, reflection:{value:1},
+  };
+  const waterUniforms={
+    ...common, mirrored:{value:mirror.texture}, dimensions:{value:[1,1]},
+    locationZ:{value:0}, speed:{value:0}, heading:{value:0},
+  };
+  const terrain=new ShaderMaterial({
+    uniforms:common, vertexShader:worldVertex,fragmentShader:landShader,side:DoubleSide,
+  });
+  const sky=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
+    vertexShader:skyVertex,fragmentShader:skyShader,depthTest:false,depthWrite:false,uniforms:common,
+  }));
+  sky.renderOrder=-10;
+  sky.frustumCulled=false;
+  const water=new Mesh(new PlaneGeometry(430,515),new ShaderMaterial({
+    vertexShader:waterVertex,fragmentShader:waterShader,uniforms:waterUniforms,
+  }));
+  water.rotation.x=-Math.PI/2;
+  water.position.z=-94;
+  const boat=ferry(terrain,rng);
+  const ridge=hills(terrain,rng);
+  const birds=cranes(terrain,rng);
+  const valley=new Group();
+  for(let i=0;i<=7;i++) valley.add(scenery(i,terrain,rng));
+  scene.add(sky,water,boat,valley,ridge,birds,banks(terrain));
+
+  let frame=0, disposed=false, last=0, time=0;
+  let position=clamp(initial-1,0,5), origin=position, target=position;
+  let duration=0, travel=0, flight=0;
+  let drag=null, yaw=0, pitch=0, wantYaw=0, wantPitch=0;
+  let portrait=0;
+
+  function request() {
+    if(!disposed && !frame && !document.hidden) frame=requestAnimationFrame(draw);
+  }
+  function draw(now) {
+    frame=0;
+    if(disposed || document.hidden) return;
+    const delta=last ? clamp((now-last)*.001,0,.08) : 0;
+    if(!reduced && delta<.027 && last && !drag) { request(); return; }
+    last=now;
+    if(!reduced) time+=delta;
+    if(travel<duration) {
+      travel=Math.min(duration,travel+delta);
+      const t=travel/duration;
+      position=mix(origin,target,easing(t));
+      flight=Math.sin(Math.PI*t);
+    } else {
+      position=target;
+      flight=0;
+    }
+    const blend=reduced ? 1 : 1-Math.exp(-delta*11);
+    yaw=mix(yaw,wantYaw,blend);
+    pitch=mix(pitch,wantPitch,blend);
+    const from=Math.floor(position), to=Math.min(5,from+1);
+    const t=easing(position-from);
+    const aim=mix(viewpoints[from].yaw,viewpoints[to].yaw,t);
+    const high=mix(viewpoints[from].height,viewpoints[to].height,t);
+    const z=-span*position;
+    // The orbit always looks back towards the centre of the boat. Taper
+    // the lateral offset by the bridge to keep its arch above the viewer.
+    const radius=10.35+1.82*high+portrait*.66;
+    const gap=Math.abs(z+span*3+12+radius);
+    const nearBridge=easing(clamp((16-gap)/12,0,1));
+    const turn=(aim+yaw)*(1-nearBridge*.6);
+    const x=-Math.sin(turn)*radius;
+    const eyeY=mix(radius*(.313+portrait*.049),2.97,nearBridge);
+    const eyeZ=z+Math.cos(turn)*radius;
+    const down=.07-high*.048+pitch;
+    camera.position.set(x,eyeY,eyeZ);
+    camera.lookAt(0,eyeY-Math.tan(down)*radius,z);
+    boat.position.set(0,Math.sin(time*1.28)*.033,z);
+    boat.rotation.set(.016*Math.sin(time*1.27),(.52-aim)*(.99-flight*.74),Math.sin(time*.78)*.026);
+    ridge.position.z=z;
+    birds.position.set(-12+Math.sin(time*.14)*6,10.5+Math.sin(time*.49)*.32,z-30);
+    valley.children.forEach((mesh,i)=>{
+      const distance=eyeZ-mesh.position.z;
+      mesh.visible=distance>=-25 && distance<94;
+    });
+    common.clockTime.value=time;
+    waterUniforms.locationZ.value=z;
+    waterUniforms.speed.value=flight;
+    waterUniforms.heading.value=boat.rotation.y;
+    // Reflect the same 3D geometry in the water plane, then sample that
+    // reduced-resolution image through moving ripples in a second pass.
+    water.visible=false;
+    common.reflection.value=-1;
+    renderer.setRenderTarget(mirror);
+    renderer.render(scene,camera);
+    renderer.setRenderTarget(null);
+    common.reflection.value=1;
+    water.visible=true;
+    renderer.render(scene,camera);
+    if(!reduced) request();
+  }
+  function resize() {
+    const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);
+    const dpr=Math.min(window.devicePixelRatio||1,1.75,Math.sqrt(1320000/(w*h)));
+    const width=Math.max(1,Math.floor(w*dpr)),height=Math.max(1,Math.floor(h*dpr));
+    renderer.setSize(width,height,false);
+    mirror.setSize(Math.max(1,Math.floor(width*.48)),Math.max(1,Math.floor(height*.48)));
+    waterUniforms.dimensions.value=[width,height];
+    camera.aspect=w/h;
+    portrait=clamp((1.3-w/h)/.72,0,1);
+    camera.fov=50+portrait*11;
+    camera.updateProjectionMatrix();
+    last=0;
+    request();
+  }
+  function grab(e) {
+    if(!e.isPrimary || e.button!==0) return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:wantYaw,pitch:wantPitch};
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor='grabbing';
+  }
+  function move(e) {
+    if(drag?.id!==e.pointerId) return;
+    wantYaw=clamp(drag.yaw-(e.clientX-drag.x)*.62/container.clientWidth,-.21,.21);
+    wantPitch=clamp(drag.pitch-(e.clientY-drag.y)*.26/container.clientHeight,-.063,.074);
+    request();
+  }
+  function release(e) {
+    if(drag?.id!==e.pointerId) return;
+    drag=null;
+    canvas.style.cursor='grab';
+    if(canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+  }
+  function visible() { last=0; request(); }
+  function stop() { if(frame) cancelAnimationFrame(frame); frame=0; }
+  function goTo(id) {
+    if(disposed || !Number.isInteger(id) || id<1 || id>6) return;
+    origin=position;
+    target=id-1;
+    wantYaw=wantPitch=0;
+    travel=0;
+    duration=(reduced || origin===target) ? 0 : 1.17+Math.sqrt(Math.abs(target-origin))*1.21;
+    request();
+  }
+  function dispose() {
+    if(disposed) return;
+    disposed=true;
+    stop();
+    observer.disconnect();
+    document.removeEventListener('visibilitychange',visible);
+    for(const [type,fn] of listeners) canvas.removeEventListener(type,fn);
+    canvas.remove();
+    scene.traverse(mesh=>mesh.geometry?.dispose());
+    terrain.dispose();
+    sky.material.dispose();
+    water.material.dispose();
+    grain.dispose();
+    mirror.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+  const observer=new ResizeObserver(resize);
+  const listeners=[
+    ['pointerdown',grab],['pointermove',move],['pointerup',release],['pointercancel',release],
+    ['lostpointercapture',release],['webglcontextlost',stop],
+  ];
+  Object.assign(canvas.style,{display:'block',width:'100%',height:'100%',touchAction:'none',cursor:'grab'});
+  for(const [type,fn] of listeners) canvas.addEventListener(type,fn);
+  document.addEventListener('visibilitychange',visible);
+  container.appendChild(canvas);
+  observer.observe(container);
+  resize();
+  return {goTo,dispose};
+}
