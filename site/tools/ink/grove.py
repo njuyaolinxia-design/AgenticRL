@@ -10,11 +10,33 @@ def _branch(m, points, bark=0x584237):
         m.rod(start, b[:3], a[3], bark, end=b[3], n=5 if a[3] > .021 else 3)
 
 
-def _roots(m):
+def _trunk(m, points, bark):
+    """Twist continuous flutes of bark around the bends, without joints or end caps."""
+    previous = None
+    for k,(x,y,z,radius) in enumerate(points):
+        # Turn the section normal from Y to the tangent of the centreline.
+        a,b = points[max(0,k-1)], points[min(len(points)-1,k+1)]
+        axis = [v-u for u,v in zip(a[:3], b[:3])]
+        length = sum(t*t for t in axis)**.5
+        dx,dy,dz = (t/length for t in axis)
+        ring = []
+        for i in range(8):
+            t = tau*i/8 + .24*k
+            r = radius*(1.04 if i%2 else .91)
+            u,v = r*cos(t),r*sin(t)
+            h = dx*u+dz*v
+            ring.append((x+u-dx*h/(1+dy),y-h,z+v-dz*h/(1+dy)))
+        if previous:
+            for i,p in enumerate(ring):
+                shade = (0,2,1,3,2,1,2,0)[i]
+                m.quad(ring[i-1],p,previous[i],previous[i-1],bark[shade])
+        previous = ring
+
     for i in range(5):
         t = i*tau/5
-        m.rod((0, .064, 0), (.157*cos(t), -.043, .128*sin(t)),
-              .042, 0x50372C, end=.009, n=4)
+        elbow = (.082*cos(t),.016,.067*sin(t),.019)
+        tip = (.173*cos(t+.31),-.044,.135*sin(t+.31),.004)
+        _branch(m, [(0,.07,0,.028),elbow,tip], bark[1])
 
 
 def _needles(m, rng, x, y, z, size, count=12):
@@ -41,15 +63,42 @@ def _needles(m, rng, x, y, z, size, count=12):
                   0xA4A768 if i%4 else 0x708859)
 
 
+def _pine_spray(m, rng, x, y, z, size, count=10):
+    """Cupped sprays of needles radiate from an open, swept-back crown."""
+    ink = (0x183C37,0x215045,0x35614D,0x4C7754,0x71935D,0xA0AF69)
+    phase = rng.random()*tau
+    heel, crest = (x,y,z), (x,y+.24*size,z)
+    for i in range(count):
+        a = phase+tau*(i+rng.uniform(-.17,.17))/count
+        d = size*rng.uniform(.76,1.19)
+        lift = rng.uniform(-.19,.19)
+        def at(out,across,up):
+            u = out*cos(a)-across*sin(a)
+            v = out*sin(a)+across*cos(a)
+            return (x+d*u, y+size*(up+out*lift), z+.79*d*v)
+        # The shaded undersides touch at the branch. Ragged outer edges admit sky.
+        left, right = at(.61,-.255,.026), at(.68,.24,.10)
+        m.tri(heel,left,right,ink[i%2])
+        m.tri(crest,right,left,ink[1+i%3])
+        joint = at(.56,.014,.174)
+        m.tri(left,joint,at(.94,-.27,.096),ink[rng.randrange(1,4)])
+        m.tri(joint,right,at(1.03,.21,.22),ink[rng.randrange(1,4)])
+        outer = at(1.08,-.03,.01)
+        m.tri(left,right,outer,ink[1+i%2])
+        # Kicked-up tips on alternate branches break the contour in profile.
+        m.tri(joint,outer,at(.96,.018,rng.uniform(.25,.46)),ink[2+i%3])
+        if i%2:
+            m.tri(crest,joint,at(.57,-.13,rng.uniform(.34,.48)),ink[3+i%3])
+
+
 def pine(m):
     """Windswept pine with exposed roots and alternating tiers of cloud-like boughs."""
     rng = Random(481)
-    _roots(m)
-    trunk = [(0,-.106,0,.082), (-.018,.108,0,.063), (.048,.257,.028,.052),
-             (.143,.355,.021,.043), (.137,.443,-.013,.039), (.041,.591,-.018,.032),
-             (.052,.663,.024,.027), (.169,.732,.047,.022), (.243,.842,.027,.016),
-             (.219,.921,.026,.01), (.289,.956,.007,.006)]
-    _branch(m, trunk)
+    trunk = [(0,-.106,0,.066), (-.018,.108,0,.046), (.048,.257,.028,.039),
+             (.143,.355,.021,.033), (.137,.443,-.013,.028), (.041,.591,-.018,.024),
+             (.052,.663,.024,.019), (.169,.732,.047,.016), (.243,.842,.027,.012),
+             (.219,.921,.026,.008), (.289,.956,.007,.004)]
+    _trunk(m, trunk, (0x352F2A,0x483A30,0x5A4736,0x856948))
     # Branch forks are placed individually so the tree reads well against pale sky.
     arms = [
         (3, (.24,.366,.067), (.422,.431,.079), .161),
@@ -64,50 +113,72 @@ def pine(m):
     ]
     for i, elbow, tip, size in arms:
         root = trunk[i]
-        _branch(m, [(*root[:3],root[3]*.56), (*elbow,.011), (*tip,.005)])
+        _branch(m, [(*root[:3],root[3]*.58), (*elbow,.009), (*tip,.003)])
         fork = ((elbow[0]+tip[0])*.5, tip[1]+.043, tip[2]-.079)
-        m.rod(elbow, fork, .007, 0x514234, end=.003, n=3)
-        _needles(m, rng, *tip, size)
-        _needles(m, rng, *fork, .73*size, 8)
-    _needles(m, rng, *trunk[-1][:3], .158)
-    _needles(m, rng, .136,.95,.016,.114)
+        m.rod(elbow,fork,.006,0x514234,end=.002,n=3)
+        # A short secondary fork, seen in the gap beneath each cloud.
+        spur = (elbow[0]-.036,elbow[1]+.045,elbow[2]+.038)
+        bud = (spur[0]+.023,spur[1]+.047,spur[2]+.025)
+        _branch(m, [(*elbow,.005),(*spur,.003),(*bud,.001)])
+        _pine_spray(m,rng,*tip,size,12)
+        _pine_spray(m,rng,*fork,.74*size,8)
+        _pine_spray(m,rng,*bud,.32*size,4)
+    _pine_spray(m,rng,*trunk[-1][:3],.158)
+    m.rod(trunk[-2][:3],(.136,.95,.016),.005,0x514234,end=.002,n=3)
+    _pine_spray(m,rng,.136,.95,.016,.114)
+
+
+def _bloom(m, rng, center, radius, angle, tilt, tone):
+    """A five-lobed cup turned away from its twig, coral in shade, cream in sun."""
+    pink = (0xB54545,0xDD625A,0xF78171,0xFF9A86,0xFFB7A2,0xFFD1BB,0xFFEAD5)
+    x,y,z = center
+    phase = rng.random()*tau
+    rim = []
+    for i in range(10):
+        t = phase+i*tau/10
+        length = radius*(rng.uniform(.87,1.12) if i%2 else .58)
+        u,v = length*cos(t),length*sin(t)
+        h = radius*(.31 if i%2 else .13)
+        radial = h*cos(tilt)-v*sin(tilt)
+        rim.append((x+radial*cos(angle)-u*sin(angle),y+h*sin(tilt)+v*cos(tilt),
+                    z+radial*sin(angle)+u*cos(angle)))
+    for i in range(1,10,2):
+        color = pink[tone+int(rim[i][1]>y)+int(i%4==1)]
+        m.tri(center,rim[i],rim[i-1],color)
+        m.tri(center,rim[(i+1)%10],rim[i],color)
+    # A tiny, warm heart on the most exposed flowers.
+    if tone>=3:
+        core = [tuple(a+.24*(b-a) for a,b in zip(center,rim[i])) for i in (1,5,7)]
+        m.tri(*core,0xF7AE55)
 
 
 def _blossoms(m, rng, x, y, z, size):
-    """Layer small masses of bloom, with bright individual flowers at their edges."""
-    peach = (0xC2564C,0xED7762,0xFF957F,0xFFB098,0xFFD1BB,0xFFE8CD)
+    """Four diverging twigs carry flowers at different heights and orientations."""
+    phase = rng.random()*tau
     for j in range(4):
-        a = tau*j/3 + .31
-        r = size*(.52 if j<3 else .66)
-        u = x + (.63*size*cos(a) if j<3 else 0)
-        v = y + size*(rng.uniform(-.14,.14) if j<3 else .41)
-        w = z + (.63*size*sin(a) if j<3 else 0)
-        top, low = (u,v+r*.74,w), (u,v-r*.55,w)
-        ring = []
-        for i in range(8):
-            t = i*tau/8
-            d = rng.uniform(.72,1.22)*r
-            ring.append((u+d*cos(t), v+r*rng.uniform(-.2,.25), w+d*sin(t)))
-        for i, p in enumerate(ring):
-            q = ring[i-1]
-            m.tri(low,q,p,peach[rng.randrange(1,4) if j==3 else rng.randrange(3)])
-            m.tri(top,p,q,peach[rng.randrange(3,6) if j==3 else rng.randrange(2,5)])
-            a,b,c = p
-            # A pale petal and a coral petal meet at the same calyx.
-            h = r*rng.uniform(.25,.56)
-            m.tri(p,(a+h,b+h*.35,c),(a-h*.24,b+h,c+h*.46),peach[rng.randrange(3,6)])
-            if i%2:
-                m.tri(p,(a,b+h*.52,c+h),(a-h,b-.05*h,c+.3*h),peach[rng.randrange(1,4)])
+        a = phase+j*tau/4+rng.uniform(-.23,.23)
+        length = size*rng.uniform(.52,.86)
+        def at(out,across,up):
+            return (x+length*(out*cos(a)-across*sin(a)),y+up*size,
+                    z+length*(out*sin(a)+across*cos(a)))
+        lift = rng.uniform(-.19,.19)
+        tip, high, low = at(1,0,lift),at(.67,.34,lift+.31),at(.44,-.26,lift-.12)
+        node = at(.42,0,lift*.42)
+        m.tri((x,y,z),tip,at(.41,.055,lift*.41),0x663528)
+        m.tri(node,high,at(.53,0,lift*.53),0x7D533C)
+        m.tri(node,low,at(.31,0,lift*.31),0x984935)
+        _bloom(m,rng,tip,size*rng.uniform(.49,.61),a,rng.uniform(-.58,.62),1+j%3)
+        _bloom(m,rng,high,size*.55,a+.72,rng.uniform(.46,1.39),3+j%2)
+        _bloom(m,rng,low,size*.53,a-.83,-.37,j%3)
 
 
 def peach(m):
     """A forked flowering tree with open pockets between the blossom sprays."""
     rng = Random(692)
-    _roots(m)
-    trunk = [(0,-.101,0,.079), (.023,.184,-.027,.053), (-.052,.32,.018,.042),
-             (-.032,.479,.034,.033), (.096,.574,.049,.025), (.112,.717,.01,.018),
-             (.067,.809,-.012,.013), (.143,.897,-.058,.005)]
-    _branch(m, trunk, 0x603D32)
+    trunk = [(0,-.101,0,.061), (.023,.184,-.027,.041), (-.052,.32,.018,.031),
+             (-.032,.479,.034,.025), (.096,.574,.049,.019), (.112,.717,.01,.014),
+             (.067,.809,-.012,.009), (.143,.897,-.058,.004)]
+    _trunk(m, trunk, (0x412D26,0x58382D,0x714535,0x95634A))
     forks = [
         (2,(.133,.367,.067),(.333,.424,.125),(.487,.553,.163), .133),
         (3,(-.147,.585,.018),(-.321,.631,.042),(-.381,.706,.041), .138),
@@ -118,8 +189,13 @@ def peach(m):
         (6,(-.067,.821,.062),(-.184,.831,-.04),(-.207,.923,-.037), .112)
     ]
     for i, elbow, split, tip, size in forks:
-        _branch(m, [(*trunk[i][:3],.022 if i<4 else .013),
-                    (*elbow,.014), (*split,.009), (*tip,.004)], 0x613A31)
+        _branch(m, [(*trunk[i][:3],.017 if i<4 else .01),
+                    (*elbow,.009), (*split,.006), (*tip,.002)], 0x613A31)
+        # A few lanceolate leaves under the first flush of buds.
+        u,v,w = elbow
+        leaf = (u-.034,v+.069,w+.045)
+        m.tri(elbow,(u-.031,v+.026,w+.028),leaf,0x54774D)
+        m.tri(elbow,leaf,(u-.001,v+.04,w+.028),0x8D9C5D)
         _blossoms(m, rng, *tip, size)
         if i<=5:
             bud = (split[0]-.026,split[1]+.102,split[2]+.118)

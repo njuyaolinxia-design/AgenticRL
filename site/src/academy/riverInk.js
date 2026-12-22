@@ -64,15 +64,15 @@ export function createWash(rng){
 export const atmosphere=`
   uniform sampler2D scroll;
   vec3 lightRay(){
-    return normalize(vec3(.035,.222-.081*dusk()+.095*night(),-.976));
+    return normalize(vec3(.035+(.72*evening-.252)*daylight(),.222+.096*daylight()-.081*dusk()+.095*night(),-.976));
   }
   vec3 sunlight(){
-    return mix(mix(vec3(1.,.929,.73),vec3(1.,.675,.314),dusk()),
+    return mix(mix(vec3(1.,.929,.73),vec3(1.,.653,.295),dusk()),
                vec3(.50,.784,.935),night());
   }
   vec3 mountainAir(){
-    return mix(mix(vec3(.854,.919,.862),vec3(.987,.731,.532),dusk()),
-               vec3(.259,.455,.536),night());
+    vec3 haze=mix(vec3(.902,.917,.82),vec3(.485,.807,.882),daylight());
+    return mix(mix(haze,vec3(.989,.68,.45),dusk()),vec3(.19,.369,.501),night());
   }
   // Three staggered depths of rolling cloud. Each only contributes to a
   // surface beyond it. Offset the scans so changing altitude reveals gaps.

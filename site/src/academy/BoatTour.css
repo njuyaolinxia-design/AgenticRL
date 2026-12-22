@@ -9,6 +9,8 @@ dialog.arl-dialog.wide .arl-modal-inner{padding:0;height:100%;display:flex;flex-
 }
 .sail-controls{right:14px;overflow:hidden}
 .sail-controls button{height:43px;width:43px;font-size:22px}
+.sail-controls .sail-portrait{width:auto;padding:0 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+.sail-label small{font:600 13px/1.5 var(--serif);border-left:1px solid #36585255;padding-left:9px}
 .sail-controls button:hover,.sail-controls button:focus-visible{background:#d2e3d8;outline-offset:-3px}
 .sail-controls button+button{border-left:1px solid #61513833}
 .sail-guide{left:14px;pointer-events:none}
@@ -21,10 +23,15 @@ dialog.arl-dialog.wide .arl-modal-inner{padding:0;height:100%;display:flex;flex-
 .sail-cruise:disabled{opacity:.65}
 .sail-tip{font-size:14px;padding:12px 16px}
 .arl-dialog .sail-meta{background:var(--paper);padding-bottom:max(12px,env(safe-area-inset-bottom))}
-@media(max-width:540px){
+@media(max-width:655px){
   .sail-guide{left:10px}
   .sail-tip{display:none}
   .sail-controls{right:10px}
+}
+@media(max-width:400px){
+  .sail-controls .sail-portrait{width:40px;padding:0;justify-content:center}
+  .sail-portrait span{display:none}
+  .sail-guide .sail-cruise{padding:0 9px}
 }
 @media(max-height:440px) and (min-width:415px){
   .arl-dialog .sail-meta{padding:5px 10px;gap:6px;flex-wrap:nowrap}

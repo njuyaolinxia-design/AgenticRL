@@ -186,6 +186,11 @@
   align-items:center;gap:1px;border:1px solid #fff6d9c4;border-radius:22px;
   box-shadow:0 3px 12px #17262020;background:#fffcdf73;overflow:hidden
 }
+/* The top of the illustrated map belongs to 藏卷阁. Keep the full set of
+   controls on the empty river bank, clear of the fifth and sixth signs. */
+@media(min-width:620px){
+  .river-stage:not(.sailing) .river-options{top:auto;bottom:14px}
+}
 .arl-home .river-options :is(button,select){
   display:flex;align-items:center;gap:7px;min-height:41px;padding:5px 15px;
   color:#fffdf2;background:#143832e6;font-size:14px;letter-spacing:.035em
@@ -199,7 +204,7 @@
 }
 .arl-home .river-options .river-light select{
   border:0;border-radius:0;appearance:none;font-family:inherit;cursor:pointer;
-  padding-inline:36px 24px;width:109px;color-scheme:dark
+  padding-inline:36px 24px;width:151px;color-scheme:dark
 }
 .river-light option{background:#143832;color:#fffdf2}
 .arl-home .river-options :is(button,select):hover{background:#276455}
@@ -228,9 +233,13 @@
 @media(max-width:745px){
   .arl-home .river-options :is(button,select){min-height:35px;padding:5px 10px;font-size:13px;gap:5px}
   .river-options{top:10px}
-  .arl-home .river-options .river-light select{width:94px;padding-inline:30px 18px}
+  .arl-home .river-options .river-light select{width:130px;padding-inline:30px 18px}
   .river-light svg{left:9px}
   .river-light::after{right:10px}
+}
+@media(max-width:369px){
+  .arl-home .river-options button{padding-inline:8px}
+  .river-options button svg{display:none}
 }
 @media(max-width:619px){
   .river-stage{height:clamp(401px,109vw,540px)}

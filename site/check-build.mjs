@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {PerspectiveCamera,Vector3} from 'three';
 import {createWash} from './src/academy/riverInk.js';
-import {riverPath,riverTime,riverFov,span,easing} from './src/academy/riverPath.js';
+import {riverPath,riverTime,riverFov,span,easing,chartLight,hourName} from './src/academy/riverPath.js';
 import {decodeModels} from './src/academy/riverModels.js';
 import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
 import {roof,modelGB,kvMiB} from './src/academy/budget.js';
@@ -239,7 +239,17 @@ assert.deepEqual(riverPath(0,0,0,0,false,1),riverPath(0,0,0,0,false,0));
   }
 }
 const grades=[2,1,2,0,0,2];
-assert.equal(riverTime('auto',grades),.5);
+assert.equal(riverTime('auto',grades),7/12);
+for(let n=0;n<=12;n++){
+  const scores=Array.from({length:6},(_,i)=>Math.max(0,Math.min(2,n-2*i)));
+  assert.equal(riverTime('auto',scores),n/12);
+}
+const trip=[0,1,2,3,4,5].map(pos=>riverTime('auto',grades,pos));
+assert.deepEqual(trip.map(hourName),['晨雾','晴岚','碧空','晚霞','暮色','月夜']);
+assert.equal(riverTime('auto',grades,2.5),.5);
+assert.equal(riverTime('sunset',grades,5),.56);
+assert.equal(chartLight(trip[5])['--moonlight'],1);
+assert.ok(chartLight(1/12)['--daylight']>.3);
 assert.equal(riverTime('dawn',grades),0);
 assert.equal(riverTime('night',grades),1);
 assert.equal(riverTime('auto',Array(6).fill(2)),1);

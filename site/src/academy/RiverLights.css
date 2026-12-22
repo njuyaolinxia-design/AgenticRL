@@ -16,12 +16,28 @@
   transition:opacity 1.5s
 }
 .dusk-wash{
-  background:linear-gradient(133deg,#fae5ba20 20%,#ffd28839 46%,#36506070 73%,#102e3c9e),
-    radial-gradient(ellipse 24% 38% at 58% 13%,#ffd17382,transparent);
-  transition:opacity 1.4s;opacity:var(--evening)
+  background:linear-gradient(#43bfc664,transparent 60%,#008e942e);
+  opacity:var(--daylight)
+}
+.chart-art:before{pointer-events:none}
+.dusk-wash,.mountain-mist:after,.chart-art:before{transition:opacity 1.4s}
+.mountain-mist:after,.chart-art:before{
+  content:"";position:absolute;inset:0;
+  mask-image:linear-gradient(90deg,transparent 12%,#000 45%)
+}
+.chart-art:before{
+  z-index:1;
+  background:radial-gradient(ellipse 25% 36% at 59% 16%,#ffe795ac,transparent),
+    linear-gradient(#ed643d8f,#ffb05055 57%,#981c2652);
+  opacity:var(--sunset)
+}
+.mountain-mist:after{
+  background:radial-gradient(ellipse 24% 39% at 59% 16%,#a7ddf236,transparent),
+    linear-gradient(#0e2149d9,#173e6594 53%,#082436b5);
+  opacity:var(--moonlight)
 }
 .scroll-art>img{
-  filter:saturate(calc(1 + var(--evening) * .16)) brightness(calc(1 - var(--evening) * .09));
+  filter:saturate(calc(1 + var(--daylight) * .5 + var(--sunset) * .45)) brightness(calc(1 - var(--moonlight) * .22));
   transition:filter 1.5s
 }
 .scroll-art .lamp-shade{filter:drop-shadow(0 2px 3px #83311082)}
@@ -65,5 +81,6 @@
   .lamp-shade{scale:1.2}
 }
 @media(prefers-reduced-motion:reduce){
-  .mountain-mist i,.mountain-mist:before,.dusk-wash,.paper-ferry,.scroll-art>img{transition:none}
+  .mountain-mist i,.mountain-mist:before,.dusk-wash,.paper-ferry,.scroll-art>img,
+  .mountain-mist:after,.chart-art:before{transition:none}
 }

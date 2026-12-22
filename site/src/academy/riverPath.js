@@ -1,8 +1,32 @@
-// One unit of progress per completed lesson. Previewing a time never modifies
-// the grades that decide which lanterns are actually lit.
-export function riverTime(light,grades){
-  const completed=grades?.filter(grade=>grade===2).length??0;
-  return ({dawn:0,sunset:.56,night:1})[light]??completed/6;
+// Each question advances the sky, each pair lights a lantern. A deliberate
+// trip previews a day along the river, even on a completely blank scorecard.
+export function riverTime(light,grades,position=null){
+  if(light==='dawn')return 0;
+  if(light==='sunset')return .56;
+  if(light==='night')return 1;
+  if(position!=null)return position/5;
+  return (grades?.reduce((sum,n)=>sum+n,0)??0)/12;
+}
+
+export function hourName(t){
+  if(t===0)return '晨雾';
+  if(t<.13)return '朝晖';
+  if(t<.29)return '晴岚';
+  if(t<.45)return '碧空';
+  if(t<.54)return '斜阳';
+  if(t<.7)return '晚霞';
+  if(t<.82)return '暮色';
+  if(t<.9)return '初夜';
+  return '月夜';
+}
+
+// Same colour stops as the WebGL sky, also available on the illustrated map.
+export function chartLight(t){
+  return {
+    '--daylight':smooth(t/.19)*(1-smooth((t-.27)/.29)),
+    '--sunset':smooth((t-.37)/.19)*(1-smooth((t-.6)/.32)),
+    '--moonlight':smooth((t-.56)/.44),
+  };
 }
 
 const viewpoints=[

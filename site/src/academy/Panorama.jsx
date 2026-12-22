@@ -6,6 +6,7 @@ import {lessons} from './lessons';
 import {landmarks,width,height} from './landmarks';
 import Voyage from './BoatTour';
 import {useLandscape} from './landscape';
+import {riverTime,hourName,chartLight} from './riverPath';
 import {LanternArtwork,Lamp,RiverJourney,Mist} from './RiverLights';
 import './Panorama.css';
 
@@ -88,9 +89,12 @@ export default function Panorama({river,levels,next,count,berth,started}){
   const [visit,tour]=useState(0);
   const [light,setLight]=useState('auto');
   const [destination,sail]=useState(0);
-  useEffect(()=>sail(0),[berth]);
+  const scores=levels.join('');
+  useEffect(()=>sail(0),[berth,scores]);
   const stop=destination||berth;
-  const {live,canTour,canSwitch,toggle,disable}=useLandscape(art,stop,levels,Boolean(visit),light);
+  const preview=light==='auto'&&!!destination;
+  const hour=riverTime(light,levels,preview?stop-1:null);
+  const {live,canTour,canSwitch,toggle,disable}=useLandscape(art,stop,levels,Boolean(visit),light,preview);
   const closeTimer=useRef();
   useEffect(()=>()=>clearTimeout(closeTimer.current),[]);
   function hover(id){
@@ -100,7 +104,7 @@ export default function Panorama({river,levels,next,count,berth,started}){
   }
   function pin(id){
     clearTimeout(closeTimer.current);
-    if(live)sail(id);
+    sail(id);
     const next=fixed===id?0:id;
     fix(next);
     select(next);
@@ -128,7 +132,7 @@ export default function Panorama({river,levels,next,count,berth,started}){
   },[active,fixed]);
   return <>
     <section className="academy-stage" aria-labelledby="school-name" data-berth={berth} data-lights={count}
-      style={{'--evening':count/6}}>
+      data-hour={hourName(hour)} style={chartLight(hour)}>
       <div className="scroll-heading">
         <div className="arl-kicker">RL INFRA <em/> 强化学习基础设施</div>
         <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
@@ -168,28 +172,34 @@ export default function Panorama({river,levels,next,count,berth,started}){
           {lessons.map(lesson=><Sign key={lesson.id} {...{lesson,active,pin}}
             select={hover} level={levels[lesson.id-1]} current={lesson.id===next} viewed={live&&lesson.id===stop}/>)}
         </div>
-        {canTour&&<div className="river-options">
-          {live&&<label className="river-light" title="切换山水时辰，随进度模式下每点亮一盏灯，天色就晚一些">
+        <div className="river-options">
+          <label className="river-light" title="每答对一道新题，天色就晚一些。选站预览沿途天色，选「随进度」回到答题进度。">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
-              {light==='night'?<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>:
+              {hour>=.8?<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>:
                 <path d="M2 18h20M5 21h14M6 15a6 6 0 1 1 12 0M12 2v3M3 6l2 2m14 0 2-2M1 14h2m18 0h2"/>}
             </svg>
-            <select aria-label="山水时辰" value={light} onChange={e=>setLight(e.target.value)}>
-              <option value="auto">随进度</option>
+            <select aria-label="山水时辰" value={preview?'route':light} onChange={e=>{
+              const value=e.target.value;
+              if(value==='route'){sail(stop);setLight('auto');return;}
+              if(value==='auto')sail(0);
+              setLight(value);
+            }}>
+              <option value="auto">随进度 · {hourName(riverTime('auto',levels))}</option>
+              <option value="route">沿途 · {hourName(riverTime('auto',levels,stop-1))}</option>
               <option value="dawn">晨雾</option>
               <option value="sunset">晚霞</option>
               <option value="night">月夜</option>
             </select>
-          </label>}
+          </label>
           {canSwitch&&<button className="switch-atlas" onClick={()=>{
             clearTimeout(closeTimer.current);
             fix(0);select(0);toggle();
           }}><Icon name={live?'map':'cube'} size={17}/>{live?'水墨地图':'3D 行舟'}</button>}
-          <button className="enter-voyage" aria-haspopup="dialog" onClick={()=>tour(fixed||stop)}><Icon name="compass" size={18}/>自由漫游</button>
-        </div>}
+          {canTour&&<button className="enter-voyage" aria-haspopup="dialog" onClick={()=>tour(fixed||stop)}><Icon name="compass" size={18}/>自由漫游</button>}
+        </div>
       </div>
     </section>
-    {visit>0&&<Voyage initial={visit} levels={levels} light={light} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
+    {visit>0&&<Voyage initial={visit} levels={levels} light={light} preview={preview} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
     <nav className="fast-track" aria-label="进阶直达">
       <span><Icon name="compass" size={20}/>已有 RL 基础？</span>
       {[

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {lessons} from './src/academy/lessons.js';
+import {hourName} from './src/academy/riverPath.js';
 import {readProgress,describeProgress,progressActions,subscribeProgress} from './src/academy/progress.js';
 // A storage error puts the module in memory-only mode for the rest of a tab's
 // lifetime. Give each failure scenario its own module instance.
@@ -89,6 +90,9 @@ function journey(w,doc,ready,site){
       get(`.academy-stage[data-lights="${lit}"][data-berth="${next||6}"]`),
       'expected '+lit+' lamps with the ferry at '+(next||6));
     assert.equal(get(homeButton).href,destination(scores,next));
+    const right=[...scores].reduce((total,s)=>total+Number(s),0);
+    assert.equal(get('.academy-stage').dataset.hour,hourName(right/12));
+    assert.equal(get('.river-light select').value,'auto');
     assert.equal(get('.river-canvas canvas'),null);
     assert.equal(doc.querySelectorAll('.academy-stage .lit-lantern').length,lit);
     assert.equal(doc.querySelectorAll('.map-sign.stamped').length,lit);
@@ -139,6 +143,22 @@ export async function checkProgress(withPage,site){
   const saved=await withPage('',async(w,doc,ready)=>{
     const {map,enter,answer,pass,click}=journey(w,doc,ready,site);
     await map('000000',1);
+    const lights=doc.querySelector('.river-light select');
+    async function setTime(mode,hour){
+      lights.value=mode;
+      lights.dispatchEvent(new w.Event('change',{bubbles:true}));
+      await ready(()=>doc.querySelector('.academy-stage').dataset.hour===hour);
+    }
+    click('.sign-6 .sign-face');
+    await ready(()=>lights.value==='route' && doc.querySelector('.academy-stage').dataset.hour==='月夜');
+    await setTime('sunset','晚霞');
+    click('.sign-2 .sign-face');
+    await ready(()=>doc.querySelector('.sign-2.revealed'));
+    assert.equal(doc.querySelector('.academy-stage').dataset.hour,'晚霞');
+    await setTime('route','晴岚');
+    await setTime('auto','晨雾');
+    assert.equal(w.localStorage.getItem(scoreKey),null);
+    assert.equal(w.localStorage.getItem(bookmarkKey),null);
     await enter(3,{preview:true});
     await answer(3,0,true);
     assert.equal(w.localStorage.getItem(scoreKey),'000000','wrong answer earned progress');
@@ -146,6 +166,7 @@ export async function checkProgress(withPage,site){
     assert.equal(w.localStorage.getItem(scoreKey),'001000');
     click('.arl-brand');
     await map('001000',3);
+    assert.equal(doc.querySelector('.academy-stage').dataset.hour,'朝晖');
     await enter(3,{resume:true});
     await pass(3,'002000',4,{resume:true});
     return {...w.localStorage};
@@ -154,6 +175,7 @@ export async function checkProgress(withPage,site){
   await withPage('',async(w,doc,ready)=>{
     const {map,enter,pass,click}=journey(w,doc,ready,site);
     await map('002000',4);
+    assert.equal(doc.querySelector('.academy-stage').dataset.hour,'晴岚');
     // jsdom lacks native modal behavior. Test the review controls and progress,
     // leaving focus trapping and the dialog's top layer to browser checks.
     const dialog=w.HTMLDialogElement.prototype;

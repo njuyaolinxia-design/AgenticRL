@@ -12,6 +12,7 @@ import {createRiverLife} from './riverLife.js';
 // Each stretch has a lightweight bank until the models load. The boat
 // travels towards -Z. All paint colours below are specified in display RGB.
 const TAU = Math.PI * 2;
+const up = new Vector3(0,1,0);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const mix = (a, b, t) => a + (b - a) * t;
 const mid = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
@@ -447,28 +448,35 @@ const ink = `
     return noiseAt(p)*.54+noiseAt(p*2.31)*.27+noiseAt(p*5.23)*.13+noiseAt(p*12.)*.06;
   }
   float grain() { return (noiseAt(gl_FragCoord.xy)-.5)*.044; }
-  float dusk() { return smoothstep(.0,.56,evening); }
+  float daylight() { return smoothstep(0.,.19,evening)*(1.-smoothstep(.27,.56,evening)); }
+  float dusk() { return smoothstep(.37,.56,evening); }
   float night() { return smoothstep(.56,1.,evening); }
   vec3 mistTone() {
-    return mix(mix(vec3(.968,.935,.844),vec3(1.,.765,.566),dusk()),
-               vec3(.395,.595,.649),night());
+    vec3 haze=mix(vec3(.98,.927,.814),vec3(.624,.907,.963),daylight());
+    return mix(mix(haze,vec3(1.,.72,.48),dusk()),vec3(.29,.468,.609),night());
   }
 `;
 const worldVertex = `
   uniform float reflection,clockTime;
   attribute vec3 pigment,stoneTint;
+  varying float bough;
   varying vec3 patina;
   varying vec3 dye, point;
   void main(){
     dye=pigment;
     patina=stoneTint;
+    bough=0.;
     vec4 local=vec4(position,1.);
     #ifdef USE_INSTANCING
       local=instanceMatrix*local;
       if(stoneTint.g==0.){
         // Sway the whole crown coherently and pin the root to the bank.
-        float breeze=clockTime*.82+instanceMatrix[3].z*.54;
-        local.x+=position.y*position.y*(.064*sin(breeze)+.02*sin(breeze*2.7));
+        bough=1.;
+        float breeze=clockTime*.82+instanceMatrix[3].z*.54+instanceMatrix[3].x*.37;
+        float tips=smoothstep(.12,.58,length(position.xz))*smoothstep(.12,.43,position.y);
+        float flutter=sin(breeze*3.2+position.x*11.+position.z*8.);
+        local.x+=position.y*position.y*(.094*sin(breeze)+.025*sin(breeze*2.7));
+        local.yz+=tips*vec2(.039*flutter,.044*sin(breeze*1.53+position.y*12.));
       }
     #endif
     point=(modelMatrix*local).xyz;
@@ -479,15 +487,18 @@ const worldVertex = `
 `;
 const landShader = ink + atmosphere + striations + `
   varying vec3 patina;
+  varying float bough;
   varying vec3 point,dye;
+  uniform vec3 portLamp,starboardLamp;
   void main(){
+    vec3 normal=normalize(cross(dFdx(point),dFdy(point)));
     if(point.y<0.)discard;
     vec2 p = point.xy + point.z * vec2(.63,.07);
     float d=length(point.xz-cameraPosition.xz);
     vec3 color;
     bool bare=abs(point.x)>3.9 && dye.g>=dye.r*.98 && dye.b>.25 && dye.r>.24
       && dye.g<.69 && abs(dye.g-dye.b)<.102;
-    if(patina.g>0. || bare){
+    if(patina.g>0. || (bare && bough<.5)){
       color=cliffInk(dye,point,patina.g>0.?patina:dye);
     }else{
       float thread=texture2D(scroll,p*vec2(.18,.061)).a-.5;
@@ -498,14 +509,42 @@ const landShader = ink + atmosphere + striations + `
     float ridge=texture2D(scroll,point.xz*.035+vec2(clockTime*.0014,0.)).r;
     float lit=smoothstep(.15,.88,ridge+point.y*.042-.14);
     color*=mix(vec3(.81,.93,.97),vec3(1.16,1.05,.937),lit);
+    // A high, oblique key light and skylight from the river. Evaluate the
+    // same facets from the reflected eye for moving sleeves and needles.
+    float moon=night(), amber=dusk(), day=daylight();
+    vec3 eye=cameraPosition;
+    eye.y*=reflection;
+    float edge=1.-abs(dot(normal,normalize(eye-point)));
+    float key=max(0.,dot(normal,normalize(vec3(.59,.76+day*.46,-.4))));
+    float clear=smoothstep(.17,.86,ridge+point.y*.036);
+    float rim=edge*edge*key;
+    color*=.93+.23*key;
+    if(bough>.5){
+      vec2 leaf=vec2(point.x+.76*point.z,point.y)*.61+clockTime*vec2(.015,.004);
+      float gaps=smoothstep(.38,.75,texture2D(scroll,leaf).a);
+      color*=mix(vec3(.64,.77,.85),vec3(1.25,1.12,.99),.46*gaps+.4*key+.14*clear);
+      color+=sunlight()*(gaps*.123*key+rim*.12);
+      // Break up the broad washes with small flecks of pollen or pine tips.
+      vec4 fleck=texture2D(scroll,leaf*1.64);
+      color*=.85+.22*fleck.r-.24*fleck.g;
+      color+=vec3(1.,.937,.674)*(.17*fleck.b+.24*smoothstep(.66,.82,fleck.a));
+    }
     if (point.z < -46. && point.z > -52. && dye.b>.68 && dye.g>.7 && point.x>3. && point.x<8.) {
       float streaks=noiseAt(vec2(point.x*20.,point.y*.68+clockTime*4.7));
       color=mix(color,vec3(1.,1.,.945),smoothstep(.39,.75,streaks)*.63);
     }
-    float moon=night(), amber=dusk();
-    vec3 washColor=mix(vec3(1.),vec3(1.08,.876,.731),amber);
-    washColor=mix(washColor,vec3(.34,.455,.595),moon);
+    vec3 washColor=mix(vec3(1.),vec3(.901,1.092,1.128),day);
+    washColor=mix(washColor,vec3(1.12,.821,.67),amber);
+    washColor=mix(washColor,vec3(.29,.414,.634),moon);
     color=color*washColor+moon*vec3(.007,.043,.084);
+    color+=sunlight()*(.066*clear*key+.165*rim);
+    // Soft, local pools of light on the ferryman, hull and canopy.
+    if(abs(point.x)<2.6 && abs(point.z-portLamp.z)<4.){
+      vec3 lamp=point.x<0.?portLamp:starboardLamp;
+      vec3 delta=lamp-point;
+      float light=(.27+max(0.,dot(normal,normalize(delta))))/(1.+5.2*dot(delta,delta));
+      color+=vec3(1.,.54,.182)*light*(.08+amber*.46+moon*.93);
+    }
     // The amber panels of the lattice windows and lanterns keep their heat.
     float warm=smoothstep(.72,.94,dye.r)*(1.-smoothstep(.43,.66,dye.b));
     warm*=smoothstep(.16,.36,dye.g);
@@ -514,6 +553,16 @@ const landShader = ink + atmosphere + striations + `
     if(study || retreat){
       float paperLight=smoothstep(.56,.73,dye.r)*smoothstep(.076,.155,dye.g-dye.b);
       color=mix(color,vec3(1.,.714,.321),paperLight*moon);
+    }
+    // Keep the boatman's face, scarf, straw and bamboo out of the emissive
+    // window mask. Ground his boots in a soft shadow on the planks.
+    if(abs(point.x)<2.6 && abs(point.z-portLamp.z)<4.){
+      vec2 across=normalize(starboardLamp.xz-portLamp.xz);
+      vec2 off=point.xz-.5*(starboardLamp.xz+portLamp.xz);
+      vec2 deck=vec2(dot(off,across),dot(off,vec2(-across.y,across.x)));
+      float shade=length((deck-vec2(-.04,.73))*vec2(2.26,2.64));
+      if(point.y<.49)color*=.58+.42*smoothstep(.08,1.1,shade);
+      warm*=1.-smoothstep(.15,.45,deck.y);
     }
     color+=warm*(.21*amber+.79*moon)*vec3(.68,.366,.066);
     // In shadow the light sandstone under the reeds takes on a green wash.
@@ -542,6 +591,7 @@ const skyShader = ink + atmosphere + `
     float dist=length(dir-solar);
     float sun=1.-smoothstep(.047,.049,dist);
     vec3 zenith=mix(vec3(.467,.714,.748),vec3(.627,.277,.28),amber);
+    zenith=mix(zenith,vec3(.138,.64-evening*.52,.756),daylight());
     zenith=mix(zenith,vec3(.014,.062,.154),moon);
     vec3 sky=mix(mistTone(),zenith,smoothstep(.03,.50,v.y));
     vec2 field=dir.xy*92.;
@@ -550,6 +600,7 @@ const skyShader = ink + atmosphere + `
       *(1.-smoothstep(.01,.127,length(fract(field)-.5)));
     sky+=sunlight()*(.33*exp(-dist*13.)+.087*exp(-dist*3.6));
     vec3 sunColor=mix(vec3(.88,.296,.122),vec3(1.,.778,.45),smoothstep(-.044,.049,solar.y-v.y));
+    sunColor=mix(sunColor,vec3(1.,.984,.782),daylight());
     sky=mix(sky,mix(sunColor,vec3(1.,.984,.835),moon),sun);
     // Two winds move across the sky at different speeds.
     vec2 uv=vec2(dir.x+.33*dir.z,dir.y)*vec2(.65,2.8);
@@ -558,6 +609,7 @@ const skyShader = ink + atmosphere + `
     float wool=texture2D(scroll,cirrus).a;
     float clouds=smoothstep(.32,.73,curl.a*.57+wool*.43);
     vec3 cloudTint=mix(vec3(1.,.985,.88),vec3(1.,.81,.57),amber);
+    cloudTint=mix(cloudTint,vec3(.871,.969,.986),daylight());
     cloudTint=mix(cloudTint,vec3(.49,.679,.725),moon);
     sky=mix(sky,cloudTint,clouds*(.78-.44*moon)*(1.-.65*sun));
     sky+=sunlight()*.08*smoothstep(.58,.765,wool);
@@ -575,6 +627,7 @@ const waterShader = ink + atmosphere + `
   varying vec3 point;
   uniform sampler2D mirrored;
   uniform vec2 dimensions;
+  uniform vec3 impact;
   uniform float locationZ, speed, heading;
   void main(){
     vec2 v=point.xz;
@@ -586,6 +639,7 @@ const waterShader = ink + atmosphere + `
     vec2 bend=vec2(wave*.011,wave*.043+w*.0018);
     vec3 other=texture2D(mirrored,uv+bend).rgb;
     vec3 jade=mix(vec3(.306,.581,.534),vec3(.745,.844,.727),smoothstep(2.,32.,d));
+    jade*=mix(vec3(1.),vec3(.61,1.09,1.33),daylight());
     jade*=mix(vec3(1.),vec3(1.12,.873,.721),dusk());
     jade=mix(jade,vec3(.038,.235,.271),night());
     float fresnel=clamp(1.-cameraPosition.y/d,.12,.95);
@@ -608,6 +662,14 @@ const waterShader = ink + atmosphere + `
     float gleam=(1.-smoothstep(.002,.133,axis))*smoothstep(.05,.25,wave)*smoothstep(6.,21.,d);
     gleam*=1.-arch*.72;
     float flash=smoothstep(.252,.38,wave)*.29+gleam*.74+.47*ripples*decay+.21*trail;
+    // The pole cuts the surface here. Leave the disturbance in the water
+    // while the ferry passes it, rather than attaching it to the boat.
+    float age=clockTime-impact.z;
+    if(age<1.88){
+      float ringFront=length(v-impact.xy)-.055-age*.53+wave*.034;
+      float foam=1.-smoothstep(.005,.049,min(abs(ringFront),abs(ringFront+.142)));
+      flash+=foam*(1.-smoothstep(.07,1.88,age))*(.81+wave*.42);
+    }
     vec3 glint=mix(vec3(1.,.981,.835),vec3(1.,.735,.364),dusk());
     glint=mix(glint,vec3(.68,.91,.94),night());
     color=mix(color,glint,clamp(flash,0.,1.));
@@ -688,7 +750,7 @@ function lamplight(uniforms,boat,lights){
 }
 
 // Both views use this river. Only the explicit full-screen tour owns gestures.
-export function createVoyage(container, initial, reduced=false, {home,levels,light='auto'}={}) {
+export function createVoyage(container, initial, reduced=false, {home,levels,light='auto',preview=false}={}) {
   const renderer = new WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power',
     ...(home && {canvas:home.canvas,context:home.context})});
   const canvas=renderer.domElement;
@@ -703,10 +765,12 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
   const scroll=createWash(seedRandom(5421));
   const common={
     scroll:{value:scroll},
+    portLamp:{value:new Vector3()},starboardLamp:{value:new Vector3()},
     paper:{value:grain}, clockTime:{value:0}, reflection:{value:1}, evening:{value:0},
   };
   const waterUniforms={
     ...common, mirrored:{value:mirror.texture}, dimensions:{value:[1,1]},
+    impact:{value:new Vector3(0,0,-2)},
     locationZ:{value:0}, speed:{value:0}, heading:{value:0},
   };
   const terrain=new ShaderMaterial({
@@ -747,22 +811,24 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
 
   const lights=beacons(terrain);
   const halos=lamplight(common,boat,lights);
-  let targetTime=riverTime(light,levels);
-  common.evening.value=targetTime;
+  let position=clamp(initial-1,0,5), origin=position, target=position;
+  const timeOfDay=()=>riverTime(light,levels,preview?position:null);
+  common.evening.value=timeOfDay();
+  const tip=new Vector3(),axis=new Vector3();
+  let submerged=false;
   const point=new Vector3();
   scene.add(...lights);
   function illuminate(grades){
     lights.forEach((light,i)=>{light.visible=grades?.[i]===2;});
     levels=grades;
-    targetTime=riverTime(light,grades);
   }
   illuminate(levels);
   let paused=false,ready=false,warm=0,overBudget=0,quality=1,still=reduced;
   let frame=0, disposed=false, last=0, time=0;
-  let position=clamp(initial-1,0,5), origin=position, target=position;
   let duration=0, travel=0, flight=0, departure=0;
   const pointers=new Map();
   let yaw=0, pitch=0, zoom=1, wantYaw=0, wantPitch=0, wantZoom=1;
+  let framing=0, frameBoat=false;
   let portrait=0;
 
   function request() {
@@ -819,6 +885,8 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
       flight=0;
     }
     const blend=still ? 1 : 1-Math.exp(-delta*(pointers.size?24:13));
+    framing=clamp(framing+(frameBoat?1:-1)*(still?1:delta/1.52),0,1);
+    const closeup=easing(framing);
     yaw=mix(yaw,wantYaw,blend);
     pitch=mix(pitch,wantPitch,blend);
     if(zoom!==wantZoom) {
@@ -828,13 +896,34 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
     const glide=home?(1-flight)*Math.sin(time*.29):0;
     const intro=home&&!still?1-easing(Math.min(1,time/4)):0;
     const {x,eyeY,eyeZ,z,turn,aim,down}=riverPath(position,flight,portrait,glide,home,intro);
-    common.evening.value=mix(common.evening.value,targetTime,still?1:1-Math.exp(-delta*3.3));
-    camera.position.set(x,eyeY,eyeZ);
-    camera.lookAt(x+Math.sin(turn+yaw),eyeY-Math.tan(down+pitch),eyeZ-Math.cos(turn+yaw));
+    common.evening.value=mix(common.evening.value,timeOfDay(),still?1:1-Math.exp(-delta*3.3));
     boat.position.set(0,Math.sin(time*1.28)*.033,z);
     boat.rotation.set(.016*Math.sin(time*1.27),(.52-aim)*(.99-flight*.74),Math.sin(time*.78)*.026);
+    boat.updateMatrix();
+    // Sweep out to starboard, just inside the nearest rocks, to see the
+    // hands and face below the brim. Track a point between the hands and belt.
+    point.set(3.53,0,2.72).applyAxisAngle(up,boat.rotation.y);
+    const cx=mix(x,point.x,closeup), cy=mix(eyeY,1.36,closeup), cz=mix(eyeZ,z+point.z,closeup);
+    camera.position.set(cx,cy,cz);
+    point.set(.25,.984,1.96).applyMatrix4(boat.matrix);
+    const reach=eyeZ-z;
+    const dx=mix(x+Math.sin(turn)*reach,point.x,closeup)-cx;
+    const dy=cy-mix(eyeY-Math.tan(down)*reach,point.y,closeup);
+    const dz=cz-mix(eyeZ-Math.cos(turn)*reach,point.z,closeup);
+    const pan=Math.atan2(dx,dz)+yaw;
+    const tilt=Math.atan2(dy,Math.hypot(dx,dz))+pitch;
+    camera.lookAt(cx+Math.sin(pan),cy-Math.tan(tilt),cz-Math.cos(pan));
+    common.portLamp.value.set(-.823,1.28,1.146).applyMatrix4(boat.matrix);
+    common.starboardLamp.value.set(.823,1.28,1.146).applyMatrix4(boat.matrix);
     ridge.position.z=upstream.position.z=z;
     boatman.update(time,flight);
+    tip.copy(boatman.tip).applyMatrix4(boat.matrix);
+    if(!submerged && tip.y<=0){
+      axis.copy(boatman.axis).transformDirection(boat.matrix);
+      tip.addScaledVector(axis,-tip.y/axis.y);
+      waterUniforms.impact.value.set(tip.x,tip.z,time);
+      submerged=true;
+    }else if(tip.y>.012)submerged=false;
     life.update(time,z,flight);
     valley.children.forEach(mesh=>{
       mesh.visible=Math.abs(eyeZ-mesh.position.z)<106;
@@ -901,6 +990,13 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
     yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
     wantYaw=wantPitch=0;
     wantZoom=1;
+    frameBoat=false;
+    request();
+  }
+  function focusBoat() {
+    resetView();
+    frameBoat=true;
+    wantZoom=.952+.48*portrait;
     request();
   }
   function wheel(e) {
@@ -950,7 +1046,7 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
     target=id-1;
     travel=0;
     duration=(still || origin===target) ? 0 : 1.48+Math.sqrt(Math.abs(target-origin))*1.94;
-    resetView();
+    if(frameBoat)focusBoat();else resetView();
   }
   function dispose() {
     if(disposed) return;
@@ -1009,8 +1105,8 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
     });
   }
   return {
-    goTo,lookBy,zoomBy,resetView,pause,dispose,
+    goTo,lookBy,zoomBy,resetView,focusBoat,pause,dispose,
     updateLights(grades){illuminate(grades);request();},
-    setLight(value){light=value;targetTime=riverTime(light,levels);request();},
+    setLight(value,along=preview){light=value;preview=along;request();},
   };
 }
