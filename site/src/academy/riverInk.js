@@ -93,10 +93,10 @@ export const atmosphere=`
     // Leave a silhouette for peaks and buildings above the cloud line.
     float crown=smoothstep(11.,17.,point.y)*smoothstep(27.,55.,d);
     color=mix(color,air,haze*(1.-crown*.26));
-    if(d<6.)return color;
+    if(d<6. || reflection<0.)return color;
     float veil=cloudBank(eye+ray*11.,.77,1.02,.0048)*smoothstep(6.,22.,d)*.46;
-    veil+=cloudBank(eye+ray*26.,4.1,2.73,-.0031)*smoothstep(16.,42.,d)*.61;
-    veil+=cloudBank(eye+ray*47.,10.4,3.76,.0026)*smoothstep(32.,70.,d)*.55;
+    if(d>16.)veil+=cloudBank(eye+ray*26.,4.1,2.73,-.0031)*smoothstep(16.,42.,d)*.61;
+    if(d>32.)veil+=cloudBank(eye+ray*47.,10.4,3.76,.0026)*smoothstep(32.,70.,d)*.55;
     vec3 mist=mix(mistTone(),vec3(1.,.984,.921),.48-.37*night());
     color=mix(color,mist,min(.74,veil)*(1.-.68*crown));
     // Pale fans of light between the peaks. Fade as the camera turns away.
@@ -111,20 +111,31 @@ export const atmosphere=`
 // Oblique projection across the banks keeps the brush direction continuous
 // on either side of every triangle edge. Two scales break up repeated rocks.
 export const striations=`
-  vec3 cliffInk(vec3 base,vec3 point,vec3 soft){
+  vec3 cliffInk(vec3 base,vec3 point,vec3 normal,float distanceEye){
     vec2 pos=vec2(.76*point.x+.67*point.z,point.y+.19*point.x-.2*point.z);
-    vec4 bed=texture2D(scroll,pos*vec2(.133,.088));
-    vec2 grain=vec2(pos.x*.34+point.y*.064+.09*bed.r,pos.y*.173);
+    vec4 bed=texture2D(scroll,pos*vec2(.119,.096));
+    vec2 grain=vec2(pos.x*.314+point.y*.074+.14*bed.r,pos.y*.166);
     vec4 stroke=texture2D(scroll,grain);
-    float vein=bed.g*.62+stroke.g*.74;
-    float light=stroke.b*.53+bed.b*.35;
-    vec3 stone=mix(base,soft,.56);
-    float moss=smoothstep(.54,.75,bed.a*.7+stroke.a*.5)*smoothstep(.08,1.3,point.y);
-    stone=mix(stone,stone*vec3(.76,.955,.78),moss*.79);
-    stone*=.87+bed.r*.18+stroke.a*.125;
+    float vein=bed.g*.48+stroke.g*.68;
+    float light=stroke.b*.56+bed.b*.28;
+    float shelf=smoothstep(-.15,.7,normal.y);
+    vec3 stone=base*mix(vec3(.74,.85,.91),vec3(1.108,1.092,1.),shelf);
+    if(distanceEye<27. && reflection>0.){
+      // Soft strata follow the slope. A second wash breaks up long flat
+      // ledges, fading to nothing before switching to distant geometry.
+      vec2 uv=vec2(.86*point.z-.51*point.x,point.y*2.3+.24*point.z+bed.a*.56);
+      vec4 seams=texture2D(scroll,uv*vec2(.092,.243));
+      float a=1.-smoothstep(9.,26.,distanceEye);
+      float pool=seams.r*.57+seams.a*.43;
+      stone*=1.+a*((pool-.5)*.37-.15*seams.g+.12*seams.b);
+      stone+=a*vec3(.075,.073,.055)*smoothstep(.57,.81,pool+.09*stroke.a);
+    }
+    float moss=smoothstep(.43,.79,bed.a*.58+stroke.a*.4+shelf*.21)*smoothstep(.08,1.3,point.y);
+    stone=mix(stone,stone*vec3(.73,.972,.746),moss*.82);
+    stone*=.84+bed.r*.18+stroke.a*.16;
     stone=mix(stone,stone*vec3(.22,.34,.42),min(.78,vein));
-    stone+=vec3(.235,.206,.137)*light;
+    stone+=vec3(.24,.221,.156)*light;
     stone+=vec3(.105,.087,.054)*smoothstep(.63,.8,stroke.r+bed.a*.22);
-    return stone*(.68+.32*smoothstep(.02,.91,point.y));
+    return stone*(.62+.38*smoothstep(.02,.84+.28*bed.a,point.y));
   }
 `;

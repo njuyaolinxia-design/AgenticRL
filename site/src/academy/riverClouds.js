@@ -34,6 +34,11 @@ export function riverClouds(ink,uniforms,rng){
         local=position;
         vec3 world=center+position*extent;
         world.y*=reflection;
+        float d=distance(cameraPosition,center);
+        if(reflection<0.||d<9.||d>97.){
+          gl_Position=vec4(2.,2.,2.,1.);
+          return;
+        }
         gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
       }`,
     fragmentShader:ink+atmosphere+`

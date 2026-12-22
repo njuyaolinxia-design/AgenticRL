@@ -1,72 +1,27 @@
-import {BufferAttribute, InstancedMesh, Object3D} from 'three';
+import {InstancedMesh, Object3D} from 'three';
+import {dressCrown,foliageAtlas} from './riverFoliage.js';
 
-// Blender splits vertices along painted edges. Average just the pigment of
-// coincident corners to glaze the facets without rounding their silhouettes.
-function soften(geometry){
-  const points=geometry.getAttribute('position');
-  const tones=geometry.getAttribute('pigment').array;
-  const sums=new Map(), corners=[];
-  for(let i=0;i<points.count;i++){
-    const key=points.getX(i)+','+points.getY(i)+','+points.getZ(i);
-    if(!sums.has(key))sums.set(key,[0,0,0,0]);
-    const sum=sums.get(key);
-    for(let c=0;c<3;c++)sum[c]+=tones[i*3+c];
-    sum[3]++;
-    corners.push(sum);
-  }
-  const soft=new Uint8Array(tones.length);
-  corners.forEach((sum,i)=>{
-    for(let c=0;c<3;c++)soft[3*i+c]=Math.round(sum[c]/sum[3]);
-  });
-  geometry.setAttribute('stoneTint',new BufferAttribute(soft,3,true));
-}
-
-// Add fine, overlapping tips to the outer edges of the Blender sprays. Grow
-// them once on each shared mesh, in model coordinates, so wind, reflections
-// and the camera can all move without the detail sliding over the branches.
-function dressCrown(geometry,peach,rng){
-  const {position,pigment}=geometry.attributes;
-  const points=Array.from(position.array),tones=Array.from(pigment.array);
-  const indices=Array.from(geometry.index.array);
-  const occupied=new Set();
-  for(let i=0;i<position.count;i++){
-    const r=pigment.getX(i),g=pigment.getY(i);
-    if(peach?r<.72:g<r*1.15)continue;
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
-    const cell=[x,y,z].map(t=>Math.round(t*(peach?14:10))).join(',');
-    if(occupied.has(cell))continue;
-    occupied.add(cell);
-    const turn=rng()*Math.PI*2;
-    const length=peach?.02+rng()*.016:.03+rng()*.038;
-    const width=length*(peach?.52:.096);
-    const start=points.length/3;
-    points.push(x,y,z);
-    tones.push(...(peach?[225,117,75]:[36,66,56]));
-    for(let k=0;k<(peach?5:3);k++){
-      const a=turn+(peach?1.257:.42)*k, u=Math.cos(a),v=Math.sin(a);
-      const end=points.length/3;
-      const rise=peach?(.45+rng()*.5):(.29+rng()*.61);
-      for(const sign of [-1,1]){
-        points.push(x+u*length-sign*width*v,y+length*rise+sign*width*.58,z+v*length+sign*width*u);
-        tones.push(...(peach?(k%2?[247,163,135]:[255,223,198]):(k%2?[132,158,89]:[81,115,72])));
-      }
-      indices.push(start,end,end+1);
-    }
-  }
-  geometry.setIndex(indices);
-  geometry.setAttribute('position',new BufferAttribute(new Float32Array(points),3));
-  geometry.setAttribute('pigment',new BufferAttribute(new Uint8Array(tones),3,true));
-  geometry.computeBoundingSphere();
-}
+import {weatherStone} from './riverSurface.js';
 
 // Each bend reuses the same four meshes. Keep the tree roots on the shelves
 // below them, but leave the stairs, docks and the falls open to the camera.
-export function plantBanks(valley, make, material, random) {
+export function plantBanks(valley, make, material, random, compact=false) {
   const models=new Map(['Rock','Crag','Pine','Peach'].map(name=>[name,make(name)]));
-  soften(models.get('Rock'));
-  soften(models.get('Crag'));
-  dressCrown(models.get('Pine'),false,random(289));
-  dressCrown(models.get('Peach'),true,random(403));
+  const ledges=[];
+  const stone=new Map();
+  for(const name of ['Rock','Crag']){
+    const source=models.get(name);
+    const levels=weatherStone(source);
+    stone.set(name,levels);
+    models.set(name,levels.far);
+    source.dispose();
+  }
+  const atlas=foliageAtlas(random(2901),compact);
+  if(atlas){
+    material.uniforms.foliageInk.value=atlas;
+    dressCrown(models.get('Pine'),false,random(289),compact);
+    dressCrown(models.get('Peach'),true,random(403),compact);
+  }
   const placement=new Object3D();
   const old=new Set();
   for(const [index,bend] of valley.children.entries()){
@@ -117,10 +72,25 @@ export function plantBanks(valley, make, material, random) {
     bend.remove(proxy);
     for(const [name,locations] of batches){
       const batch=new InstancedMesh(models.get(name),material,locations.length);
+      batch.name=name;
+      if(stone.has(name))ledges.push({batch,...stone.get(name)});
       locations.forEach((matrix,i)=>batch.setMatrixAt(i,matrix));
       batch.computeBoundingSphere();
       bend.add(batch);
     }
   }
   old.forEach(geometry=>geometry.dispose());
+  return {
+    // The mirror and distant banks share the lower-density version. Do
+    // not spend extra triangles on the summits in narrow tour windows.
+    detail(camera,lightweight,mirror){
+      for(const {batch,near,far} of ledges){
+        const close=Math.abs(camera.position.z-batch.parent.position.z)<(lightweight?22:24);
+        const visible=batch.userData.nearest<(lightweight?10:14);
+        const detailed=close&&visible&&!mirror&&(!lightweight||batch.name==='Rock');
+        batch.geometry=detailed?near:far;
+      }
+    },
+    collect(set){for(const {near,far} of stone.values()){set.add(near);set.add(far);}},
+  };
 }

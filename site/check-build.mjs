@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {PerspectiveCamera,Vector3} from 'three';
+import {BoxGeometry,BufferGeometry,Group,InstancedMesh,Matrix4,PerspectiveCamera,Vector3} from 'three';
+import {createCulling} from './src/academy/riverCull.js';
+import {riverSize,starboard} from './src/academy/riverQuality.js';
+import {softenMesh,weatherStone} from './src/academy/riverSurface.js';
 import {createWash} from './src/academy/riverInk.js';
 import {riverPath,riverTime,riverFov,span,easing,chartLight,hourName} from './src/academy/riverPath.js';
 import {decodeModels} from './src/academy/riverModels.js';
@@ -180,6 +183,59 @@ for(const name of ['Ferry','Kiosk','Terrace','Library','Bridge','Crag','Rock','P
   assert.equal(position.count,pigment.count,name);
   assert(index.count>0 && index.count%3===0 && index.array.every(i=>i<position.count),name);
   assert(position.array.every(Number.isFinite),name);
+}
+// The homepage and tour share the decoded arrays. Refining one must not
+// overwrite the other, and both stone resolutions must retain the same corners.
+for(const name of ['Ferry','Rock','Crag']){
+  const {position,pigment,index}=models.get(name);
+  const original=[position,pigment,index].map(a=>a.array.slice());
+  const source=new BufferGeometry().setAttribute('position',position).setAttribute('pigment',pigment).setIndex(index);
+  const {near,far}=name==='Ferry'?{near:softenMesh(source)}:weatherStone(source);
+  if(far){
+    assert.equal(near.index.count,4*far.index.count);
+    const corners=far.attributes.position.array;
+    assert.deepEqual(near.attributes.position.array.subarray(0,corners.length),corners);
+  }
+  for(const mesh of far?[near,far]:[near]){
+    const {position,normal,pigment}=mesh.attributes;
+    assert.equal(normal.count,position.count);
+    assert.equal(pigment.count,position.count);
+    assert(normal.array.every(Number.isFinite)&&position.array.every(Number.isFinite));
+    assert(mesh.index.array.every(i=>i<position.count));
+  }
+  assert.deepEqual([position.array,pigment.array,index.array],original,name+' shared arrays changed');
+}
+for(const home of [true,false]){
+  const {width,height,mirrorWidth,mirrorHeight}=riverSize(430,932,3,true,home,1);
+  assert(width*height<=(home?310000:545000));
+  assert(mirrorWidth*mirrorHeight>0&&mirrorWidth*mirrorHeight<=width*height*.13);
+  assert(riverSize(430,932,3,true,home,.79).width<width);
+}
+for(let z=-56;z<=-48;z+=.1)assert(starboard(4.4,z)<3.4,'Close-up entered the waterfall');
+assert.equal(starboard(4.4,-70),4.4);
+// Aim down at the second rock's reflection, look away, then recover the
+// first transform that was overwritten by compaction.
+{
+  const valley=new Group(),batch=new InstancedMesh(new BoxGeometry(),undefined,2);
+  const camera=new PerspectiveCamera(22,1,.085,90), matrix=new Matrix4();
+  camera.position.y=2;
+  batch.setMatrixAt(0,matrix.makeTranslation(6,6,0));
+  batch.setMatrixAt(1,matrix.makeTranslation(-6,6,0));
+  valley.position.z=-12;
+  valley.add(batch).updateMatrixWorld(true);
+  const cull=createCulling(valley);
+  function aim(x,y,z){
+    camera.lookAt(x,y,z);
+    camera.updateMatrixWorld();
+    cull(camera,true);
+    if(!batch.count)return [];
+    batch.getMatrixAt(0,matrix);
+    return [batch.count,matrix.elements[12]];
+  }
+  assert.deepEqual(aim(-6,-6,-12),[1,-6]);
+  assert.deepEqual(aim(0,2,10),[]);
+  assert.equal(batch.userData.nearest,Infinity);
+  assert.deepEqual(aim(6,6,-12),[1,6]);
 }
 // Test all six stops and the route between them, including portrait framing.
 for(let k=0;k<=500;k++)for(const flight of [0,.5,1])for(const portrait of [0,1]){
