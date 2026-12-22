@@ -160,7 +160,7 @@ function Learn() {
   const updates = runs.filter(Boolean).length;
   const value = 1 - 0.5 ** updates;
   const last = runs[runs.length - 1];
-  return <Bench hint="从桥到岸每次都得 1 分。先只记分，再开启更新，看看下面两格会怎样变。"
+  return <Bench hint="每趟得 1 分。开启更新前后，选路表有什么变化？"
     onReset={() => {setEnabled(false); setRuns([]);}}>
     <div className="exp-tools">
       <label className="exp-tick"><input type="checkbox" checked={enabled}
@@ -172,6 +172,11 @@ function Learn() {
       <div className="exp-scoreline">
         <span>累计得分 <b>{runs.length}</b></span>
         <span>更新次数 <b>{updates}</b></span>
+      </div>
+      <div className="exp-meter exp-scale" aria-hidden="true">
+        <small>动作</small>
+        <span><small>0</small><small>0.5</small><small>1</small></span>
+        <small>估值</small>
       </div>
       <Meter label="划到对岸" value={value}/>
       <Meter label="原地停船" value={0}/>
@@ -232,7 +237,7 @@ function Grading() {
   const sum = valid.reduce((a, b) => a + b, 0);
   const mean = sum / valid.length;
   const gap = 1 - mean;
-  return <Bench hint="把同一组答卷交给不同的处理规则，比较 A 比平均分高多少。"
+  return <Bench hint="换一种判卷规则，A 高出平均分多少？"
     onReset={() => setMode(0)}>
     <div className="exp-papers">
       {papers.map((n, i) => <div key={i} className={'exp-paper' + (i === 1 ? ' exp-rust' : '')}>

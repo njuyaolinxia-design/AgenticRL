@@ -50,7 +50,55 @@ for seconds in (0.4, 1.6):
 
 假设裁判每秒最多处理 6,000 个词元，每份连输入输出平均 300 个词元。粗略上限 20 份/秒。如果每秒来 30 份，持续一分钟就可能多出 600 份。提高并发不一定提高裁判的词元预算。可选择背压、延迟判分或按预先约定搁置整组，保留未判原因。不要把服务故障自动变成训练里的错误答案。
 
-## 5. 验收一条请求
+## 5. 实验，评分超时和答错都得到 0，怎样分清？
+
+先猜一个现象。给评分函数设了 100 毫秒超时，客户端却在 270 毫秒后才收到分数。只凭这个现象，能说配置失效了吗？
+
+跟读 verl `c147f56` 里一条具体路径。先看 [`compute_score_batch`](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/reward_loop/reward_loop.py#L138-L155)，它为批里的每份数据创建异步任务，再等这一组任务返回。这里假设自定义评分函数配合可选的 `rate_limited` 管理器。换用其他评分器时要核对相应实现。
+
+再看 [`run_single` 里三处等待的位置](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/reward_loop/reward_manager/limited.py#L418-L436)。把下面一条教学时间线的每一行和代码配对。
+
+| 起止时间（毫秒） | 在等什么 | 计入这次 `wait_for` 吗 |
+| --- | --- | --- |
+| 0 到 60 | 每分钟请求额度 RPM | 否 |
+| 60 到 150 | 每分钟词元额度 TPM | 否 |
+| 150 到 190 | 并发空位，代码里的信号量 | 否 |
+| 190 到 270 | 调用评分函数，等待结果 | 是 |
+
+这里忽略其他开销。评分函数只花了 80 毫秒，前面已经等了 190 毫秒。若业务要求 200 毫秒内出结果，在第 190 毫秒拿到空位时只剩 10 毫秒。要给整条请求记录统一截止时间，拿到执行位后根据剩余时间决定是否还值得派发。
+
+还有一处容易漏看。读[超时和异常分支](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/reward_loop/reward_manager/limited.py#L438-L467)，两条路径都可以返回 `reward_score=0.0`，同时在 `reward_extra_info` 留下 `timeout` 或 `error`。下面是按这个返回结构写的**模拟回执**。用 Python 标准库就能检查，未调用任何外部服务。
+
+```python
+receipts = [
+    ("A", 1.0, {"acc": 1.0}),
+    ("B", 0.0, {"acc": 0.0}),
+    ("C", 0.0, {"acc": 0.0, "timeout": True}),
+    ("D", 0.0, {"acc": 0.0, "error": "unavailable"}),
+]
+judged, pending = {}, []
+for key, score, info in receipts:
+    if info.get("timeout") or "error" in info:
+        pending.append(key)
+    else:
+        judged[key] = score
+
+print("已判", judged)
+print("待核查", pending)
+print("覆盖率", len(judged) / len(receipts))
+```
+
+```text
+已判 {'A': 1.0, 'B': 0.0}
+待核查 ['C', 'D']
+覆盖率 0.5
+```
+
+只看四个分数会得到 25% 的通过率。已判两份中通过率是 50%，全组还不能定论。保留 B 的真零分，单独核查 C、D。若[组批规则](/systems/2/#code)要求四份齐备，先暂缓这组。可把 C 的状态改成明确失败 `{"acc": 0.0}` 再跑，覆盖率应升到 75%，此时只有 D 待核查。
+
+**扩容时再问一句**　四个评分进程各设 600 RPM，能保证整套服务每分钟只发 600 个请求吗？看[限流器初始化](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/reward_loop/reward_manager/limited.py#L274-L321)。同一进程里的实例共用限制，不同进程未必共用。若四个进程各自用足额度，长期合计可以接近每分钟 2,400 次。若上游给整个账号的额度只有 600，要拆分配额或集中调度，并核对服务端实际统计。
+
+## 6. 验收一条请求
 
 选一条慢轨迹，把每轮的派发、工具开始、退场、判分和训练消费时间排好。对照正常、超时、迟到回执、重复提交四种注入。通过条件是每份逻辑结果至多计入一次、未知分数不混入已判组、超时后资源回到基线、任务之间无残留。
 

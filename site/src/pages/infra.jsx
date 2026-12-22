@@ -15,7 +15,11 @@ export default function Infra(){
         <h2>{t.title}</h2><p className="arl-note">学完试着{t.task}</p>
         <div className="sys-index">{t.chapters.map(ch=><Link key={ch[0]} to={advancedPath(ch[0])}>
           <span className="sys-count">{pad(advanced.indexOf(ch)+1)}</span>
-          <div><h3>{ch[1]}</h3><p>{ch[2]}</p></div><Icon name="arrow"/>
+          <div><h3>{ch[1]}</h3>
+            <ul className="infra-terms" aria-label="本章关键词">
+              {ch[2].split(' · ').map(term=><li key={term}>{term}</li>)}
+            </ul>
+          </div><Icon name="arrow"/>
         </Link>)}</div>
       </section>)}
       <div className="arl-after"><Link to="/practice/">比较 11 个框架的实现 →</Link><Link to="/docs/labs/verl-reissue/">验证一次恢复 →</Link></div>

@@ -57,7 +57,9 @@ def main():
         except InterruptedError as error:
             print("第 5 步中断", error)
         print("最近提交", (root / "latest").read_text(encoding="utf-8"))
-        print("连续运行", reference, "累计", expected)
+        print("连续运行，累计", expected)
+        print("  提交前", reference[:3])
+        print("  提交后", reference[3:])
         for label, options in [
             ("完整恢复", {}),
             ("只重设种子", {"reset_rng": True}),
@@ -67,7 +69,8 @@ def main():
             combined = first + tail
             ids_ok = [k for k, _ in combined] == list(TASKS)
             same = combined == reference and total == expected
-            print(label, "续跑", tail, "任务顺序", ids_ok, "完全一致", same)
+            print(label, "续跑", tail)
+            print("  任务顺序", ids_ok, "完全一致", same)
             if same != (label == "完整恢复"):
                 raise AssertionError("对照结果与预期不符")
         print("回退后需重算", [key for key, _ in lost])

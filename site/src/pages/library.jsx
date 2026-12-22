@@ -52,7 +52,7 @@ export default function Library(){
   const shown=books.filter(row=>filter==='全部'||row[0]===filter);
   return <Layout title="视频与教材" description="中文强化学习视频、代码课、RL Infra 系统讲义、论文和文档。每份资料配一个问题和一项站内练习。">
     <main className="library-page">
-      <Intro title="视频与教材" eyebrow="选读 · 强化学习与系统">每次只带一个问题去看。回来做个实验，讲给自己听。</Intro>
+      <Intro title="视频与教材" eyebrow="选读 · 强化学习与系统"><span>带着一个问题去看。</span><span>回来做实验，讲给自己听。</span></Intro>
       <div className="arl-wrap system-list">
         <div className="map-start"><strong>第一次来</strong>　先看赵世钰第 1 课，再做<Link to="/journey/1/">掌舵练习</Link>。已经懂策略和奖励，直接选「系统」，对照时间图做队列实验。站内课程可以独立完成。</div>
         <Options values={filters.map(f=>[f,f])} label="按主题筛选资料" value={filter} set={set}/>

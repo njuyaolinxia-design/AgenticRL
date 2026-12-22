@@ -202,7 +202,7 @@ for (const lesson of lessons) {
   checkPage(route, [lesson.title, '互动实验', '答题闯关', lesson.questions[0].prompt,
     guide.example.title, '换题复习', '课后选读']);
 }
-checkPage('systems/', ['系统实战', ...systems.map(s=>s.title)]);
+const systemIndex=checkPage('systems/', ['系统实战', ...systems.map(s=>s.title)]);
 for(const s of systems) checkPage('systems/'+s.id+'/', [s.title,s.example.title,'你来判断','课后选读']);
 checkPage('systems/2/', ['判卷人把对错颠倒了','56.2']);
 checkPage('systems/3/', ['让采样器快一倍','仍在排队']);
@@ -212,10 +212,19 @@ checkPage('crossing/', ['选路实验','偶数趟试远路','crossing.py']);
 assert.equal(read('labs/crossing.py'), readFileSync('static/labs/crossing.py','utf8'));
 checkPage('map/', ['知识地图', ...modules.map(m => m.title)]);
 const directoryPage = checkPage('practice/', ['框架实践', '实验', ...projects]);
+assert(directoryPage.includes('/docs/frameworks/areal/intro/#async-admission'));
+assert(checkPage('docs/frameworks/areal/intro/', ['StalenessManager','verl']).includes('id="async-admission"'));
+assert(checkPage('docs/advanced/async/', ['全异步流式']).includes('class="async-modes"'));
 const paths = new Set([...directoryPage.matchAll(/href="\/AgenticRL\/docs\/frameworks\/([^/]+)\/intro\/"/g)].map(m=>m[1]));
 assert.equal(paths.size, projects.length,'Every framework needs an internal tutorial');
 const infra=checkPage('infra/',['工程进阶','算法与数值一致性']);
 assert.equal(advanced.length,11);
+assert.equal(infra.match(/class="infra-terms"/g)?.length,advanced.length);
+for(const chapter of ['parallel','inference']){
+  const script='labs/'+chapter+'.py';
+  assert.equal(read(script),readFileSync('static/'+script,'utf8'));
+  assert(checkPage('docs/advanced/'+chapter+'/',[chapter+'.py']).includes(base.pathname+script));
+}
 for (const [slug,title,keywords,ids] of advanced) {
   assert(ids.every(id=>byId.has(id)),slug);
   requireText(keywords,slug);
@@ -228,6 +237,7 @@ assert.deepEqual([0,1,2,3].map(c=>modelGB(7,8,c).total),[112,38.5,26.25,14]);
 assert.deepEqual(kvMiB(8,2049,8,16),{total:2064,allocated:2064,perToken:131072,waste:15});
 assert.equal(kvMiB(8,2048,8,16).waste,0);
 for(const s of systems){
+  for(const action of ['lab','code'])assert(systemIndex.includes('href="'+base.pathname+'systems/'+s.id+'/#'+action+'"'));
   const name='system0'+s.id+'.py';
   const source=readFileSync('static/labs/'+name,'utf8');
   assert(source.includes('# 运行输出') && read('labs/'+name)===source,name);

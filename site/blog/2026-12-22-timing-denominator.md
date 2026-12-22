@@ -21,7 +21,12 @@ gen, adv, actor = 21.470, 0.109, 20.314
 ref, values, critic = 4.360, 5.800, 15.664
 small = gen + adv + actor
 for total in (small, small + ref + values + critic):
-    print(f"{total:.3f} 秒  {gen/total:.1%}  {total/(total-gen/2):.3f} 倍")
+    share = gen / total
+    speedup = total / (total - gen / 2)
+    print(
+        f"{total:.3f} 秒  {share:.1%}  "
+        f"{speedup:.3f} 倍"
+    )
 ```
 
 运行得到以下两行。

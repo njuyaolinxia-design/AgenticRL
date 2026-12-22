@@ -23,13 +23,23 @@ function Memory(){
  </>;
 }
 function KV(){
- const [n,set]=useState(8),[t,length]=useState(2049),[h,change]=useState(8);
- const x=kvMiB(n,t,h,16);
+ const [n,set]=useState(8),[t,length]=useState(2048),[h,change]=useState(8);
+ const block=16;
+ const x=kvMiB(n,t,h,block);
+ const occupied=block-(x.allocated-t);
  return <>
    {slider('并发请求',n,set,1,64,' 条')}
    {slider('每条已缓存长度',t,length,1,8192,' 个词元')}
+   <Options label="比较分页边界" value={t} set={length} values={[[2048,'回到 2048'],[2049,'多 1 个词元（2049）']]}/>
    <Options label="KV 头数" value={h} set={change} values={[[8,'8 个 KV 头'],[32,'32 个 KV 头']]}/>
-   <div role="status">每个词元 {x.perToken/1024} KiB。每条按 16 个一页，分配 {x.allocated} 个位置。缓存共占 <b>{fmt(x.total)} MiB</b>，其中 {fmt(x.waste)} MiB 是末页空位。</div>
+   <div className="kv-last" aria-hidden="true">
+     <span>每条请求的第 {x.allocated/block} 页</span>
+     <span>已用 {occupied} 格，空 {block-occupied} 格</span>
+     <div>{Array.from({length:block},(_,i)=><i key={i} className={i<occupied?'filled':''}/>)}</div>
+   </div>
+   <div role="status" aria-atomic="true">每个词元 {x.perToken/1024} KiB。每条请求占 {x.allocated/block} 页，每页 {block} 格，末页用掉 {occupied} 格。
+     {n} 条请求共分配 <b>{fmt(x.total)} MiB</b>，实际使用 {fmt(x.total-x.waste)} MiB，空位占 <b>{fmt(x.waste)} MiB</b>。
+   </div>
  </>;
 }
 const tools={roof:Roof,memory:Memory,kv:KV};

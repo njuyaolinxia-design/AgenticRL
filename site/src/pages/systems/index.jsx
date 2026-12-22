@@ -10,15 +10,22 @@ export default function Systems(){
     <main className="system-page">
       <Intro title="系统实战" eyebrow="RL INFRA · 从算法到工程">同一道题交给模型做四次。跟着四份补丁，读代码、算耗时、查故障。</Intro>
       <div className="arl-wrap system-list">
-        <div className="map-start"><strong>学习建议</strong>　先试一次<Link to="/crossing/">小船选路实验</Link>。再读每节的 Python 代码。六个脚本都能在普通电脑上运行，无需安装额外的库。</div>
+        <div className="map-start"><strong>学习建议</strong>　每节先在浏览器里做实验，再运行 Python 脚本核对结果。六个脚本只用 Python 3.10 及以上版本的标准库。第一次接触模型更新可以先做<Link to="/crossing/">小船选路实验</Link>。</div>
         <h2>跟着四份补丁学六步</h2>
         <ol className="sys-loop">{stages.map(([label],i)=><li key={label}><Link to={systemPath(i+1)}>{pad(i+1)} {label}</Link></li>)}</ol>
         <p>前三节跟踪样本如何来到训练端。第四节看哪些设备在工作、哪些在等待。第五节把新权重送回推理端，开始下一轮。第六节在这条路上插入一次中断，检查该从哪里继续。</p>
         <div className="course-paths"><Link to="/systems/2/#code"><small>第二节 · 组批</small><b>检查一批数据能否交给训练端 →</b></Link><Link to="/systems/4/#code"><small>第四节 · 上游真实日志</small><b>读两步 verl 计时，找出耗时大头 →</b></Link></div>
         <p className="arl-note">算例使用教学数据。第四节代码直接解析 verl 文档的两条日志，原文与复算步骤都在课内。</p>
-        <div className="sys-index">{systems.map((s,i)=><Link key={s.id} to={systemPath(s.id)}>
-          <span className="sys-count">{pad(s.id)}</span><div><small>{stages[i][0]}</small><h3>{s.title}</h3><p>{s.summary}</p></div><Icon name="arrow"/>
-        </Link>)}</div>
+        <div className="sys-index">{systems.map((s,i)=><div className="system-entry" key={s.id}>
+          <Link to={systemPath(s.id)}>
+            <span className="sys-count">{pad(s.id)}</span>
+            <div><small>{stages[i][0]}</small><h3>{s.title}</h3><p>{s.summary}</p></div><Icon name="arrow"/>
+          </Link>
+          <div className="entry-tools">
+            <Link to={systemPath(s.id)+'#lab'}><Icon name="experiment" size={16}/>{['标记模型动作','检查判卷人','调整队列速度','试着给系统加卡','切换双副本权重','模拟重启'][i]}</Link>
+            <Link aria-label={'阅读第 '+s.id+' 节代码'} to={systemPath(s.id)+'#code'}>system{pad(s.id)}.py</Link>
+          </div>
+        </div>)}</div>
         <div className="arl-after"><Link to="/infra/">工程进阶路线 →</Link><Link to="/library/">选一堂配套视频课 →</Link><Link to="/practice/">对照框架实现 →</Link></div>
       </div>
     </main>

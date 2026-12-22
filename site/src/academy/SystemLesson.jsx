@@ -10,6 +10,7 @@ import {advanced,advancedPath} from './tracks';
 import {domains} from './domains';
 import PolicyLab from './PolicyLab';
 import QueueLab from './QueueLab';
+import {MaskLab,TimelineLab,PublishLab} from './SystemLabs';
 import SystemCode from './SystemCode';
 import Recover from '../components/Recover';
 
@@ -25,8 +26,7 @@ const nextActions=[
 ];
 export default function SystemLesson({id}){
   const anchors=useBrokenLinks();
-  for(const part of ['case','code','diagnose','further']) anchors.collectAnchor(part);
-  if([2,3,6].includes(id)) anchors.collectAnchor('lab');
+  for(const part of ['case','lab','code','diagnose','further']) anchors.collectAnchor(part);
   const s=systems[id-1], action=nextActions[id-1];
   const chapter=advanced.find(([slug])=>slug===deeper[id-1]);
   return <Layout title={s.title+' · 系统实战'} description={s.summary}>
@@ -38,13 +38,18 @@ export default function SystemLesson({id}){
       </aside>
       <article className="study-page" key={id}>
         <header className="lesson-head"><div><div className="arl-kicker">系统实战 · {pad(id)} / 06</div><h1>{s.title}</h1><p>{s.summary}</p></div><Scene id={id}/></header>
-        <nav className="chapter-nav" aria-label="本课导航"><a href="#case">拆例子</a>{[2,3,6].includes(id)&&<a href="#lab">做实验</a>}<a href="#code">跑代码</a><a href="#diagnose">自测</a><a href="#further">选读</a></nav>
+        <nav className="chapter-nav" aria-label="本课导航"><a href="#case">拆例子</a><a href="#lab">做实验</a><a href="#code">跑代码</a><a href="#diagnose">自测</a><a href="#further">选读</a></nav>
         <section className="study-copy">
           {s.sections.map((v,i)=><React.Fragment key={v.title}><h2>{v.title}</h2><p>{v.body}</p>{i===1&&<div id="case"><Worked example={s.example}/></div>}</React.Fragment>)}
         </section>
-        {id===2&&<div id="lab"><PolicyLab/></div>}
-        {id===3&&<div id="lab"><QueueLab/></div>}
-        {id===6&&<section id="lab"><h2>把故障放到 verl 的补发环节</h2><p>以下用另一组四个会话单独演示。恢复后有几份能复用，取决于完成标记。切换开关，对照两次结果。</p><Recover/></section>}
+        <div id="lab">
+          {id===1&&<MaskLab/>}
+          {id===2&&<PolicyLab/>}
+          {id===3&&<QueueLab/>}
+          {id===4&&<TimelineLab/>}
+          {id===5&&<PublishLab/>}
+          {id===6&&<section><h2>把故障放到 verl 的补发环节</h2><p>以下用另一组四个会话单独演示。恢复后有几份能复用，取决于完成标记。切换开关，对照两次结果。</p><Recover/></section>}
+        </div>
         <SystemCode id={id}/>
         <div className="field-note"><Link to={action[0]}>{action[1]} →</Link></div>
         <section id="diagnose" className="chapter-diagnose"><h2>你来判断</h2><p>先用自己的话说出原因，再展开核对。</p><Pause item={s.pitfall}/><Pause item={s.transfer} kind="换个条件"/></section>

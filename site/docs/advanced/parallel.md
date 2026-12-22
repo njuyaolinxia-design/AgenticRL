@@ -1,18 +1,30 @@
 ---
 title: 一张卡放不下，怎么分到八张？
 sidebar_label: 02 · 并行、显存与通信
-description: 从 7B 模型的单卡预算，推到 ZeRO 分片、并行组和 NCCL 通信量。
+description: 用纯 Python 比较 7B 模型的常驻显存、训练峰值和每卡通信量，判断加卡与减少激活分别能解决什么问题。
 ---
 
 import InfraLab from '@site/src/components/InfraLab';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
-[工程进阶](/infra/)　·　第一篇　·　纸笔和浏览器
+[工程进阶](/infra/)　·　第一篇　·　浏览器估算与 Python 实验，无需 GPU
 
 一台机器有 8 张卡，每张 24 GB。模型有 70 亿个参数，BF16 权重只占 14 GB。为什么训练还没跑完第一步就可能耗尽显存？
 
+今天你要给这台机器选方案。手边有两个选择，**再加一台同样的机器**，或**让每张卡一次少处理几条样本**。先问每张卡最挤的时候要放多少东西，再问每次更新要和邻居交换多少数据。
+
 ## 1. 把每个参数的账算全
 
-做一个明确的假设。每个参数有 2 字节 BF16 权重、2 字节梯度、4 字节 FP32 主权重，还有 Adam 优化器的两个 FP32 历史量共 8 字节。一共 16 字节。70 亿 × 16 = 112 GB。这里按十进制计算，实际实现可能使用 FP32 梯度、不同优化器或省略主权重。
+把一个参数想成一个待调整的数字。训练时，除了用它做预测，还要算它往哪调，记住之前调过多少。本节假设用 Adam 优化器，一份记录包含下面四项。
+
+| 用途 | 每个参数 | 70 亿个参数 |
+| --- | ---: | ---: |
+| 做预测的 BF16 权重 | 2 字节 | 14 GB |
+| 告诉优化器往哪调的 BF16 梯度 | 2 字节 | 14 GB |
+| 累积细小更新的 FP32 主权重 | 4 字节 | 28 GB |
+| Adam 记录的梯度和梯度平方的移动平均值 | 2 × 4 字节 | 56 GB |
+
+每个参数共 16 字节。70 亿 × 16 = 112 GB。这里的 B 用在 7B 里代表十亿，GB 则代表十亿字节。实际实现可能使用 FP32 梯度、不同优化器或省略主权重。下文把主权重归到优化器一栏，两项合起来是 84 GB。
 
 普通数据并行（DP）让每张卡处理不同样本，各自保留一份模型状态。8 张卡的显存不会自动拼成一个池。ZeRO 逐级把重复状态切开。下面按理想均匀分片估算。
 
@@ -46,7 +58,74 @@ import InfraLab from '@site/src/components/InfraLab';
 
 理想环形 AllReduce 由一次 ReduceScatter 和一次 AllGather 组成。每段走 N−1 轮，每轮每卡发 S/N 字节。每卡**发送量**约为 `2 × (N−1)/N × S`，接收量相同。S=14 GB，N=8，每卡发 24.5 GB。有效单向带宽若为 100 GB/s，仅带宽项约 245 ms。真实算法、链路竞争、延迟和计算重叠都会改变时间。
 
-## 4. 读懂 3D 和 5D 并行
+## 4. 跑一次显存和通信估算
+
+<a href={useBaseUrl('/labs/parallel.py')} download="parallel.py">下载 parallel.py</a>，在文件所在目录用 Python 3.10 或以上版本运行。只用标准库。Windows 可把 `python3` 换成 `py`。
+
+```bash
+python3 parallel.py
+```
+
+先在文件里找 `resident`。把 `p` 看作有多少个十亿参数，`n` 是数据并行组内的卡数。读第一行计算时，试着用中文念出来。到了第 3 阶段，权重才分到各卡，之前每卡都要放整份。
+
+```python
+def resident(p, n, stage):
+    weights = 2 * p / (n if stage >= 3 else 1)
+    gradients = 2 * p / (n if stage >= 2 else 1)
+    optimizer = 12 * p / (n if stage >= 1 else 1)
+    return weights + gradients + optimizer
+
+print(resident(7, 8, 3))  # 14.0，单位 GB
+```
+
+程序把激活 6 GB 和临时缓冲 5 GB 加到每行，假设它们在同一时刻都要用。这样能单独比较分片带来的变化。在真实作业中，要分别测各方案的激活与缓冲峰值。
+
+```text
+7B，8 卡，每卡 24 GB
+DP 常驻 112 GB，峰值 123 GB，余量 -99 GB
+ZeRO-1 常驻 38.5 GB，峰值 49.5 GB，余量 -25.5 GB
+ZeRO-2 常驻 26.25 GB，峰值 37.25 GB，余量 -13.25 GB
+ZeRO-3 常驻 14 GB，峰值 25 GB，余量 -1 GB
+每卡每步发送量和带宽耗时估算
+DP 发送 24.5 GB，245 ms
+ZeRO-2 发送 24.5 GB，245 ms
+ZeRO-3 发送 36.75 GB，367.5 ms
+```
+
+**为什么常驻最少的方案，发送量反而最大？** 跟着一张卡过一遍。假设每步只有一次前向和一次反向，传输权重和梯度都用 BF16。一次环形 AllGather 收齐 14 GB 的权重，每卡已有其中八分之一，只需接收其余 12.25 GB，同时也发出 12.25 GB。分摊 14 GB 梯度的 ReduceScatter，每卡发送量也为 12.25 GB。
+
+| 方案 | 一步里这张卡做了什么 | 发送量 |
+| --- | --- | ---: |
+| DP | 梯度做一次 AllReduce，包含两段传输 | 2 × 12.25 GB |
+| ZeRO-2 | 分摊梯度，更新自己负责的权重，再收齐新权重 | 2 × 12.25 GB |
+| ZeRO-3 | 前向逐层收齐权重，用完释放。反向再收一遍，最后分摊梯度 | 3 × 12.25 GB |
+
+这里把每层的发送量加起来算一遍。ZeRO-3 无需同时放下全模型的完整权重。脚本只对照表中三条明确的通信流程，实际还要看哪些层保留完整权重、梯度同步几次、传输用什么精度。可对照 [ZeRO 论文第 7 节](https://arxiv.org/pdf/1910.02054#page=14)和 [NCCL 测试的带宽换算](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md#allreduce)核算。
+
+输出中的毫秒数只用发送量除以单向 100 GB/s 算出。收发可同时进行，所以这里没有乘二。即使某行的显存余量为负，程序仍会列出理论通信量，方便比较。**这些数字不能证明作业跑通了，也不能直接当作训练步耗时。**
+
+### 再做两次单变量实验
+
+回到开头的选择。两次都从默认值出发，先猜哪一项会变，再运行。
+
+```bash
+python3 parallel.py --cards 16
+python3 parallel.py --activation 3
+```
+
+<details>
+<summary>对答案。哪种方案能让这张 24 GB 卡先跑起来？</summary>
+
+只看 ZeRO-3，两个方案在纸面上都留出了余量。
+
+- **加到 16 卡**。常驻 7 GB，峰值 18 GB，余量 6 GB。每卡发送量却涨到 39.375 GB。卡越多，每卡原本持有的权重份额就越小，收齐一层时要从其他卡取回的份额就越大。
+- **把激活预算降到 3 GB**。常驻仍是 14 GB，峰值 22 GB，余量 2 GB。脚本中的发送量仍为 36.75 GB。这个开关只改预算。若靠减小微批、增加累积次数实现，收集权重的次数可能随之增加，要按真实次数重算通信。
+
+若手头只有 8 张卡，可以先试第二种，实际跑一个完整训练步，确认最忙那张卡的峰值。显存分配器预留、未列出的工作区和更长的样本都可能花掉这 2 GB。若有第二台机器，再把实际跨机带宽填进 `--bandwidth` 做对比。
+
+</details>
+
+## 5. 读懂 3D 和 5D 并行
 
 维度表示沿什么方向拆工作。先区分切模型、切样本与切序列，再看库里的组名。
 
@@ -57,10 +136,12 @@ import InfraLab from '@site/src/components/InfraLab';
 
 DP、TP、PP 是常说的三维。加入 CP、EP 后常称五维。不同层可能使用不同并行组，EP 也可能与数据并行的维度重叠。先画出每个 rank 属于哪些进程组，再核对独立维度乘积。
 
-## 5. 把组放到真实机器
+## 6. 把组放到真实机器
 
 先看 `nvidia-smi topo -m`。把需要高频集合通信的 TP 组优先放在互连快的 NVLink 域内，再评估跨节点的 DP 或 PP。跨机要查网卡到 GPU 的拓扑，以及 InfiniBand 或 RoCE 网络是否走了预期链路。有高速网卡也可能因为亲和性差或回退到其他传输而变慢。
 
 **验收**　固定模型、序列分布、全局批量，分别记录两种放置的单卡峰值、最慢 rank 的集合通信时间和整步墙钟。若通信缩短而整步没动，回到[时间线](./observability.md)检查它是否已经被计算覆盖。
 
-参考 [ZeRO](https://arxiv.org/abs/1910.02054)、[Megatron Core 并行策略](https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/parallelism-guide.html)、[NCCL 集合操作](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html) 和 [PyTorch FSDP](https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html)。
+参考 [DeepSpeed 的 ZeRO 分片说明](https://deepspeed.readthedocs.io/en/latest/zero3.html)、[Megatron Core 并行策略](https://docs.nvidia.com/megatron-core/developer-guide/latest/user-guide/parallelism-guide.html)、[NCCL 集合操作](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html) 和 [PyTorch FSDP](https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html)。
+
+下一章把同一张卡交给[推理引擎](./inference.md)。梯度和优化器可以撤下了，为什么每多写几个词元，显存又开始增长？

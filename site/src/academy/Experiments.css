@@ -34,6 +34,7 @@
   justify-content: space-between;
 }
 .exp-head { align-items: flex-start; }
+.exp-head > span { text-wrap: balance; }
 .exp-lab .exp-reset {
   display: inline-flex;
   align-items: center;
@@ -160,10 +161,19 @@
   align-items: center;
   gap: 12px;
 }
-.exp-meter :first-child { min-width: 6.2em; }
-.exp-meter b { min-width: 5em; text-align: end; }
-.exp-track { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
-.exp-track i { display: block; background: var(--jade); height: 100%; border-radius: inherit; transition: width .35s; }
+/* Keep both rows on the same scale. Only the label gets a fixed column. */
+.exp-meter { grid-template-columns: 6.6em minmax(0, 1fr) 5em; }
+.exp-meter b { text-align: end; }
+.exp-track { position: relative; height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.exp-track i { display: block; background: var(--jade); height: 100%; border-radius: inherit; }
+.exp-track::after {
+  content: ""; position: absolute; inset-block: 0; left: 50%; border-left: 1px solid var(--sheet);
+}
+.exp-scale { color: var(--muted); line-height: 1; }
+.exp-scale small { font-size: .88em; }
+.exp-scale > small:last-child { text-align: end; }
+.exp-scale > span { display: grid; grid-template-columns: 1fr auto 1fr; }
+.exp-scale > span small:last-child { text-align: end; }
 .exp-banks { text-align: center; justify-content: space-around; font-size: 14px; }
 .exp-banks b { display: block; font-size: 18px; }
 .exp-slider { display: inline-flex; gap: 10px; flex-wrap: wrap; align-items: center; flex: 1; }
@@ -214,6 +224,12 @@
   .exp-lab .exp-choice { padding-inline: 7px; }
   .exp-options:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(2, 1fr); }
   .exp-options:has(> :nth-child(5)) button:first-child { grid-column: span 2; }
+}
+@container experiment (max-width: 320px) {
+  .exp-meter { grid-template-columns: 1fr auto; row-gap: 4px; }
+  .exp-track { grid-column: 1 / -1; grid-row: 2; }
+  .exp-scale > span { grid-column: 1 / -1; }
+  .exp-scale > small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .exp-lab *, .exp-lab .exp-slip b, .exp-vessel[data-place] { animation: none; transition: none; }

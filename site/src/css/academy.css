@@ -133,7 +133,22 @@ button.arl-danger{color:var(--red);font-weight:bold}
 .arl-intro{background:linear-gradient(90deg,#faf2e3fa,#faefdcdb 33%,#ebdfcd2e 74%),url('../../static/img/river.jpg') 50% 48%/cover;padding:42px 0 44px}
 .arl-intro h1{color:#192e29;font-size:clamp(52px,5.1vw,80px);margin:10px 0}
 .arl-intro-text{line-height:1.75;max-width:500px;color:#30433d}
-[data-theme=dark] .arl-intro{filter:brightness(.86) saturate(.88)}
+[data-theme=dark] .arl-intro{
+  color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(0deg,var(--paper),transparent 27%),
+    linear-gradient(90deg,#122721fa,#132a25eb 42%,#12241f80 88%),
+    url('../../static/img/river.jpg')
+}
+[data-theme=dark] .arl-intro h1{color:var(--ink)}
+[data-theme=dark] .arl-intro-text{color:#dfebde}
+[data-theme=dark] .arl-intro .arl-kicker{color:#b1ebce}
+@media(max-width:720px){
+  [data-theme=dark] .arl-intro{
+    background-image:linear-gradient(0deg,var(--paper),transparent 25%),
+      linear-gradient(90deg,#132823fa,#132823dd 68%,#13282388),
+      url('../../static/img/river.jpg')
+  }
+}
 .journey-body,.practice-content{padding-top:40px;padding-bottom:60px}
 .journey-cards,.pair-guide{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:32px 0 18px}
 .journey-cards li{margin:0!important}

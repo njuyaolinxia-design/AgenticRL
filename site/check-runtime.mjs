@@ -132,6 +132,18 @@ async function test(start,dest){
     if(dest.startsWith('docs/advanced/') && doc.querySelector('.infra-lab')) {
       const lab=doc.querySelector('.infra-lab');
       const before=lab.querySelector('[role=status]').textContent;
+      if(dest==='docs/advanced/inference/'){
+        const atBoundary=(length,filled)=>
+          lab.querySelector('input[aria-label="每条已缓存长度"]').value===String(length)&&
+          lab.querySelectorAll('.kv-last .filled').length===filled;
+        assert(atBoundary(2048,16));
+        const buttons=lab.querySelectorAll('[aria-label="比较分页边界"] button');
+        buttons[1].click();
+        await ready(()=>atBoundary(2049,1));
+        assert.match(lab.querySelector('[role=status]').textContent,/2064 MiB.*2049 MiB.*15 MiB/s);
+        buttons[0].click();
+        await ready(()=>atBoundary(2048,16)&&lab.querySelector('[role=status]').textContent===before);
+      }
       const range=lab.querySelector('input[type=range]');
       Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(range,range.max);
       range.dispatchEvent(new w.Event('input',{bubbles:true}));
@@ -144,6 +156,60 @@ async function test(start,dest){
   });
 }
 await test('','journey/4/');
+await withPage('journey/3/',async(w,doc,ready)=>{
+  const fills=()=>[...doc.querySelectorAll('.exp-track i')].map(el=>el.style.width);
+  assert.deepEqual(fills(),['0%','0%']);
+  doc.querySelector('.exp-tick input').click();
+  await ready(()=>doc.querySelector('.exp-tick input').checked);
+  for(const width of ['50%','75%']){
+    doc.querySelector('.exp-action').click();
+    await ready(()=>fills()[0]===width);
+    assert.equal(fills()[1],'0%');
+  }
+  doc.querySelector('.exp-reset').click();
+  await ready(()=>fills()[0]==='0%');
+  console.log('OK action value updates and reset');
+});
+for(const id of [1,4,5])await withPage('systems/'+id+'/',async(w,doc,ready)=>{
+  const lab=doc.querySelector('#lab .system-lab');
+  const result=()=>lab.querySelector('[role=status]').textContent;
+  const before=result();
+  async function pick(label,index){
+    const b=lab.querySelector('[role="group"][aria-label="'+label+'"] button:nth-child('+index+')');
+    assert(b,label);
+    b.click();
+    await ready(()=>b.getAttribute('aria-pressed')==='true',label);
+  }
+  if(id===1){
+    await pick('第 1 段来源',1);
+    await pick('第 2 段来源',2);
+    await pick('第 3 段来源',1);
+    assert.match(result(),/5 个模型动作/);
+    assert.equal([...lab.querySelectorAll('.mask-strip b')].map(b=>b.textContent).join(''),'111000011');
+    await pick('工具返回的调用编号',2);
+    assert.match(result(),/无法配对/);
+  }else if(id===4){
+    assert.match(before,/第 20 秒/);
+    await pick('开测方式',2);
+    await pick('测试位',3);
+    assert.match(result(),/第 26 秒/);
+    await pick('新卡用途',2);
+    assert.match(result(),/第 25 秒/);
+    await pick('新卡用途',3);
+    assert.match(result(),/第 23 秒/);
+  }else{
+    await pick('请求去向',1);
+    assert.match(result(),/通过/);
+    await pick('发布规则',2);
+    assert.match(result(),/拦下/);
+    await pick('发布规则',1);
+    await pick('执行端回执',2);
+    assert.match(result(),/仍用错版本/);
+  }
+  lab.querySelector('.learn-heading button').click();
+  await ready(()=>result()===before);
+  console.log('OK system lab',id);
+});
 await checkProgress(withPage,site);
 for (const page of pages) {
   try{await test(page,page);}

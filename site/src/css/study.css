@@ -12,9 +12,11 @@
 .field-note strong,.lab-predict strong{color:var(--red);margin-right:12px}
 .field-note a,.course-guide a,.code-lab a,.book-entry>a:not(.arl-link),.more-study>div:not(.read-next) a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:var(--paper-fold)}
 .field-note a:hover,.course-guide a:hover,.book-entry>a:hover,.more-study>div a:hover{text-decoration-color:currentColor}
-.lab-block p.lab-predict{margin:0 0 8px}
+.lab-block p.lab-predict{margin:0 0 8px;text-wrap:balance}
+.library-page .arl-intro-text span{display:inline-block;max-width:100%}
 .lab-instructions{font-size:16px;padding-left:1.55em;line-height:1.83;margin:0 0 22px}
 .lab-instructions li::marker,.reading-page li::marker{color:var(--red);font-family:var(--serif);font-weight:bold}
+.lab-instructions li{text-wrap:balance}
 .worked{margin:30px 0 20px;font-size:16px;line-height:1.75}
 .worked figcaption{font:600 19px/1.6 var(--serif);color:var(--jade);margin-bottom:12px}
 .scroll-table{border:1px solid var(--line);border-radius:6px;overflow:auto;max-width:100%;background:var(--sheet)}
@@ -81,8 +83,13 @@
 .sys-loop svg{color:var(--red)}
 .sys-loop a{background:var(--mist);padding:5px 10px;font-size:15px;border-radius:4px}
 .sys-index{margin:36px 0 20px;border-top:1px solid var(--line)}
-.sys-index>a{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;border-bottom:1px solid var(--line);padding:22px 12px}
-.sys-index>a:hover,.course-paths a:hover{background:var(--mist);text-decoration:none}
+.sys-index>a,.system-entry>a{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;border-bottom:1px solid var(--line);padding:22px 12px}
+.sys-index>a:hover,.system-entry>a:hover,.course-paths a:hover{background:var(--mist);text-decoration:none}
+.system-entry{border-bottom:1px solid var(--line)}
+.system-entry>a{grid-template-columns:2rem 1fr auto;border:0;padding-bottom:4px}
+.entry-tools{display:flex;gap:0 20px;flex-wrap:wrap;padding:0 12px 12px calc(38px + 2rem)}
+.entry-tools a{display:inline-flex;align-items:center;gap:6px;min-height:42px;font-size:15px}
+.entry-tools a:last-child{font:14px var(--ifm-font-family-monospace)}
 .sys-count{font:32px var(--serif)}
 .sys-index h3{margin:3px 0 6px;line-height:1.48;font-size:22px}
 .sys-index p{font-size:16px;color:var(--muted);margin:0;line-height:1.8}
@@ -116,7 +123,11 @@
   .course-paths a{padding:14px 16px}
   .course-paths b{font-size:18px}
   .sys-count{font-size:22px}
-  .sys-index>a{padding:17px 0;gap:12px;align-items:baseline}
+  .sys-index>a,.system-entry>a{padding:17px 0;gap:12px;align-items:baseline}
+  .system-entry>a{grid-template-columns:1.5rem 1fr auto;padding-bottom:2px}
+  .entry-tools{padding:0 0 10px calc(12px + 1.5rem);gap:0 14px}
+  .entry-tools a{font-size:14px}
+  .entry-tools a:last-child{font-size:13px}
   .sys-index h3{font-size:19px}
   .sys-index p{font-size:15px}
   .sys-loop{gap:8px}
@@ -153,7 +164,31 @@
   .arl-links.open{max-height:calc(100dvh - var(--ifm-navbar-height));overflow-y:auto}
 }
 .infra .sys-index{margin-top:12px}
-.infra .sys-index p{font-size:14px}
+.async-reading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px 24px;
+  border:1px solid var(--line);border-inline-start:4px solid var(--jade);border-radius:6px;
+  padding:21px 28px;background:var(--wash);color:var(--ink);line-height:1.8
+}
+.async-reading:hover{border-color:var(--jade);text-decoration:none}
+.async-reading h3{margin:5px 0;font-size:clamp(18px,1.65vw,24px);text-wrap:balance}
+.async-reading small{color:var(--red);font-size:14px}
+.async-reading p{color:var(--muted);margin:0;font-size:15px;text-wrap:pretty}
+.async-reading span{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--jade)}
+@media(max-width:760px){.async-reading{align-items:start;flex-direction:column;padding:16px}}
+@media(max-width:400px){.entry-tools{padding-left:0;justify-content:space-between}}
+.infra .sys-index>a{grid-template-columns:auto minmax(0,1fr) auto}
+.infra-terms{display:flex;flex-wrap:wrap;gap:5px 7px;list-style:none;margin:9px 0 0;padding:0}
+.infra-terms li{
+  margin:0;background:var(--wash);color:var(--muted);border-radius:3px;
+  padding:2px 7px;font-size:14px;line-height:1.6;max-width:100%;overflow-wrap:anywhere
+}
+.markdown .async-modes table{display:table;width:100%}
+.markdown .async-modes :is(td,th):first-child{white-space:nowrap;min-width:6.75em}
+@media(max-width:600px){
+  .markdown .async-modes table{font-size:.875rem}
+  .markdown .async-modes :is(td,th){padding:.55em .4em;text-wrap:pretty}
+  .markdown .async-modes :is(td,th):first-child{min-width:5.9em}
+}
 .infra>section{margin-top:40px}
 .track-skip{display:flex;gap:10px 18px;justify-content:space-between;flex-wrap:wrap;border-block:1px solid var(--line);padding-block:12px}
 .track-skip a{font-size:16px}
@@ -177,6 +212,15 @@
 .infra-lab div[role=status]{border-top:1px solid var(--line);padding-top:14px}
 .infra-lab div[role=status] b{color:var(--red)}
 .infra-lab .pick-row button[aria-pressed=true]{background:var(--jade);color:var(--sheet)}
+.kv-last{
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;
+  gap:5px 12px;margin:18px 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums
+}
+.kv-last div{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;width:100%}
+.kv-last i{height:19px;border:1px solid var(--soft-gray);border-radius:2px;background:var(--wash)}
+.kv-last .filled{border-color:var(--jade);background:var(--jade)}
+.infra-lab .tune span{flex-wrap:wrap;column-gap:8px}
+@media(max-width:480px){.infra-lab{padding:14px}.kv-last div{gap:2px}}
 .markdown h1,.markdown h2,.markdown h3{text-wrap:balance}
 
 /* Keep the course name and the question intact when a heading wraps. */

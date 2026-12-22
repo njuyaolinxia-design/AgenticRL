@@ -18,6 +18,20 @@ npm run start
 
 打开终端打印的本地网址，保留 `/AgenticRL/` 前缀。站内讲解、实验与答题无需模型服务、GPU、云沙箱账号或登录。外部论文、源码与教程里的可选实操有各自的网络和环境要求。
 
+## 对照实验与代码
+
+在[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)选一节，先做实验，再点脚本名核对默认情形。第 01 节把模型和工具写的内容分开，第 04 节比较给生成或训练加卡能省几秒，第 05 节用执行端回执核对权重版本。三节的交互组件在 `src/academy/SystemLabs.jsx`，时间线与发布规则在 `src/academy/SystemLabsModel.js`。
+
+在 `site/` 下用 Python 3.10 以上版本运行工程进阶的实验。第 02 章比较扩卡前后的单卡显存和通信量，第 03 章观察两种组批方式怎样分配和回收缓存页。所有数字来自简化模型，不能直接用来预测硬件性能。
+
+```bash
+python3 static/labs/parallel.py
+python3 static/labs/parallel.py --cards 16
+python3 static/labs/inference.py
+python3 static/labs/inference.py --block 3 --pages 2
+npm run check:labs
+```
+
 ## 课程和实验的边界
 
 | 关卡 | 可以动手试什么 | 看懂什么才算学会 |

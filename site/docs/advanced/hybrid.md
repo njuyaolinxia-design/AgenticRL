@@ -21,6 +21,15 @@ description: 同一笔资源预算下选共卡或分离，手算权重重分片�
 
 假设分离后允许下一批与上一批重叠，权重发布 1 秒完全串行，稳态每批约 `max(14,11)+1=15` 秒。连续十批计入启动和排空，共约 `26+9×15=161` 秒。共卡则是 `10×16=160` 秒。**稳态吞吐略好，短任务仍可能更慢。** 如果严格要求每批都等上批的新权重，就不能套用重叠公式。
 
+<details>
+<summary>跑多少批，分离部署才能更早结束？先猜一个数。</summary>
+
+生成第一批花 14 秒。中间每轮训练本批、生成下批，两件事重叠 11 秒，再等 3 秒生成结束，最后发布 1 秒。末批只剩训练和发布，共 12 秒。跑 n 批，分离耗时为 `14 + (n−1) × 15 + 12 = 15n + 11` 秒。共卡耗时为 `16n` 秒。11 批打平，12 批时分离才快 1 秒。
+
+若还要等 2 秒检查新版权重，且每批都需要额外串行等待这 2 秒，分离变成 `17n + 11` 秒。假设共卡耗时不变，多跑也追不上。做真实对比时要让两边通过同样的质量和版本检查。可参考[一行计时日志的两个分母](/blog/timing-denominator/)确认统计范围。
+
+</details>
+
 ## 2. 先画出显存峰值
 
 共卡运行时，推理的 KV、训练的梯度和优化器状态可能争同一块空间。可行流程之一如下。
@@ -31,6 +40,41 @@ description: 同一笔资源预算下选共卡或分离，手算权重重分片�
 4. 唤醒（wake up）推理引擎，装入权重，检查缓存失效、图与输出，再放行请求。
 
 具体 sleep 等级的含义要看引擎版本。卸载 14 GB 到 CPU，若有效带宽 28 GB/s，单程至少约 0.5 秒，还要留主存。连续几轮记录 allocated、reserved 和设备空闲量。reserved 比 allocated 大可能只是分配器保留缓存，需结合分配失败时的内存快照判断碎片。
+
+### 没有训练，为什么更新权重也会爆显存？
+
+给一张卡留出 32 GiB 预算。此刻训练端还占 11 GiB，推理权重占 8 GiB，运行时另占 2 GiB。传输中还有一块 5 GiB 的临时缓冲区，推理要恢复 8 GiB 的 KV 缓存空间。把这些数字当作互不重复的教学估算，先猜哪一步会超预算。
+
+```python
+budget = 32
+base = 11 + 8 + 2
+scratch, kv = 5, 8
+for name, extra in [
+    ("传输中", scratch),
+    ("提前恢复 KV", scratch + kv),
+    ("释放缓冲后恢复 KV", kv),
+]:
+    peak = base + extra
+    print(name, peak, "GiB，余量", budget - peak)
+```
+
+```text
+传输中 26 GiB，余量 6
+提前恢复 KV 34 GiB，余量 -2
+释放缓冲后恢复 KV 29 GiB，余量 3
+```
+
+第二行只比第三行早做了一件事，临时缓冲还没退场就给 KV 分配空间。这里的负数表示申请量超出预算，真实设备可能在申请时就报显存不足。**把 `kv` 改成 12 再试。** 即使等到最后也需要 33 GiB。此时调整顺序已经不够，还得减小 KV 预算或卸载部分常驻状态。
+
+### 在 verl 源码里找到这次交接
+
+固定 `c147f56`，沿 [`update_weights` 的模式选择](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/workers/engine_workers.py#L831-L890) 往下读。练习选 `naive`、vLLM、开启 `free_cache_engine`，先忽略 LoRA。其他后端可能由 `checkpoint_engine.send_weights` 接管，别把下面的顺序套给所有部署。
+
+1. [恢复权重空间](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/workers/engine_workers.py#L892-L912)。搜 `After resume weights`。此刻只有放参数的位置，尚不能凭这行日志宣布 v8 可用。
+2. [写入权重并清理训练端](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/workers/engine_workers.py#L928-L939)。搜 `After update_weights`。之后会按配置卸载模型，同步本设备并清理缓存。
+3. [各训练进程会合再恢复 KV](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/workers/engine_workers.py#L941-L948)。搜 `barrier`。本卡清理完成时，另一张卡可能还在传输。让参与进程都到达这里，再唤醒 KV，可以避免让慢卡撞上第二行的峰值。
+
+找出最后到达的进程，分别记录每张卡到达会合点的时间和显存余量。若某张卡等得最久，它可能最早就做完了。继续查最后到达者的传输与卸载耗时，才能解释其他卡为什么在等。
 
 ## 3. 用八个数手拆一次 Resharding
 

@@ -15,6 +15,21 @@ def run(name, *args):
 
 
 class LabTests(unittest.TestCase):
+    def test_parallel_budget(self):
+        budget = run("parallel.py")
+        self.assertIn("ZeRO-3 常驻 14 GB，峰值 25 GB，余量 -1 GB", budget)
+        self.assertIn("DP 发送 24.5 GB，245 ms", budget)
+        self.assertIn("ZeRO-3 发送 36.75 GB，367.5 ms", budget)
+        self.assertIn("ZeRO-3 发送 39.375 GB，393.75 ms", run("parallel.py", "--cards", "16"))
+
+    def test_page_reuse(self):
+        timeline = run("inference.py")
+        self.assertIn("固定组批完成 10 个词元，共 8 步", timeline)
+        self.assertIn("5  空 | B[1, 2, 0]  页内空位 1", timeline)
+        self.assertIn("连续组批完成 10 个词元，共 6 步", timeline)
+        limited = run("inference.py", "--block", "3", "--pages", "2")
+        self.assertTrue(limited.endswith("第 4 步需 3 页，只有 2 页，停止模拟"))
+
     def test_transcripts(self):
         for i in range(1, 7):
             name = f"system{i:02}.py"

@@ -18,9 +18,11 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ```bash
 LAB="$PWD/pairs"
-git clone --filter=blob:none https://github.com/verl-project/verl.git verl-pairs
+git clone --filter=blob:none \
+  https://github.com/verl-project/verl.git verl-pairs
 cd verl-pairs
-git checkout --detach c147f560992eda47e4b599f20d536b63c51d23a4
+git checkout --detach \
+  c147f560992eda47e4b599f20d536b63c51d23a4
 bash "$LAB/run_pairs.sh" check
 ```
 
@@ -53,10 +55,12 @@ verl source anchors OK
 nvidia-smi topo -m
 nsys --version
 docker pull python:3.12-slim
-docker image inspect python:3.12-slim --format '{{index .RepoDigests 0}}'
+docker image inspect python:3.12-slim \
+  --format '{{index .RepoDigests 0}}'
 python3 "$LAB/arith_tool.py" --probe
-uv run --frozen --all-packages --extra vllm --extra fsdp python3 \
-  "$LAB/prepare_pairs.py" --out "$LAB/data"
+uv run --frozen --all-packages \
+  --extra vllm --extra fsdp \
+  python3 "$LAB/prepare_pairs.py" --out "$LAB/data"
 ```
 
 预期探针记录一次 `add_pair` 事件并返回 5。数据目录必须是新目录，防止覆盖旧数据。保留镜像摘要，复测时核对。工具把两个有界整数传给固定的加法程序，容器禁网、只读、限制进程和内存。它不会把模型输出当成命令。只在受信任的实验机上让宿主工作进程访问受控的 Docker 服务，不能把 Docker 套接字交给模型或沙箱。并发或多租户使用要另设隔离执行服务。
@@ -80,7 +84,8 @@ bash "$LAB/run_pairs.sh" baseline
 
 ```bash
 bash "$LAB/run_pairs.sh" profile
-find /tmp/ray/session_latest/logs/nsight -name '*.nsys-rep'
+find /tmp/ray/session_latest/logs/nsight \
+  -name '*.nsys-rep'
 ```
 
 按 [verl 的采集说明](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/docs/perf/nsight_profiling.md)，脚本只请求第 2 步和 Actor 的 rank 0，先限制采集成本。选本次运行时间和 PID 对应的文件，执行 `nsys stats 文件名.nsys-rep`。该文件不能说明所有推理副本都在忙，结合其他 rank、Ray 时间线与工具事件核验。没有报告时检查 nsys 是否对 Ray worker 可见、捕获区间是否结束以及当前会话目录。
