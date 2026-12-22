@@ -21,13 +21,13 @@ function seedRandom(seed) {
 
 function brush(rng) {
   const points = [], shades = [];
-  function tri(a, b, c, tint, value = 1) {
+  function tri(a, b, c, tint, value = 1, random = rng) {
     const x = b[0]-a[0], y = b[1]-a[1], z = b[2]-a[2];
     const i = c[0]-a[0], j = c[1]-a[1], k = c[2]-a[2];
     const nx = y*k-z*j, ny = z*i-x*k, nz = x*j-y*i;
     // A washed skylight above, brighter highlights on the sunlit ridges.
     const l = Math.hypot(nx, ny, nz) || 1;
-    const shade = value * (.81 + .18*Math.abs(ny/l) + .1*Math.abs((nx+ny*.4-nz*.5)/l) + rng()*.065);
+    const shade = value * (.81 + .18*Math.abs(ny/l) + .1*Math.abs((nx+ny*.4-nz*.5)/l) + random()*.065);
     const [r,g,h] = rgb(tint).map(v => Math.min(255, Math.round(v * shade)));
     points.push(...a, ...b, ...c);
     shades.push(r,g,h, r,g,h, r,g,h);
@@ -89,6 +89,27 @@ function brush(rng) {
 const pineInk = [0x31493d,0x3f6554,0x426354,0x284c45,0x66816a];
 const stoneInk = [0x73837b,0x556a68,0x94a394,0x677873,0xb1aa93];
 const wood=0x763e29, gold=0xe3b46f, roof=0x2b4346, red=0xc74627;
+// Build clusters of broken silhouettes, with small warm accents above each
+// bough. Use a separate seed so foliage detail never moves the river banks.
+function foliage(b,x,y,z,w,h,d,pink,ink){
+  const random=seedRandom(Math.trunc(x*19305+z*2557+y*93283));
+  const shades=pink?[0xd57769,0xee9c86,0xf8bda4,0xffdfc5]:[0x183a37,0x315347,ink,0x809567];
+  for(let i=0;i<12;i++){
+    const a=i*2.399+random()*.4;
+    const t=.45+random()*.62;
+    const u=x+Math.cos(a)*w*t, v=y+(random()-.42)*h*1.5, l=z+Math.sin(a)*d*t;
+    const size=w*(.14+random()*.26);
+    const dx=Math.cos(a)*size, dz=Math.sin(a)*size;
+    const tip=[u+dx,v+size*(random()-.44),l+dz];
+    const base=[u-dx,v,l-dz];
+    const slope=size*(pink?.59:.285);
+    const color=shades[Math.floor(random()*3)];
+    b.tri(base, [u-dz*.76,v-slope,l+dx*.76],tip,color,.98,random);
+    b.tri(base, [u+dz*.89,v+slope,l-dx*.89],tip,
+      shades[v>=y&&i%3===0?3:2],1.1,random);
+  }
+}
+
 function tree(b,r,x,y,z,h,pink=false) {
   const tilt=(r()-.5)*.62*h;
   const crown=[x+tilt,y+h,z], bend=[x+tilt*.28,y+.51*h,z+.08*h];
@@ -101,8 +122,10 @@ function tree(b,r,x,y,z,h,pink=false) {
     b.pole(start,end,h*.021,0x463e34,.007,3);
     for(let j=0;j<3;j++) {
       const color = pink ? [0xe79888,0xffdcbb,0xf6bdac][j] : pineInk[Math.floor(r()*5)];
-      b.stone(end[0]+(r()-.5)*h*.25,end[1]+h*.043*j,end[2]+(r()-.5)*h*.18,
-        h*(.19+r()*.09), h*(pink?.145:.076), h*.18, color, 6);
+      const a=end[0]+(r()-.5)*h*.25, c=end[1]+h*.043*j, e=end[2]+(r()-.5)*h*.18;
+      const width=h*(.19+r()*.09), height=h*(pink?.145:.076);
+      b.stone(a,c,e,width*.84,height*.83,h*.155,color,6);
+      if(h>2.6||pink)foliage(b,a,c,e,width,height,h*.18,pink,color);
     }
   }
 }
@@ -217,8 +240,21 @@ function bridge(b) {
   }
 }
 
-function scenery(index, material, rng) {
+function scenery(index, material, rng, upgrades) {
   const b=brush(rng);
+  const details=[];
+  // The initial lightweight buildings use local coordinates too. Installing
+  // Blender geometry never changes the positions of the camera or lights.
+  function building(x,y,z,size,floors){
+    const base=brush(rng);
+    if(floors)pavilion(base,0,0,0,1,floors);
+    else bridge(base);
+    const model=base.finish(material);
+    model.position.set(x,y,z);
+    model.scale.setScalar(size);
+    details.push(model);
+    upgrades.set(model,['Bridge','Kiosk','Terrace','Library'][floors]);
+  }
   for (const side of [-1,1]) {
     mountain(b,rng,side*(29+rng()*9),-9,17,24+rng()*17,19,true);
     mountain(b,rng,side*(17+rng()*4),-11-rng()*12,9+rng()*3,10+rng()*11,12,false);
@@ -246,13 +282,13 @@ function scenery(index, material, rng) {
       if(i===0) lantern(b,x,1.34,z+.14,.71);
     }
     if(index===0) {
-      pavilion(b,-6.4,.64,1,1.56,1);
+      building(-6.4,.64,1,1.56,1);
       b.stone(8.2,.4,-4,3.4,3.7,3.2,0x9a9f89);
       tree(b,rng,7.6,3.2,-4,4.6,true);
     } else {
       b.box(9,1,-2,5.9,2.1,6.5,0x8e8a73);
-      pavilion(b,8.5,2,-2,2.04,3);
-      pavilion(b,8,1.22,-8.4,1.35,2);
+      building(8.5,2,-2,2.04,3);
+      building(8,1.22,-8.4,1.35,2);
     }
   }
   if(index===1) {
@@ -269,12 +305,13 @@ function scenery(index, material, rng) {
     const s=index===2?-1:1, height=index===2?2.37:5.66;
     b.stone(8*s,.15,0,4.6,height,5.6,0x829088,12);
     b.box(8*s,height-.26,0,4.56,.77,4.56,0xad9b7d);
-    pavilion(b,8*s,height,0,index===2?1.95:1.73,index===2?1:2);
+    building(8*s,height,0,index===2?1.95:1.73,index===2?1:2);
     tree(b,rng,10*s,height*.78,-2.7,4.45,true);
     for(let j=0;j<18;j++) b.box(7*s, .21+(height-.21)*j/18,7.6-.36*j,1.4,.42,.42,0xcbbd98);
   }
-  if(index===3) bridge(b);
+  if(index===3) building(0,0,0,1,0);
   const mesh=b.finish(material);
+  for(const detail of details)mesh.add(detail);
   mesh.position.z=-index*span-12;
   return mesh;
 }
@@ -394,14 +431,25 @@ const landShader = ink + `
     vec2 p = point.xy + point.z * vec2(.63,.07);
     float thread = wash(p*vec2(3.2,.54))-.5;
     float d=length(point.xz-cameraPosition.xz);
-    float haze=1.-exp(-pow(d*.018,1.75));
+    float haze=1.-exp(-pow(d*.0173,1.88));
     vec3 color = dye * (1.+thread*.36) + .022;
+    // Fine dry-brush marks settle in the grey and mossy faces of the banks.
+    // Keep clear paper in the distance and avoid adding grain to silk or wood.
+    if (abs(point.x)>3.1 && d<46. && dye.b>.18 && dye.g>dye.r*.91) {
+      float slope = noiseAt(p*vec2(1.6,.6));
+      float strokes = noiseAt(vec2(p.x*48.+slope*10.+p.y*3.,p.y*6.));
+      float chips = smoothstep(.54,.82,thread*.9+.24+strokes*.55);
+      float moss = smoothstep(.48,.77,slope+thread*.55);
+      color=mix(color,color*vec3(.52,.66,.67),(chips*.46+moss*.23)*(1.-smoothstep(32.,46.,d)));
+      color+=.08*smoothstep(.75,.94,strokes)*smoothstep(.37,.81,slope);
+      color*=.82+.18*smoothstep(.03,.39,point.y);
+    }
     if (point.z < -46. && point.z > -52. && dye.b>.68 && dye.g>.7 && point.x>3. && point.x<8.) {
       float streaks=noiseAt(vec2(point.x*20.,point.y*.68+clockTime*4.7));
       color=mix(color,vec3(1.,1.,.945),smoothstep(.39,.75,streaks)*.63);
     }
     float cloud=wash(vec2(p.x*.17+clockTime*.054,p.y*.58));
-    float veil=clamp((cloud-.28)*1.5,0.,.72)*smoothstep(16.,46.,d)
+    float veil=clamp((cloud-.28)*1.64,0.,.76)*smoothstep(13.,45.,d)
         *(1.-smoothstep(.3,7.,abs(point.y-3.)));
     color=mix(color,vec3(.902,.914,.845),haze);
     color=mix(color,mist,veil*(1.-evening*.72));
@@ -566,7 +614,8 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
   upstream.rotation.y=Math.PI;
   const birds=cranes(terrain,rng);
   const valley=new Group();
-  for(let i=0;i<=7;i++) valley.add(scenery(i,terrain,rng));
+  const upgrades=new Map([[boat,'Ferry']]);
+  for(let i=0;i<=7;i++) valley.add(scenery(i,terrain,rng,upgrades));
   // Reuse the two stretches beyond the final stop, facing the other way.
   // They fill in both banks behind the first landing, without a second upload.
   for(let i=1;i<=2;i++) {
@@ -824,5 +873,22 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
   container.appendChild(canvas);
   observer.observe(container);
   resize();
+  // Never hold up navigation or the first painted frame for a model fetch.
+  if(!navigator.connection?.saveData && typeof DecompressionStream==='function'){
+    import('./riverModels.js').then(({riverModels})=>riverModels()).then(make=>{
+      if(disposed)return;
+      const models=new Map();
+      for(const name of new Set(upgrades.values()))models.set(name,make(name));
+      for(const [mesh,name] of upgrades){
+        const old=mesh.geometry;
+        mesh.geometry=models.get(name);
+        old.dispose();
+      }
+      canvas.dataset.models='blender';
+      request();
+    }).catch(error=>{
+      if(!disposed)console.warn('保留轻量行舟模型',error);
+    });
+  }
   return {goTo,lookBy,zoomBy,resetView,pause,updateLights(grades){illuminate(grades);request();},dispose};
 }

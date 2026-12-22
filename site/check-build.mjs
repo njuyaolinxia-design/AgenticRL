@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {decodeModels} from './src/academy/riverModels.js';
 import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
 import {roof,modelGB,kvMiB} from './src/academy/budget.js';
 import {domains} from './src/academy/domains.js';
@@ -164,6 +166,20 @@ for (const m of modules) {
 }
 
 // 验证文件格式和构建后的副本，避免拟发布的路径下只有占位文件。
+const modelBytes=readFileSync('src/academy/academy.glb.gz');
+assert(modelBytes.length<320*1024,'Check the river download size before publishing');
+const bundle=readdirSync('build',{recursive:true}).find(file=>
+  file.endsWith('.gz') && readFileSync(join('build',file)).equals(modelBytes));
+assert(bundle,'Missing compressed river model');
+const models=await decodeModels(Uint8Array.from(gunzipSync(modelBytes)).buffer);
+for(const name of ['Ferry','Kiosk','Terrace','Library','Bridge']){
+  const {position,pigment,index}=models.get(name);
+  assert.equal(position.count,pigment.count,name);
+  assert(index.count>0 && index.count%3===0 && index.array.every(i=>i<position.count),name);
+  assert(position.array.every(Number.isFinite),name);
+}
+console.log('Verified Blender meshes:',models.size,bundle,modelBytes.length,'bytes');
+
 for (const [file, signature, offset] of [
   ['river.jpg', Buffer.from([0xff, 0xd8, 0xff]), 0],
   ['stages.webp', Buffer.from('WEBP'), 8],
