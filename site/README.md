@@ -33,7 +33,9 @@ npm run start
 
 每关答对两题可获得一枚印章。「我的印谱」可查看进度或确认清空。答题进度只保存在当前浏览器的本地存储中，不跨设备同步。浏览器限制存储时仍可继续学习，刷新后进度可能丢失。
 
-点击首页「3D 游览」后，页面按需加载 Three.js。拖动场景可以环顾，选中关卡后可进入对应课程。WebGL 不可用时可以在静景模式下选关。交互实验和答题需要启用 JavaScript。
+首页直接展示六关地图。悬停、点按路牌或红点可预览题目，点「进入本关」上课。Tab 可逐个查看，Esc 收起预览。答题进度与「我的印谱」共用本机记录。地图下方可直接进入系统实战、工程进阶、verl 与 Uni-Agent 教程。
+
+支持 WebGL 2 且运行平稳时，首页会自动淡入三维亭舟、水波和轻微视差。浏览器省流量、减少动态效果或渲染性能不足时保留原画和全部路牌。普通滚轮始终可滚动首页。主动进入「自由漫游」后可拖动环顾、滚轮或双指缩放、点关卡行舟。键盘支持方向键、加减号、0 复原视角、Esc 退出。交互实验和答题需要启用 JavaScript。
 
 ## 维护内容
 
@@ -44,7 +46,8 @@ npm run start
 - `src/academy/domains.js` 对应[知识地图原稿](../RL_INFRA_ROADMAP.md)。模块编号用于前置关系和跨页引用。站内链接填写 `/docs/…/` 等路径，交给 Docusaurus 的 Link 添加站点前缀。引用外部资料时保留来源或版本。
 - `src/academy/tracks.js` 把 11 节工程课映射到 22 个知识模块，同时提供术语搜索。正文见 `docs/advanced/`。进阶估算工具用 `budget.js` 中的显式单位与假设。
 - `static/labs/system01.py` 至 `system06.py` 由 Webpack 直接读成课内代码，运行输出用单独一行 `# 运行输出` 分隔。改动后执行 `python3 check-labs.py`，核对真实结果。脚本需要 Python 3.10 或以上。综合实验的 `run_pairs.sh check` 在指定版本的 verl 仓库执行，GPU 操作不随站点构建运行。
-- `src/academy/BoatTour.jsx` 管理游览入口、选关和静景回退。`src/academy/voyage.js` 负责绘制三维场景。修改场景后，检查反复开关游览窗口是否释放渲染资源。
+- `src/academy/Panorama.jsx` 输出首屏与预览，`landmarks.js` 以 2001 × 786 原画为基准标注景物和三种尺寸的标牌位置，`landscape.js` 将同一组坐标投影到 Three.js 相机。首屏使用原画背景和独立三维景物，视差只更新标牌与三维景物。预热 12 帧，至少 9 帧间隔小于 58 毫秒后开启。画面离开视口、文档隐藏或进入漫游时暂停。
+- `src/academy/BoatTour.jsx` 管理主动进入的全屏漫游，`voyage.js` 绘制三维河谷。修改场景后，检查反复开关游览窗口是否释放渲染资源。
 - `static/img/` 包含首页山水图、六关场景图和书法字体。更新字体时一起核对 [Ma Shan Zheng 字体许可](static/img/MaShanZheng-OFL.txt) 和标题用字。
 - 教程放在 `docs/`，阅读顺序由 `sidebars.js` 管理。更新上游版本时在 `docs/changes/history.md` 记录依据和验证范围。恢复实验的参考实现是[仓库根目录的对照脚本](../compare_verl_recovery.py)，更新前先核对所有交卷组合。
 - 个人博客放在 `blog/YYYY-MM-DD-slug.md`。参考第一篇的标题、作者、标签和摘要分界符，保留已有文章的固定链接。
@@ -58,7 +61,7 @@ npm run build && npm run check
 npm run serve
 ```
 
-`check-build.mjs` 检查讲解、算例、引用与题库结构、模拟器输出和守恒关系、知识地图依赖、站内链接、静态资源、页面正文、项目入口和订阅源。`check-runtime.mjs` 用 jsdom 在离线环境加载构建产物并运行脚本，验证导航、目录高亮依赖、文档跳转与计算器。自定义主导航必须保留 `.navbar`，Docusaurus 会读取其高度。布局与 WebGL 仍需在浏览器检查。
+`check-build.mjs` 检查讲解、算例、引用与题库结构、模拟器输出和守恒关系、知识地图依赖、站内链接、静态资源、页面正文、项目入口和订阅源。`check-runtime.mjs` 用 jsdom 在离线环境加载构建产物并运行脚本，验证地图预览、印谱、滚轮、分组导航、目录高亮依赖、代码差异着色、文档跳转与计算器。自定义主导航必须保留 `.navbar`，Docusaurus 会读取其高度。布局与 WebGL 仍需在浏览器检查。
 
 1. 在手机窄屏和桌面端打开首页、六课目录、系统实战、视频与教材、知识地图与框架实践。确认鼠标、触屏和键盘都能进入课程。
 2. 每关操作一次实验并重置，先选错再答对。刷新页面核对进度，在测试用浏览器里确认取消清空和确认清空两种结果。
@@ -69,4 +72,4 @@ npm run serve
 
 ## 图像和字体
 
-首页沿用原创的江上书院长卷。六关插画以一张精灵图加载，题字取自 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，使用 Google Fonts 提供的字形子集并随站分发 [SIL 开放字体许可证](static/img/MaShanZheng-OFL.txt)。首页「3D 游览」按需载入 Three.js，船、河道、山石与亭阁均由程序建模。
+首页沿用原创的江上书院长卷。六关插画以一张精灵图加载，题字取自 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，使用 Google Fonts 提供的字形子集并随站分发 [SIL 开放字体许可证](static/img/MaShanZheng-OFL.txt)。首页按需载入 Three.js，漫游中的船、河道、山石与亭阁均由程序建模。

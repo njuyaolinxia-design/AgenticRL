@@ -38,7 +38,13 @@ async function test(start,dest){
       w.HTMLHeadingElement.prototype.getBoundingClientRect=()=>new w.DOMRect(0,110,380,30);
       w.matchMedia=media=>({media,matches:media.includes('min-width'),addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
       w.scrollTo=w.HTMLElement.prototype.scrollIntoView=()=>{};
-      w.IntersectionObserver=class {observe(){} unobserve(){} disconnect(){}};
+      w.IntersectionObserver=class {
+        constructor(callback){this.callback=callback;}
+        observe(el){if(start===''&&el.classList.contains('scroll-art')){
+          this.callback([{isIntersecting:true,target:el}],this);
+        }}
+        unobserve(){} disconnect(){}
+      };
       w.ResizeObserver=w.IntersectionObserver;
       w.TextEncoder=TextEncoder; w.TextDecoder=TextDecoder;
       w.requestIdleCallback=fn=>w.setTimeout(()=>fn({timeRemaining:()=>20}),1);
@@ -53,6 +59,57 @@ async function test(start,dest){
       assert(pred(),'page did not become ready');
     };
     await ready(()=>doc.documentElement.dataset.hasHydrated==='true');
+    if(start===''){
+      const w=dom.window;
+      const marks=[...doc.querySelectorAll('.map-sign .sign-face')];
+      assert.equal(marks.length,6);
+      assert.equal(doc.querySelector('.river-canvas canvas'),null,'no WebGL available');
+      assert.equal(doc.querySelector('.enter-voyage'),null);
+      const post=doc.querySelectorAll('.post-hit')[3];
+      post.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+      await ready(()=>doc.querySelector('.sign-4.revealed'));
+      doc.body.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true}));
+      await ready(()=>!doc.querySelector('.revealed'));
+      const wheel=new w.WheelEvent('wheel',{deltaY:42,bubbles:true,cancelable:true});
+      assert(doc.querySelector('.river-stage').dispatchEvent(wheel),'homepage must not capture the wheel');
+      for(const [index,mark] of marks.entries()){
+        const preview=doc.getElementById(mark.getAttribute('aria-controls'));
+        assert(preview.hidden);
+        mark.click();
+        await ready(()=>!preview.hidden&&mark.getAttribute('aria-expanded')==='true');
+        assert.equal(w.location.href,site);
+        assert.equal(preview.querySelector('a').href,site+'journey/'+(index+1)+'/');
+        doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+        await ready(()=>preview.hidden);
+      }
+      w.localStorage.setItem('arl.academy.v1','210000');
+      w.dispatchEvent(new w.StorageEvent('storage',{key:'arl.academy.v1'}));
+      await ready(()=>doc.querySelectorAll('.map-sign.stamped').length===1);
+      assert.equal(doc.querySelector('.sign-1 .place-seal').textContent,'印');
+      assert.equal(doc.querySelector('.scroll-heading .arl-btn').href,site+'journey/2/');
+      const groups=[...doc.querySelectorAll('button.nav-trigger')];
+      assert.equal(groups.length,3);
+      for(const trigger of groups){
+        trigger.focus();
+        trigger.click();
+        await ready(()=>trigger.getAttribute('aria-expanded')==='true');
+        const panel=doc.getElementById(trigger.getAttribute('aria-controls'));
+        panel.querySelector('a').focus();
+        doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+        await ready(()=>trigger.getAttribute('aria-expanded')==='false');
+        assert.equal(doc.activeElement,trigger);
+      }
+      groups[0].click();
+      await ready(()=>groups[0].getAttribute('aria-expanded')==='true');
+      doc.body.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true}));
+      await ready(()=>groups[0].getAttribute('aria-expanded')==='false');
+      marks[3].click();
+      await ready(()=>doc.querySelector('.sign-4.revealed'));
+      doc.querySelector('.sign-4 .sign-question a').click();
+      await ready(()=>w.location.href===site+'journey/4/'&&!doc.querySelector('.academy-stage'));
+      console.log('OK homepage: poster, previews, progress, wheel, keyboard, navigation');
+      return;
+    }
     if(start!==dest){
       const a=Array.from(doc.links).find(a=>a.href===site+dest);
       assert(a,'missing link from '+start);
@@ -61,6 +118,10 @@ async function test(start,dest){
     await ready(()=>dom.window.location.href===site+dest && !!doc.querySelector('article h1'));
     assert(doc.querySelector('nav.navbar'));
     assert(doc.querySelector('article h2'));
+    if(dest==='docs/frameworks/uni-agent/intro/'){
+      for(const token of ['deleted','inserted'])assert(doc.querySelector('pre.language-diff .token.'+token));
+      assert.equal(doc.querySelectorAll('article h1 .guide-title').length,2);
+    }
     if(dest.startsWith('docs/advanced/') && doc.querySelector('.infra-lab')) {
       const lab=doc.querySelector('.infra-lab');
       const before=lab.querySelector('[role=status]').textContent;
@@ -75,6 +136,7 @@ async function test(start,dest){
     console.log('OK',start===dest?'direct':start+' →',dest);
   }finally{dom.window.close();}
 }
+await test('','journey/4/');
 for (const page of pages) {
   try{await test(page,page);}
   catch(e){console.error(page,e.message);process.exitCode=1;}

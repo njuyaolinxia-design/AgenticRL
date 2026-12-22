@@ -1,0 +1,69 @@
+/* Keep the paper and brush accents from the shared academy theme. */
+.arl-nav .nav-group{position:relative}
+.arl-nav .nav-aux,.arl-nav .nav-caption,.arl-links a.nav-root svg{display:none}
+.arl-links .nav-root{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;white-space:nowrap;line-height:1.5;font-size:clamp(15px,1.26vw,16px);
+  color:var(--ink);letter-spacing:.035em
+}
+.arl-links .nav-root:is(.current,:hover,[aria-expanded=true]){color:var(--jade);font-weight:600}
+.arl-links .nav-root svg{color:var(--jade)}
+.arl-links .nav-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.arl-links .nav-panel a{
+  display:flex;align-items:center;gap:12px;padding:0 14px;min-height:44px;
+  font-size:15px;line-height:1.5;letter-spacing:.045em;border-radius:4px
+}
+.arl-links .nav-panel svg{color:var(--jade)}
+.arl-links .nav-panel a:is(.current,:hover,:focus-visible){background:var(--wash);color:var(--jade)}
+.arl-links .nav-panel a.current::after{
+  display:block;position:static;margin-left:auto;
+  width:7px;height:7px;border-radius:1px;transform:rotate(-8deg);clip-path:none
+}
+.arl-nav .arl-album{min-height:44px;white-space:nowrap}
+
+@media(min-width:931px){
+  .arl-nav .arl-nav-inner{padding-inline:clamp(24px,4.5vw,80px)}
+  .arl-nav .arl-links{gap:clamp(22px,3.3vw,54px)}
+  .arl-nav .arl-tools .repo-icon{display:inline-flex}
+  .arl-nav .arl-tools .tool-rule{display:block}
+  .arl-links .nav-trigger.current::after{width:calc(60% - 11px);left:calc(20% - 4px)}
+  .arl-links .nav-panel{
+    display:none;position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);
+    min-width:186px;padding:8px;gap:2px;max-height:calc(100dvh - var(--ifm-navbar-height));
+    overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-radius:7px;
+    box-shadow:0 10px 30px #0e30231c,0 2px 4px #0e30230a
+  }
+  .arl-links .nav-trigger[aria-expanded=true]~.nav-panel{display:grid}
+}
+@media(min-width:931px) and (max-width:1100px){
+  .arl-nav .arl-nav-inner{padding-inline:2.75%}
+  .arl-nav .arl-links{gap:18px}
+}
+
+/* One tap reveals every route. There are no nested menus on a phone. */
+@media(max-width:930px){
+  .arl-nav .arl-links.open{padding-block:8px max(8px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .arl-links .nav-trigger{display:none}
+  .arl-nav .nav-caption{
+    display:block;font-size:13px;font-weight:600;letter-spacing:.1em;
+    color:var(--muted);margin:8px 0 2px
+  }
+  .arl-nav .nav-group{border-bottom:1px solid var(--line);padding-bottom:5px}
+  .arl-nav .nav-panel{display:flex;gap:4px 8px;flex-wrap:wrap}
+  .arl-links .nav-panel a{padding-inline:9px;gap:6px;font-size:16px;letter-spacing:0}
+  .arl-links .nav-panel a.current::after{display:none}
+  .arl-links .nav-panel .current svg{color:var(--red)}
+  .arl-links a.nav-root{justify-self:start;font-size:16px;letter-spacing:0;gap:6px;padding:0 9px}
+  .arl-links a.nav-root svg{display:block}
+  .arl-nav .nav-aux{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .arl-nav .nav-aux a{display:flex;align-items:center;font-size:14px;color:var(--muted);gap:5px}
+  .arl-nav .arl-links a:focus-visible{outline-offset:-2px}
+}
+@media(max-width:400px){
+  .arl-nav .nav-panel a,.arl-links a.nav-root{padding-inline:7px;font-size:15px}
+  .arl-links .nav-panel svg,.arl-links a.nav-root svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .arl-links .nav-trigger svg{transition:transform .16s ease-out}
+  .arl-links .nav-panel a{transition:background-color .16s ease-out}
+}

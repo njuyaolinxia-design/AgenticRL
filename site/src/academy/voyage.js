@@ -422,7 +422,8 @@ const skyShader = ink + `
     vec3 dir=normalize(ray);
     dir.y*=reflection;
     vec2 v=dir.xy;
-    float dist=length(v-vec2(.035,.215));
+    // Anchor the sun in one direction, even when facing upstream.
+    float dist=length(dir-normalize(vec3(.035,.215,-.976)));
     float sun=1.-smoothstep(.054,.056,dist);
     vec3 sky=mix(mist,vec3(.972,.852,.731),clamp(v.y*1.82,0.,1.));
     sky+=vec3(.03,.013,.0)*exp(-dist*7.);
@@ -538,25 +539,42 @@ export function createVoyage(container, initial, reduced = false) {
   water.position.z=-94;
   const boat=ferry(terrain,rng);
   const ridge=hills(terrain,rng);
+  const upstream=ridge.clone();
+  upstream.rotation.y=Math.PI;
   const birds=cranes(terrain,rng);
   const valley=new Group();
   for(let i=0;i<=7;i++) valley.add(scenery(i,terrain,rng));
-  scene.add(sky,water,boat,valley,ridge,birds,banks(terrain));
+  // Reuse the two stretches beyond the final stop, facing the other way.
+  // They fill in both banks behind the first landing, without a second upload.
+  for(let i=1;i<=2;i++) {
+    const bend=valley.children[i+5].clone();
+    bend.rotation.y=Math.PI;
+    bend.position.z=i*span-12;
+    valley.add(bend);
+  }
+  scene.add(sky,water,boat,valley,ridge,upstream,birds,banks(terrain));
 
   let frame=0, disposed=false, last=0, time=0;
   let position=clamp(initial-1,0,5), origin=position, target=position;
   let duration=0, travel=0, flight=0;
-  let drag=null, yaw=0, pitch=0, wantYaw=0, wantPitch=0;
+  const pointers=new Map();
+  let yaw=0, pitch=0, zoom=1, wantYaw=0, wantPitch=0, wantZoom=1;
   let portrait=0;
 
   function request() {
     if(!disposed && !frame && !document.hidden) frame=requestAnimationFrame(draw);
   }
+  function project() {
+    const wide=50+portrait*11;
+    // Scale the focal length rather than dollying into a cliff or bridge.
+    camera.fov=360/Math.PI*Math.atan(Math.tan(wide*Math.PI/360)/zoom);
+    camera.updateProjectionMatrix();
+  }
   function draw(now) {
     frame=0;
     if(disposed || document.hidden) return;
     const delta=last ? clamp((now-last)*.001,0,.08) : 0;
-    if(!reduced && delta<.027 && last && !drag) { request(); return; }
+    if(!reduced && delta<.027 && last && !pointers.size) { request(); return; }
     last=now;
     if(!reduced) time+=delta;
     if(travel<duration) {
@@ -568,33 +586,36 @@ export function createVoyage(container, initial, reduced = false) {
       position=target;
       flight=0;
     }
-    const blend=reduced ? 1 : 1-Math.exp(-delta*11);
+    const blend=reduced ? 1 : 1-Math.exp(-delta*(pointers.size?24:13));
     yaw=mix(yaw,wantYaw,blend);
     pitch=mix(pitch,wantPitch,blend);
+    if(zoom!==wantZoom) {
+      zoom=Math.abs(zoom-wantZoom)<.0001 ? wantZoom : mix(zoom,wantZoom,blend);
+      project();
+    }
     const from=Math.floor(position), to=Math.min(5,from+1);
     const t=easing(position-from);
     const aim=mix(viewpoints[from].yaw,viewpoints[to].yaw,t);
     const high=mix(viewpoints[from].height,viewpoints[to].height,t);
     const z=-span*position;
-    // The orbit always looks back towards the centre of the boat. Taper
-    // the lateral offset by the bridge to keep its arch above the viewer.
+    // Follow the clear channel under the bridge. Panning rotates the view
+    // in place, independent of the camera's path along the river.
     const radius=10.35+1.82*high+portrait*.66;
     const gap=Math.abs(z+span*3+12+radius);
     const nearBridge=easing(clamp((16-gap)/12,0,1));
-    const turn=(aim+yaw)*(1-nearBridge*.6);
+    const turn=aim*(1-nearBridge*.6);
     const x=-Math.sin(turn)*radius;
     const eyeY=mix(radius*(.313+portrait*.049),2.97,nearBridge);
     const eyeZ=z+Math.cos(turn)*radius;
     const down=.07-high*.048+pitch;
     camera.position.set(x,eyeY,eyeZ);
-    camera.lookAt(0,eyeY-Math.tan(down)*radius,z);
+    camera.lookAt(x+Math.sin(turn+yaw),eyeY-Math.tan(down),eyeZ-Math.cos(turn+yaw));
     boat.position.set(0,Math.sin(time*1.28)*.033,z);
     boat.rotation.set(.016*Math.sin(time*1.27),(.52-aim)*(.99-flight*.74),Math.sin(time*.78)*.026);
-    ridge.position.z=z;
+    ridge.position.z=upstream.position.z=z;
     birds.position.set(-12+Math.sin(time*.14)*6,10.5+Math.sin(time*.49)*.32,z-30);
-    valley.children.forEach((mesh,i)=>{
-      const distance=eyeZ-mesh.position.z;
-      mesh.visible=distance>=-25 && distance<94;
+    valley.children.forEach(mesh=>{
+      mesh.visible=Math.abs(eyeZ-mesh.position.z)<106;
     });
     common.clockTime.value=time;
     waterUniforms.locationZ.value=z;
@@ -621,39 +642,74 @@ export function createVoyage(container, initial, reduced = false) {
     waterUniforms.dimensions.value=[width,height];
     camera.aspect=w/h;
     portrait=clamp((1.3-w/h)/.72,0,1);
-    camera.fov=50+portrait*11;
-    camera.updateProjectionMatrix();
+    project();
     last=0;
     request();
   }
-  function grab(e) {
-    if(!e.isPrimary || e.button!==0) return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:wantYaw,pitch:wantPitch};
-    canvas.setPointerCapture(e.pointerId);
-    canvas.style.cursor='grabbing';
-  }
-  function move(e) {
-    if(drag?.id!==e.pointerId) return;
-    wantYaw=clamp(drag.yaw-(e.clientX-drag.x)*.62/container.clientWidth,-.21,.21);
-    wantPitch=clamp(drag.pitch-(e.clientY-drag.y)*.26/container.clientHeight,-.063,.074);
+  function lookBy(right,down) {
+    if(disposed || !Number.isFinite(right) || !Number.isFinite(down)) return;
+    wantYaw+=right;
+    wantPitch=clamp(wantPitch+down,-.77,.84);
     request();
   }
+  function zoomBy(factor) {
+    if(disposed || !Number.isFinite(factor) || factor<=0) return;
+    wantZoom=clamp(wantZoom*factor,.78,2.6);
+    request();
+  }
+  function resetView() {
+    // Take the shortest route home after any number of complete turns.
+    yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+    wantYaw=wantPitch=0;
+    wantZoom=1;
+    request();
+  }
+  function wheel(e) {
+    if(!e.deltaY) return;
+    e.preventDefault();
+    const unit=e.deltaMode===1?16:e.deltaMode===2?container.clientHeight:1;
+    zoomBy(Math.exp(-clamp(e.deltaY*unit,-180,180)*.002));
+  }
+  function grab(e) {
+    if(e.button!==0 || pointers.size>=2) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    canvas.style.cursor='grabbing';
+  }
+  function separation() {
+    const [a,b]=pointers.values();
+    return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y));
+  }
+  function move(e) {
+    const point=pointers.get(e.pointerId);
+    if(!point) return;
+    const spanBefore=pointers.size===2 ? separation() : 0;
+    const dx=point.x-e.clientX, dy=point.y-e.clientY;
+    point.x=e.clientX;
+    point.y=e.clientY;
+    if(spanBefore) {
+      zoomBy(separation()/spanBefore);
+    } else {
+      // Updating the point on every move also avoids jumping when the
+      // second finger lifts and a pinch returns to a single-finger pan.
+      const width=Math.max(1,container.clientWidth), height=Math.max(1,container.clientHeight);
+      lookBy(dx*2.6/(width*zoom),dy*1.35/(height*zoom));
+    }
+  }
   function release(e) {
-    if(drag?.id!==e.pointerId) return;
-    drag=null;
-    canvas.style.cursor='grab';
+    if(!pointers.delete(e.pointerId)) return;
+    if(!pointers.size) canvas.style.cursor='grab';
     if(canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
   }
-  function visible() { last=0; request(); }
+  function visible() { last=0; if(document.hidden) stop(); else request(); }
   function stop() { if(frame) cancelAnimationFrame(frame); frame=0; }
   function goTo(id) {
     if(disposed || !Number.isInteger(id) || id<1 || id>6) return;
     origin=position;
     target=id-1;
-    wantYaw=wantPitch=0;
     travel=0;
     duration=(reduced || origin===target) ? 0 : 1.17+Math.sqrt(Math.abs(target-origin))*1.21;
-    request();
+    resetView();
   }
   function dispose() {
     if(disposed) return;
@@ -662,8 +718,11 @@ export function createVoyage(container, initial, reduced = false) {
     observer.disconnect();
     document.removeEventListener('visibilitychange',visible);
     for(const [type,fn] of listeners) canvas.removeEventListener(type,fn);
+    pointers.clear();
     canvas.remove();
-    scene.traverse(mesh=>mesh.geometry?.dispose());
+    const geometries=new Set();
+    scene.traverse(mesh=>{if(mesh.geometry) geometries.add(mesh.geometry);});
+    geometries.forEach(geometry=>geometry.dispose());
     terrain.dispose();
     sky.material.dispose();
     water.material.dispose();
@@ -675,13 +734,21 @@ export function createVoyage(container, initial, reduced = false) {
   const observer=new ResizeObserver(resize);
   const listeners=[
     ['pointerdown',grab],['pointermove',move],['pointerup',release],['pointercancel',release],
-    ['lostpointercapture',release],['webglcontextlost',stop],
+    ['lostpointercapture',release],['webglcontextlost',stop],['wheel',wheel,{passive:false}],
   ];
   Object.assign(canvas.style,{display:'block',width:'100%',height:'100%',touchAction:'none',cursor:'grab'});
-  for(const [type,fn] of listeners) canvas.addEventListener(type,fn);
+  for(const [type,fn,options] of listeners) canvas.addEventListener(type,fn,options);
   document.addEventListener('visibilitychange',visible);
   container.appendChild(canvas);
   observer.observe(container);
   resize();
-  return {goTo,dispose};
+  return {goTo,lookBy,zoomBy,resetView,dispose};
+}
+
+// Use the same physical models for the elevated view and the water-level tour.
+export function mapModels(material) {
+  const random=seedRandom(1441);
+  const b=brush(random);
+  pavilion(b,0,0,0,1,1);
+  return {kiosk:b.finish(material),skiff:ferry(material,random)};
 }

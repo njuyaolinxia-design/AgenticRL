@@ -178,3 +178,35 @@
 .infra-lab div[role=status] b{color:var(--red)}
 .infra-lab .pick-row button[aria-pressed=true]{background:var(--jade);color:var(--sheet)}
 .markdown h1,.markdown h2,.markdown h3{text-wrap:balance}
+
+/* Keep the course name and the question intact when a heading wraps. */
+.markdown .guide-title{display:inline-block;max-inline-size:100%;text-wrap:balance}
+@media(max-width:360px){
+  .markdown .guide-title{font-size:min(1em,8vw)}
+}
+.system-list .sys-index p,.markdown table :is(th,td){text-wrap:balance}
+.markdown table th,.markdown table td code{overflow-wrap:break-word}
+.markdown .guide-terms{max-inline-size:100%;overflow-x:auto;margin-block-end:var(--ifm-spacing-vertical)}
+.markdown .guide-terms table{display:table;inline-size:100%;margin:0}
+.guide-terms :is(th,td){padding-inline:.7em;min-inline-size:8em}
+.guide-terms th,.guide-terms td:nth-child(2){white-space:nowrap}
+@media(max-width:540px){
+  .markdown .guide-terms table{font-size:.875rem}
+  .guide-terms :is(th,td){padding-inline:.35em;min-inline-size:5.5em}
+  .guide-terms td:nth-child(2){white-space:normal;word-break:keep-all;overflow-wrap:normal}
+}
+
+/* Prism gives tokens inline styles. Keep the literal + and − as well as the tints. */
+pre.language-diff{
+  --diff-remove:#92281f;--diff-remove-bg:#fde8e5;
+  --diff-add:#146541;--diff-add-bg:#dff4e6;
+}
+[data-theme=dark] pre.language-diff{
+  --diff-remove:#ffb6ad;--diff-remove-bg:#45262a;
+  --diff-add:#a5edbf;--diff-add-bg:#173933;
+}
+pre.language-diff .token.deleted{color:var(--diff-remove)!important;font-style:normal!important}
+pre.language-diff .token.inserted{color:var(--diff-add)!important;font-style:normal!important}
+pre.language-diff .token.prefix{font-weight:700}
+pre.language-diff .token-line:has(.deleted){background:var(--diff-remove-bg)}
+pre.language-diff .token-line:has(.inserted){background:var(--diff-add-bg)}
