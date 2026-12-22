@@ -132,3 +132,49 @@
   .reading-page .learn-heading h2,#queue .learn-heading h2{font-size:19px}
   .chapter-diagnose .recall{margin:12px 0}
 }
+
+/* Keep the Docusaurus navbar hook without inheriting the stock flex layout. */
+.navbar.arl-nav{display:block;padding:0;box-shadow:none;color:var(--ink);background:var(--paper)}
+.arl-intro-text,.lesson-head h1,.course-paths b,.sys-index h3,.project-list span,.pair-guide p,.practice-recover h2,.home-read b{text-wrap:balance}
+.map-start,.course-guide p,.practice-recover p,.sys-index p,.study-page p,.book-entry p,.markdown p{text-wrap:pretty}
+.map-start a{word-break:keep-all}
+@media(min-width:931px){
+  .arl-nav-inner{padding-inline:3%;gap:14px}
+  .arl-links{gap:clamp(14px,1.55vw,30px)}
+  .arl-links a{font-size:clamp(14px,1.27vw,16px);letter-spacing:.01em}
+}
+@media(min-width:931px) and (max-width:1100px){
+  .arl-links{gap:13px}
+  .arl-tools .repo-icon,.arl-tools .tool-rule{display:none}
+  .arl-brand{font-size:22px}
+  .arl-brand img{width:45px}
+}
+@media(max-width:930px){
+  .arl-links.open{max-height:calc(100dvh - var(--ifm-navbar-height));overflow-y:auto}
+}
+.infra .sys-index{margin-top:12px}
+.infra .sys-index p{font-size:14px}
+.infra>section{margin-top:40px}
+.track-skip{display:flex;gap:10px 18px;justify-content:space-between;flex-wrap:wrap;border-block:1px solid var(--line);padding-block:12px}
+.track-skip a{font-size:16px}
+.system-page .sys-loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.system-page .sys-loop a{display:block;width:100%;padding:9px 5px;text-align:center}
+@media(max-width:550px){.system-page .sys-loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:931px) and (max-width:1220px){
+  .arl-nav-inner{padding-inline:2%;gap:9px}
+  .arl-brand img{width:38px}
+  .arl-brand{font-size:21px}
+  .arl-links{gap:clamp(9px,1.1vw,13px)}
+  .arl-links a{font-size:14px}
+  .arl-tools .repo-icon,.arl-tools .tool-rule{display:none}
+  .arl-tools .arl-album{font-size:14px}
+}
+.infra-lab{padding:18px 22px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);margin:22px 0;line-height:1.8}
+.infra-lab>div:first-child{display:flex;align-items:center;justify-content:space-between}
+.infra-lab button{cursor:pointer;font:inherit;background:transparent;color:var(--jade)}
+.infra-lab>div:first-child button{font-size:14px;border:0}
+.infra-lab p{margin-bottom:0}
+.infra-lab div[role=status]{border-top:1px solid var(--line);padding-top:14px}
+.infra-lab div[role=status] b{color:var(--red)}
+.infra-lab .pick-row button[aria-pressed=true]{background:var(--jade);color:var(--sheet)}
+.markdown h1,.markdown h2,.markdown h3{text-wrap:balance}

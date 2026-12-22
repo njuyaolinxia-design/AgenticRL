@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
+import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
+import {roof,modelGB,kvMiB} from './src/academy/budget.js';
 import {domains} from './src/academy/domains.js';
 import {lessons} from './src/academy/lessons.js';
 import {basics} from './src/academy/basics.js';
@@ -209,7 +211,33 @@ checkPage('library/', ['视频与教材','上海交大','Nathan Lambert','Hybrid
 checkPage('crossing/', ['选路实验','偶数趟试远路','crossing.py']);
 assert.equal(read('labs/crossing.py'), readFileSync('static/labs/crossing.py','utf8'));
 checkPage('map/', ['知识地图', ...modules.map(m => m.title)]);
-checkPage('practice/', ['框架实践', '实验', ...projects]);
+const directoryPage = checkPage('practice/', ['框架实践', '实验', ...projects]);
+const paths = new Set([...directoryPage.matchAll(/href="\/AgenticRL\/docs\/frameworks\/([^/]+)\/intro\/"/g)].map(m=>m[1]));
+assert.equal(paths.size, projects.length,'Every framework needs an internal tutorial');
+const infra=checkPage('infra/',['工程进阶','算法与数值一致性']);
+assert.equal(advanced.length,11);
+for (const [slug,title,keywords,ids] of advanced) {
+  assert(ids.every(id=>byId.has(id)),slug);
+  requireText(keywords,slug);
+  assert(infra.includes('href="'+base.pathname+advancedPath(slug).slice(1)+'"'),title);
+}
+for(const m of modules)assert(forModule(m.id).length, 'Unlinked module '+m.id);
+assert.equal(roof(64,1600,320),102.4);
+assert.equal(roof(300,1600,320),320);
+assert.deepEqual([0,1,2,3].map(c=>modelGB(7,8,c).total),[112,38.5,26.25,14]);
+assert.deepEqual(kvMiB(8,2049,8,16),{total:2064,allocated:2064,perToken:131072,waste:15});
+assert.equal(kvMiB(8,2048,8,16).waste,0);
+for(const s of systems){
+  const name='system0'+s.id+'.py';
+  const source=readFileSync('static/labs/'+name,'utf8');
+  assert(source.includes('# 运行输出') && read('labs/'+name)===source,name);
+  checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
+}
+checkPage('docs/advanced/mismatch/',['22026.5']);
+checkPage('docs/advanced/capstone/',['run_pairs.sh','add_pair']);
+checkPage('blog/timing-denominator/',['31.7%','51.2%']);
+checkPage('blog/areal-publish/',['AReaL']);
+
 console.log('Site checks passed: ' + html.length + ' HTML pages, ' + modules.length + ' modules, ' +
   lessons.length + ' lessons, ' + systems.length + ' systems lessons, simulations, ' + prompts.size +
   ' questions, ' + projects.length + ' projects, assets, local links and feeds.');

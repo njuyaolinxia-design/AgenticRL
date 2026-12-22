@@ -5,7 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useColorMode} from '@docusaurus/theme-common';
 import {Icon,Stamps,repo} from '../../academy/common';
 
-const links=[['/','书院首页'],['/journey/','入门闯关'],['/systems/','系统实战'],['/map/','知识地图'],['/practice/','框架实践'],['/blog/','技术博客']];
+const links=[['/journey/','入门闯关'],['/systems/','系统实战'],['/infra/','工程进阶'],['/map/','知识地图'],['/practice/','框架实践'],['/docs/labs/verl-reissue/','可靠性实验'],['/blog/','技术博客'],['/library/','视频与教材']];
 export default function Navbar(){
   const {pathname}=useLocation();
   const base=useBaseUrl('/');
@@ -25,14 +25,14 @@ export default function Navbar(){
     document.addEventListener('pointerdown',hide);
     return ()=>{document.removeEventListener('keydown',hide);document.removeEventListener('pointerdown',hide);};
   },[menu]);
+  // Docusaurus measures .navbar for desktop TOC highlighting on docs and blog pages.
   return <>
-    <nav aria-label="主导航" className="arl-nav"><div className="arl-nav-inner">
-      <Link to="/" className="arl-brand"><img width="58" height="44" alt="" src={useBaseUrl('/img/mark.svg')}/>Agentic RL</Link>
+    <nav aria-label="主导航" className="navbar arl-nav"><div className="arl-nav-inner">
+      <Link to="/" className="arl-brand" aria-label="Agentic RL · 书院首页"><img width="58" height="44" alt="" src={useBaseUrl('/img/mark.svg')}/>Agentic RL</Link>
       <div className={'arl-links'+(menu?' open':'')} id="academy-menu">
         {links.map(([url,text])=><Link key={url} to={url} onClick={()=>setMenu(false)}
-          className={active===url||(url!=='/'&&active.startsWith(url))||(url==='/practice/'&&active.startsWith('/docs/'))?'current':''}>{text}</Link>)}
-        <Link to="/library/" className="mobile-extra">视频与教材</Link>
-        <Link to="/docs/labs/verl-reissue/" className="mobile-extra">可靠性实验</Link>
+          className={active===url||(url!=='/'&&active.startsWith(url))||(url==='/infra/'&&active.startsWith('/docs/advanced/'))||(url==='/practice/'&&active.startsWith('/docs/frameworks/'))?'current':''}>{text}</Link>)}
+        <Link to="/" className="mobile-extra">书院首页</Link>
         <a href={repo} className="mobile-extra">GitHub 仓库 ↗</a>
       </div>
       <div className="arl-tools">

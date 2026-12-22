@@ -11,6 +11,11 @@ module.exports = {
   onBrokenLinks:'throw',onBrokenAnchors:'throw',
   markdown:{hooks:{onBrokenMarkdownLinks:'throw',onBrokenMarkdownImages:'throw'}},
   i18n:{defaultLocale:'zh-Hans',locales:['zh-Hans']},
+  plugins:[function labSources(){
+    return {name:'lab-sources',configureWebpack(){
+      return {module:{rules:[{test:/system\d+\.py$/,type:'asset/source'}]}};
+    }};
+  }],
   presets:[['classic',{
     docs:{sidebarPath:'./sidebars.js',editUrl:repo+'/edit/main/site/',showLastUpdateTime:false},
     blog:{
@@ -24,7 +29,7 @@ module.exports = {
   themeConfig:{
     colorMode:{defaultMode:'light',respectPrefersColorScheme:false},
     navbar:{title:'Agentic RL',logo:{alt:'',src:'img/mark.svg'},items:[]},
-    footer:{links:[{label:'视频与教材',to:'/library/'},{label:'更新记录',to:'/docs/changes/history/'},{label:'文章订阅',href:'https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml',target:'_blank'},{label:'提交反馈',href:repo+'/issues'},{label:'GitHub',href:repo}],
+    footer:{links:[{label:'工程进阶',to:'/infra/'},{label:'可靠性实验',to:'/docs/labs/verl-reissue/'},{label:'视频与教材',to:'/library/'},{label:'更新记录',to:'/docs/changes/history/'},{label:'文章订阅',href:'https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml',target:'_blank'},{label:'提交反馈',href:repo+'/issues'},{label:'GitHub',href:repo}],
       copyright:'问道书院 · Agentic RL © 2026'},
     prism:{theme:themes.github,darkTheme:themes.nightOwl,additionalLanguages:['bash','python','yaml','powershell']},
     docs:{sidebar:{autoCollapseCategories:false}},

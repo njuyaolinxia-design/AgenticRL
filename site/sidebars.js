@@ -1,3 +1,5 @@
+const projects=['verl','uni-agent','transferqueue','agent-lightning','rllm','areal','slime','openrlhf','roll','laminar','belayer'];
+const chapters=['hardware','parallel','inference','hybrid','async','sandbox','objectives','mismatch','observability','recovery','capstone'];
 module.exports = {
   learn: [
     {type:'link',label:'入门六关',href:'/journey/'},
@@ -5,7 +7,9 @@ module.exports = {
     {type:'link',label:'系统实战',href:'/systems/'},
     {type:'link',label:'视频与教材',href:'/library/'},
     'start/intro',
-    {type:'category', label:'框架入门', collapsed:false, items:['frameworks/verl/intro','frameworks/uni-agent/intro']},
+    {type:'link',label:'工程进阶路线',href:'/infra/'},
+    {type:'category',label:'工程进阶',items:chapters.map(slug=>'advanced/'+slug)},
+    {type:'category',label:'框架源码实践',items:projects.map(slug=>'frameworks/'+slug+'/intro')},
     'labs/verl-reissue','changes/history',
-    {type:'link', label:'更多项目的学习路线',href:'https://github.com/njuyaolinxia-design/AgenticRL/blob/main/LEARNING_PATHS.md'}]
+  ]
 };

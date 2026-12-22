@@ -57,11 +57,13 @@ export default function Home(){
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
+        <Link to="/infra/"><small>工程进阶 · 从单卡到集群</small><b>显存、通信与推理，先优化哪一项？ <Icon name="arrow" size={18}/></b></Link>
+        <Link to="/docs/labs/verl-reissue/"><small>可靠性实验 · 两版源码对照</small><b>采样中断，怎样少重跑两份答卷？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/library/"><small>视频与教材 · 中英文导读</small><b>带着一个问题，挑一堂公开课 <Icon name="arrow" size={18}/></b></Link>
       </div>
       <section className="home-read arl-wrap" aria-label="延伸阅读">
-        <Link to="/practice/"><small>框架实践</small><b>从一份答卷走进 verl 和 Uni-Agent</b><Icon name="arrow"/></Link>
-        <Link to="/blog/why-rollouts-repeat/"><small>技术博客</small><b>轨迹已经存下来了，为什么还要重跑？</b><Icon name="arrow"/></Link>
+        <Link to="/practice/"><small>框架实践</small><b>带着问题读 11 个框架的源码</b><Icon name="arrow"/></Link>
+        <Link to="/blog/"><small>技术博客</small><b>从训练计时到断点恢复，读三篇实验笔记</b><Icon name="arrow"/></Link>
       </section>
     </main>
     {sail&&<Voyage initial={next||1} onClose={()=>setSail(false)}/>}
