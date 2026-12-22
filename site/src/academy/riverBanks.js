@@ -1,9 +1,32 @@
-import {InstancedMesh, Object3D} from 'three';
+import {BufferAttribute, InstancedMesh, Object3D} from 'three';
+
+// Blender splits vertices along painted edges. Average just the pigment of
+// coincident corners to glaze the facets without rounding their silhouettes.
+function soften(geometry){
+  const points=geometry.getAttribute('position');
+  const tones=geometry.getAttribute('pigment').array;
+  const sums=new Map(), corners=[];
+  for(let i=0;i<points.count;i++){
+    const key=points.getX(i)+','+points.getY(i)+','+points.getZ(i);
+    if(!sums.has(key))sums.set(key,[0,0,0,0]);
+    const sum=sums.get(key);
+    for(let c=0;c<3;c++)sum[c]+=tones[i*3+c];
+    sum[3]++;
+    corners.push(sum);
+  }
+  const soft=new Uint8Array(tones.length);
+  corners.forEach((sum,i)=>{
+    for(let c=0;c<3;c++)soft[3*i+c]=Math.round(sum[c]/sum[3]);
+  });
+  geometry.setAttribute('stoneTint',new BufferAttribute(soft,3,true));
+}
 
 // Each bend reuses the same four meshes. Keep the tree roots on the shelves
 // below them, but leave the stairs, docks and the falls open to the camera.
 export function plantBanks(valley, make, material, random) {
   const models=new Map(['Rock','Crag','Pine','Peach'].map(name=>[name,make(name)]));
+  soften(models.get('Rock'));
+  soften(models.get('Crag'));
   const placement=new Object3D();
   const old=new Set();
   for(const [index,bend] of valley.children.entries()){

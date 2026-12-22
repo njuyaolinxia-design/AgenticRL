@@ -10,24 +10,59 @@ RED = 0xB33E23
 BRASS = 0xEBB35C
 
 
-def _roof(m, y, scale, summit):
+def _chime(m, corner, scale):
+    """A cast bell with a dark mouth and a vermilion pendant."""
+    x, h, z = corner
+
+    def at(drop, dx=0, dz=0):
+        return x * .966 + scale * dx, h - drop * scale, z * .966 + scale * dz
+
+    # Share the edges of the flared bronze skirt instead of stacking
+    # capped cylinders. A triangular cord is enough at this distance.
+    m.rod(at(.078), at(.22), .012 * scale, TIMBER, n=3)
+    profile = [(.21, .018), (.239, .054), (.313, .068), (.337, .084)]
+
+    def side(j):
+        a = j * tau / 5
+        return [at(d, r * cos(a), r * sin(a)) for d, r in profile]
+
+    for i in range(5):
+        a, b = side(i), side(i+1)
+        for k, color in enumerate((BRASS, 0xB57532, 0xFFD583)):
+            m.quad(a[k], a[k+1], b[k+1], b[k], color)
+        m.tri(a[-1], b[-1], at(.329), INK)
+    leaf = [at(.467, .046 * cos(i*tau/4), .046 * sin(i*tau/4)) for i in range(4)]
+    for i in range(4):
+        m.tri(at(.328), leaf[i-1], leaf[i], RED if i % 2 else 0xDC502B)
+        m.tri(leaf[i-1], leaf[i], at(.548), BRASS)
+
+
+def _roof(m, y, scale, summit, kiosk):
     """Four swept eaves. Adjacent sides share an identical hip curve."""
     # Each local coordinate pair (u, v) walks along a row, then outwards
     # from the peak. On intermediate storeys a collar meets the next floor.
     rows = [0, .16, .37, .61, .83, 1] if summit else [.40, .61, .83, 1]
+    bays = 7 if kiosk else 6
     for right, outward in ((1, 0), (0, 1), (-1, 0), (0, -1)):
         def tile(u, v, lift=0):
             upturn = abs(u)**3.5 * v**2.25
             radius = 1.36 * v + .097 * upturn
-            height = .81 * (1 - v)**1.92 + .305 * upturn + lift
+            height = .81 * max(0, 1 - v)**1.92 + (.345 if summit else .294) * upturn + lift
             return (scale * radius * (u * right + outward),
                     y + scale * height,
                     scale * radius * (right - u * outward))
 
-        for i in range(-7, 7):
-            a, b = i / 7, (i + 1) / 7
+        for i in range(-bays, bays):
+            a, b = i / bays, (i + 1) / bays
             for lo, hi in zip(rows, rows[1:]):
-                color = (0x345A5D, TILE)[i % 2]
+                # The glaze fades from blue-grey near the pearl to ink at
+                # the drip edge. Keep the two halves of a slope symmetric.
+                stripe = int(abs(i + .5)) % 2
+                color = (0x345A5D, TILE)[stripe]
+                if hi == 1:
+                    color = (0x2C5053, 0x1D3C44)[stripe]
+                elif hi < .4:
+                    color = (0x456B68, 0x375D5E)[stripe]
                 if not lo:
                     m.tri(tile(a, hi), tile(b, hi), tile(0, 0), color)
                 else:
@@ -38,7 +73,11 @@ def _roof(m, y, scale, summit):
                        tile(b, 1, d2), tile(a, 1, d2), color)
             m.quad(tile(a, 1, -.105), tile(b, 1, -.105),
                    tile(b, .65, -.19), tile(a, .65, -.19),
-                   TIMBER if i % 2 else 0x88513A)
+                   TIMBER if i % 2 else 0xA35435)
+            if kiosk:
+                # Pointed ceramic drip tiles cast a scalloped silhouette.
+                m.tri(tile(a, 1, -.032), tile(b, 1, -.032),
+                      tile((a+b)/2, 1.027, -.096), 0x54817D)
 
         # Continuous raised hip, terminated by an upturned bronze shoe.
         def ridge(v):
@@ -54,15 +93,25 @@ def _roof(m, y, scale, summit):
                 m.quad(prev[k-1], prev[k], end[k], end[k-1], (INK, CELADON, TILE)[k])
             prev = end
         x, h, z = tile(1, 1)
-        tip = (x * 1.025, h + .154 * scale, z * 1.025)
+        # A swept return at the end of the hip. Two facets of the shoe
+        # pick up the sky, with a gilded tongue above a darker underside.
+        neck = [(x * 1.031 + (right-outward)*w*scale, h + dh*scale,
+                 z * 1.031 - (right+outward)*w*scale)
+                for w, dh in ((-.024,.044), (0,.146), (.024,.044))]
+        tip = (x * 1.056, h + (.235 if summit else .167) * scale, z * 1.056)
         for k in range(3):
-            m.tri(end[k-1], end[k], tip, BRASS if k == 1 else INK)
-        # Chime suspended from the underside at each corner.
-        def bell(drop):
-            return x * .965, h - drop * scale, z * .965
-        m.rod(bell(.08), bell(.205), .01 * scale, TIMBER, n=4)
-        m.rod(bell(.2), bell(.29), .026 * scale, BRASS, end=.067 * scale, n=6)
-        m.rod(bell(.29), bell(.405), .01 * scale, RED, end=.023 * scale, n=4)
+            m.quad(end[k-1], end[k], neck[k], neck[k-1], (INK, TILE, CELADON)[k])
+            m.tri(neck[k-1], neck[k], tip, BRASS if k else INK)
+        if summit:
+            # The smaller inward curl echoes the outer shoe.
+            root = ridge(.918)[1]
+            curl = (x * .96, h + .091 * scale, z * .96)
+            crest = (x * .949, h + .18 * scale, z * .949)
+            for k in (0, 2):
+                m.tri(end[k], curl, root, TILE)
+                m.tri(end[k], end[1], curl, CELADON)
+            m.tri(end[1], crest, curl, BRASS)
+        _chime(m, (x, h, z), scale)
 
     if summit:
         # Lotus base, pearl and spire. A single lathed profile keeps the
@@ -71,9 +120,9 @@ def _roof(m, y, scale, summit):
             return [(scale * radius * cos(i * tau / 8), y + scale * h,
                      scale * radius * sin(i * tau / 8)) for i in range(8)]
         prev = ring(.71, .13)
-        for h, r, color in ((.855, .143, INK), (.895, .15, BRASS),
-                            (.94, .062, TILE), (1.01, .105, BRASS),
-                            (1.095, .041, BRASS), (1.27, .006, INK)):
+        for h, r, color in ((.833, .163, INK), (.878, .173, BRASS),
+                            (.931, .058, TILE), (1.01, .108, 0xC37A31),
+                            (1.095, .041, 0xFFD580), (1.27, .006, INK)):
             end = ring(h, r)
             for i in range(8):
                 m.quad(prev[i-1], prev[i], end[i], end[i-1], color)
@@ -97,10 +146,59 @@ def _moon_window(m, y):
         m.quad(rim(i, .451, -.78), rim(j, .451, -.78),
                rim(j, .395, -.735), rim(i, .395, -.735), TIMBER)
         m.quad(rim(i, .395, -.735), rim(j, .395, -.735),
-               rim(j, .383, -.735), rim(i, .383, -.735), BRASS)
+               rim(j, .371, -.735), rim(i, .371, -.735), BRASS)
     for side in (-1, 1):
         for offset in (.495, .61, .725):
             m.box((side * offset, y + .54, -.78), (.031, 1.04, .056), TIMBER)
+
+
+def _gong(m, center, scale, along_x, color):
+    """A bow-shaped timber arm with rising ends and gold end grain."""
+    x, y, z = center
+    previous = None
+    for length, rise, width in ((-.26,.052,.072), (-.115,0,.092),
+                                (.115,0,.092), (.26,.052,.072)):
+        def at(w, h):
+            dx, dz = (length, w) if along_x else (w, length)
+            return x + dx*scale, y + (h+rise)*scale, z + dz*scale
+
+        section = [at(-width,-.045), at(width,-.045), at(width,.046), at(-width,.046)]
+        if previous is None:
+            m.quad(*section, BRASS)
+        else:
+            for j in range(4):
+                m.quad(previous[j-1], previous[j], section[j], section[j-1],
+                       TIMBER if j == 1 else color)
+        previous = section
+    m.quad(*previous, BRASS)
+
+
+def _painted_lintels(m, base):
+    """Blue-green lintels and paired cloud spandrels on the open pavilion."""
+    for right, outward in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        def at(u, h, d):
+            return (u*right + d*outward, base+h, d*right - u*outward)
+
+        m.box(at(0, .983, .84), (1.64, .138, .096) if right else (.096, .138, 1.64), TILE)
+        m.box(at(0, .921, .84), (1.52, .027, .106) if right else (.106, .027, 1.52), BRASS)
+        for s in (-1, 1):
+            # A central lozenge flanked by gold strokes. Offset the paint
+            # from the beam face so it survives glTF coordinate rounding.
+            m.tri(at(0,1.041,.893), at(s*.167,.983,.893), at(0,.939,.893), BRASS)
+            m.tri(at(s*.192,.985,.893), at(s*.56,.94,.893),
+                  at(s*.56,1.028,.893), CELADON)
+            # Recessed carved sparrow braces under the lintel. The curve
+            # broadens at the post and stops clear of the moon opening.
+            curve = [(.397,.915), (.56,.863), (.702,.786), (.793,.669)]
+            for (u, h), (v, k) in zip(curve, curve[1:]):
+                for d in (.802, .878):
+                    if h == .915:
+                        m.tri(at(s*u,h,d), at(s*v,h,d), at(s*v,k,d), RED)
+                    else:
+                        m.quad(at(s*u,.915,d), at(s*v,.915,d),
+                               at(s*v,k,d), at(s*u,h,d), RED)
+                m.quad(at(s*u,h,.802), at(s*v,k,.802),
+                       at(s*v,k,.878), at(s*u,h,.878), TIMBER)
 
 
 def build(m, floors):
@@ -112,6 +210,7 @@ def build(m, floors):
     base = .2145
     if floors == 1:
         _moon_window(m, base)
+        _painted_lintels(m, base)
 
     for level in range(floors):
         s = 1 - .09 * level
@@ -144,11 +243,13 @@ def build(m, floors):
                 block(x, .065, z, .176, .13, .176, 0xAC9677)
                 block(x, .548, z, .115, .862, .115, RED)
                 block(x, .155, z, .137, .056, .137, BRASS)
-                # Stepped brackets carry the roof beyond the columns.
+                if floors == 1:
+                    block(x, .681, z, .137, .031, .137, BRASS)
+                # Interlocking arms cross above a square bearing block.
                 block(x, .887, z, .16, .076, .16, BRASS)
-                block(x, .946, z, .206, .086, .46, TIMBER)
-                block(x, 1.013, z, .468, .085, .165, RED)
-                block(x, 1.064, z, .32, .066, .54, BRASS)
+                _gong(m, (s*x, base+.94*s, s*z), s, False, 0x34736F)
+                _gong(m, (s*x, base+1.007*s, s*z), s, True, RED)
+                block(x, 1.064, z, .294, .066, .48, TIMBER)
         block(0, 1.096, 0, 2.065, .109, 2.065, TIMBER)
         block(0, 1.163, 0, 2.159, .041, 2.159, BRASS)
         block(0, 1.196, 0, 2.058, .036, 2.058, TILE)
@@ -174,9 +275,12 @@ def build(m, floors):
                         continue
                     post = .074 if not i or (door and abs(i) == 2) else .04
                     rail(i * .19, .224, side * .869, post, .232, .05, RED)
+                    if floors == 1 and door and abs(i) == 2:
+                        rail(i * .19, .411, side * .869, .087, .05, .087, TIMBER)
+                        rail(i * .19, .447, side * .869, .068, .023, .068, BRASS)
 
         if not level or level == floors - 1:
             for side in (-1, 1):
                 m.lantern((side * 1.094 * s, base + 1.236 * s, 1.094 * s), .84 * s)
-        _roof(m, base + 1.17 * s, s, level == floors - 1)
+        _roof(m, base + 1.17 * s, s, level == floors - 1, floors == 1)
         base += 1.70 * s

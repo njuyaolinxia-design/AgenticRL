@@ -23,24 +23,44 @@ export function riverFov(aspect,portrait,home,zoom){
   return 360/Math.PI*Math.atan(width/zoom);
 }
 
-// Keep the operator's pan/zoom separate. A low centered dolly clears the arch
-// even when the boat skips several stops or sails back towards the landing.
-export function riverPath(position,flight,portrait,glide,home){
+// intro is the remaining weight of the opening shot (1 -> 0). Keep the path
+// a function of river position so reversing a trip retraces the same bends.
+export function riverPath(position,flight,portrait,glide,home,intro=0){
   const from=Math.floor(position), to=Math.min(5,from+1);
   const t=easing(position-from);
-  const aim=mix(viewpoints[from].yaw,viewpoints[to].yaw,t);
-  const high=mix(viewpoints[from].height,viewpoints[to].height,t);
-  const z=-span*position+glide*1.55;
-  const radius=10.35+1.82*high+portrait*.66+flight*1.42;
-  const nearBridge=smooth((21-Math.abs(z+span*3+12+radius))/16);
-  const sweep=Math.sin(position*Math.PI)*flight;
-  const turn=(aim+glide*.061+sweep*.13)*(1-nearBridge);
+  const moving=smooth(flight);
+  const opening=home?intro*(1-moving):0;
+  // The caller fades glide by (1-flight). Flatten its slope on departure.
+  const drift=glide*(1+flight)*(1-opening);
+  const stopYaw=mix(viewpoints[from].yaw,viewpoints[to].yaw,t);
+  const stopHeight=mix(viewpoints[from].height,viewpoints[to].height,t);
+
+  // Don't swing all the way to each bank on a long crossing. Trace a shallow
+  // S and gradually look up the right bank beyond the arch towards the tower.
+  const tower=smooth((position-3.05)/.98);
+  const bend=mix(-.054*Math.cos(position*Math.PI),.137,tower);
+  const aim=mix(stopYaw,bend,moving);
+  const high=mix(stopHeight,.24+.76*tower,moving);
+  const lift=moving*(1-.32*portrait);
+
+  // Start low and a few metres astern, then close in as the camera rises.
+  const z=-span*position+drift*1.05+opening*1.3;
+  const radius=10.35+1.82*high+portrait*.66+lift*1.12+opening*(4.4-.9*portrait);
+  const height=mix(radius*(.313+portrait*.049)+drift*.085+lift*.95,
+    1.52+high*.4+portrait*.32,opening);
+  const tilt=mix(.07-high*.05+(home ? .055 : 0)+lift*(.065-.04*tower),.044-.019*high,opening);
+
+  // Use the eye's distance, not the bow's. Start descending earlier at speed
+  // and hold a level, centred shot through the entire stone vault.
+  const clearance=Math.abs(z+span*3+12+radius);
+  const openWater=smooth((clearance-3.6)/(18+moving*18));
+  const turn=(aim+drift*.034-opening*.037*(1-.42*portrait))*openWater;
   const x=-Math.sin(turn)*radius;
   const eyeZ=z+Math.cos(turn)*radius;
-  const eyeY=mix(radius*(.313+portrait*.049)+glide*.13+flight*1.14,2.55,nearBridge);
-  const down=.07-high*.05+(home ? .055 : 0)+flight*.069-nearBridge*.063;
+  const eyeY=mix(2.36,height,openWater);
+  const down=mix(home ? .065 : .036,tilt,openWater);
   // In tall tour windows include the bank as well as the boat. Pan towards
   // the landing without moving the camera or changing the bridge clearance.
-  const framing=home?0:aim*.68*portrait*portrait*(1-nearBridge);
+  const framing=home?0:aim*.68*portrait*portrait*(.68+.32*openWater);
   return {x,eyeY,eyeZ,z,turn:turn+framing,aim,down};
 }

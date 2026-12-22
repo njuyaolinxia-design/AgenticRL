@@ -4,7 +4,9 @@ import {
   ShaderMaterial, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import {riverPath, riverTime, riverFov, span, easing} from './riverPath.js';
+import {riverClouds} from './riverClouds.js';
 import {createPuntsman} from './puntsman.js';
+import {createWash,atmosphere,striations} from './riverInk.js';
 import {createRiverLife} from './riverLife.js';
 
 // Each stretch has a lightweight bank until the models load. The boat
@@ -295,6 +297,34 @@ function scenery(index, material, rng, upgrades) {
     }
   }
   if(index===1) {
+    // Above the falls a second path crosses the gorge. The spires are
+    // rooted outside the channel, so the boat can pass under the deck.
+    const ledge=(x,y,z,w)=>{
+      for(let k=0;k<9;k++){
+        const t=k*TAU/9;
+        const a=[x+Math.sin(t)*w*.59,-1,z+Math.cos(t)*w*.72];
+        const c=[x+Math.sin(t)*w*.43,y-rng()*1.17,z+Math.cos(t)*w*.5];
+        b.pole(a,c,w*(.43+rng()*.16),stoneInk[k%5],w*.32,7);
+        b.stone(...c,w*.46,.79,w*.36,pineInk[k%5]);
+      }
+      b.box(x,y-.36,z,w*1.33,.7,w*1.27,0x647772);
+    };
+    ledge(-7.76,14.77,-8.33,3.11);
+    ledge(10.37,13.41,-11.36,3.08);
+    building(-7.76,14.77,-8.33,1.51,2);
+    tree(b,rng,10.61,13.2,-11.7,3.33);
+    tree(b,rng,-9.48,14.23,-7.15,2.21);
+    const deck=(t,y,side)=>[mix(-6.19,8.8,t),mix(14.76,13.47,t)-1.53*Math.sin(t*Math.PI)+y,
+      mix(-8.33,-11.36,t)+side*.48];
+    for(let j=0;j<32;j++){
+      const a=j/32,c=(j+1)/32;
+      b.quad(deck(a,0,1),deck(c,0,1),deck(c,0,-1),deck(a,0,-1),j%2?wood:0x966e4c);
+      for(const side of [-1,1]){
+        b.pole(deck(a,0,side),deck(c,0,side),.057,wood,.057,3);
+        b.pole(deck(a,.89,side),deck(c,.89,side),.033,wood,.033,3);
+        if(j%2===0)b.pole(deck(a,0,side),deck(a,.96,side),.041,wood,.041,3);
+      }
+    }
     for(let j=0;j<5;j++) b.stone(10+j*.5,1.1,-j,4.1,7+rng()*2,3.7,stoneInk[j]);
     // The lip throws the stream outward. Layer small ribbons of foam
     // over the uninterrupted sheet so gaps never expose a floating edge.
@@ -425,14 +455,21 @@ const ink = `
   }
 `;
 const worldVertex = `
-  uniform float reflection;
-  attribute vec3 pigment;
+  uniform float reflection,clockTime;
+  attribute vec3 pigment,stoneTint;
+  varying vec3 patina;
   varying vec3 dye, point;
   void main(){
     dye=pigment;
+    patina=stoneTint;
     vec4 local=vec4(position,1.);
     #ifdef USE_INSTANCING
       local=instanceMatrix*local;
+      if(stoneTint.g==0.){
+        // Sway the whole crown coherently and pin the root to the bank.
+        float breeze=clockTime*.82+instanceMatrix[3].z*.54;
+        local.x+=position.y*position.y*(.064*sin(breeze)+.02*sin(breeze*2.7));
+      }
     #endif
     point=(modelMatrix*local).xyz;
     vec3 viewPoint=point;
@@ -440,48 +477,49 @@ const worldVertex = `
     gl_Position=projectionMatrix*viewMatrix*vec4(viewPoint,1.);
   }
 `;
-const landShader = ink + `
+const landShader = ink + atmosphere + striations + `
+  varying vec3 patina;
   varying vec3 point,dye;
   void main(){
     if(point.y<0.)discard;
     vec2 p = point.xy + point.z * vec2(.63,.07);
-    float thread = wash(p*vec2(3.2,.54))-.5;
     float d=length(point.xz-cameraPosition.xz);
-    float haze=1.-exp(-pow(d*.0173,1.88));
-    vec3 color = dye * (1.+thread*.36) + .022;
-    // Fine dry-brush marks settle in the grey and mossy faces of the banks.
-    // Keep clear paper in the distance and avoid adding grain to silk or wood.
-    if (abs(point.x)>3.1 && d<46. && dye.b>.18 && dye.g>dye.r*.91) {
-      float slope = noiseAt(p*vec2(1.6,.6));
-      float strokes = noiseAt(vec2(p.x*48.+slope*10.+p.y*3.,p.y*6.));
-      float chips = smoothstep(.54,.82,thread*.9+.24+strokes*.55);
-      float moss = smoothstep(.48,.77,slope+thread*.55);
-      color=mix(color,color*vec3(.52,.66,.67),(chips*.46+moss*.23)*(1.-smoothstep(32.,46.,d)));
-      color+=.08*smoothstep(.75,.94,strokes)*smoothstep(.37,.81,slope);
-      color*=.82+.18*smoothstep(.03,.39,point.y);
+    vec3 color;
+    bool bare=abs(point.x)>3.9 && dye.g>=dye.r*.98 && dye.b>.25 && dye.r>.24
+      && dye.g<.69 && abs(dye.g-dye.b)<.102;
+    if(patina.g>0. || bare){
+      color=cliffInk(dye,point,patina.g>0.?patina:dye);
+    }else{
+      float thread=texture2D(scroll,p*vec2(.18,.061)).a-.5;
+      color=dye*(1.+thread*.29)+.017;
     }
+    // A slant of warm light catches the upper eaves; leave the wet stone
+    // and the underside of the roof in cooler, reflected river light.
+    float ridge=texture2D(scroll,point.xz*.035+vec2(clockTime*.0014,0.)).r;
+    float lit=smoothstep(.15,.88,ridge+point.y*.042-.14);
+    color*=mix(vec3(.81,.93,.97),vec3(1.16,1.05,.937),lit);
     if (point.z < -46. && point.z > -52. && dye.b>.68 && dye.g>.7 && point.x>3. && point.x<8.) {
       float streaks=noiseAt(vec2(point.x*20.,point.y*.68+clockTime*4.7));
       color=mix(color,vec3(1.,1.,.945),smoothstep(.39,.75,streaks)*.63);
     }
-    float cloud=wash(vec2(p.x*.17+clockTime*.054,p.y*.58));
-    float veil=clamp((cloud-.28)*1.64,0.,.76)*smoothstep(13.,45.,d)
-        *(1.-smoothstep(.3,7.,abs(point.y-3.)));
     float moon=night(), amber=dusk();
     vec3 washColor=mix(vec3(1.),vec3(1.08,.876,.731),amber);
     washColor=mix(washColor,vec3(.34,.455,.595),moon);
-    vec3 fog=mix(vec3(.891,.91,.835),mistTone(),.88*amber);
     color=color*washColor+moon*vec3(.007,.043,.084);
     // The amber panels of the lattice windows and lanterns keep their heat.
     float warm=smoothstep(.72,.94,dye.r)*(1.-smoothstep(.43,.66,dye.b));
     warm*=smoothstep(.16,.36,dye.g);
-    if(point.y>2.3 && point.x>5. && (abs(point.z+166.)<8. || abs(point.z+202.)<3.)){
+    bool study=point.y>2.3 && point.x>5. && (abs(point.z+166.)<8. || abs(point.z+202.)<3.);
+    bool retreat=point.y>14.7 && point.x< -5. && abs(point.z+58.33)<2.;
+    if(study || retreat){
       float paperLight=smoothstep(.56,.73,dye.r)*smoothstep(.076,.155,dye.g-dye.b);
       color=mix(color,vec3(1.,.714,.321),paperLight*moon);
     }
     color+=warm*(.21*amber+.79*moon)*vec3(.68,.366,.066);
-    color=mix(color,fog,haze);
-    color=mix(color,mistTone(),veil*(1.-moon*.52));
+    // In shadow the light sandstone under the reeds takes on a green wash.
+    if(point.y<1.15 && dye.b>.45 && abs(point.x)>4.9 && dye.r<.85)
+      color*=vec3(.78,.875,.84);
+    color=driftingMist(color,point,d);
     gl_FragColor=vec4(color+grain(),1.);
   }
 `;
@@ -493,30 +531,36 @@ const skyVertex = `
     gl_Position=vec4(position.xy,1.,1.);
   }
 `;
-const skyShader = ink + `
+const skyShader = ink + atmosphere + `
   varying vec3 ray;
   void main(){
     vec3 dir=normalize(ray);
     dir.y*=reflection;
     vec2 v=dir.xy;
     float moon=night(), amber=dusk();
-    float altitude=.218-.092*amber+.118*moon;
-    float dist=length(dir-normalize(vec3(.035,altitude,-.976)));
-    float sun=1.-smoothstep(.051,.054,dist);
-    vec3 zenith=mix(vec3(.864,.857,.769),vec3(.83,.376,.293),amber);
-    zenith=mix(zenith,vec3(.036,.113,.23),moon);
-    vec3 sky=mix(mistTone(),zenith,smoothstep(.01,.47,v.y));
+    vec3 solar=lightRay();
+    float dist=length(dir-solar);
+    float sun=1.-smoothstep(.047,.049,dist);
+    vec3 zenith=mix(vec3(.467,.714,.748),vec3(.627,.277,.28),amber);
+    zenith=mix(zenith,vec3(.014,.062,.154),moon);
+    vec3 sky=mix(mistTone(),zenith,smoothstep(.03,.50,v.y));
     vec2 field=dir.xy*92.;
     float star=noiseAt(floor(field)+.5);
-    sky+=step(.981,star)*smoothstep(.14,.44,v.y)*moon
+    sky+=step(.979,star)*smoothstep(.14,.44,v.y)*moon
       *(1.-smoothstep(.01,.127,length(fract(field)-.5)));
-    sky+=mix(vec3(.135,.062,.0),vec3(.44,.48,.4),moon)*exp(-dist*9.);
-    vec3 sunColor=vec3(.9,.33,.157)+vec3(.1,.34,.22)*clamp((altitude+.05-v.y)*9.,0.,1.);
+    sky+=sunlight()*(.33*exp(-dist*13.)+.087*exp(-dist*3.6));
+    vec3 sunColor=mix(vec3(.88,.296,.122),vec3(1.,.778,.45),smoothstep(-.044,.049,solar.y-v.y));
     sky=mix(sky,mix(sunColor,vec3(1.,.984,.835),moon),sun);
-    float clouds=wash(v*vec2(8.,47.)+vec2(clockTime*.055,0.));
-    vec3 cloudTint=mix(vec3(1.,.989,.9),vec3(1.,.842,.664),amber);
-    cloudTint=mix(cloudTint,vec3(.494,.658,.71),moon);
-    sky=mix(sky,cloudTint,smoothstep(.29,.8,clouds)*(.78-.48*moon-.245*sun));
+    // Two winds move across the sky at different speeds.
+    vec2 uv=vec2(dir.x+.33*dir.z,dir.y)*vec2(.65,2.8);
+    vec4 curl=texture2D(scroll,uv+vec2(.0019*clockTime,0.));
+    vec2 cirrus=uv*vec2(1.29,2.26)+vec2(-.0036*clockTime,curl.a*.18);
+    float wool=texture2D(scroll,cirrus).a;
+    float clouds=smoothstep(.32,.73,curl.a*.57+wool*.43);
+    vec3 cloudTint=mix(vec3(1.,.985,.88),vec3(1.,.81,.57),amber);
+    cloudTint=mix(cloudTint,vec3(.49,.679,.725),moon);
+    sky=mix(sky,cloudTint,clouds*(.78-.44*moon)*(1.-.65*sun));
+    sky+=sunlight()*.08*smoothstep(.58,.765,wool);
     gl_FragColor=vec4(sky+grain(),1.);
   }
 `;
@@ -527,7 +571,7 @@ const waterVertex = `
     gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
   }
 `;
-const waterShader = ink + `
+const waterShader = ink + atmosphere + `
   varying vec3 point;
   uniform sampler2D mirrored;
   uniform vec2 dimensions;
@@ -547,6 +591,10 @@ const waterShader = ink + `
     float fresnel=clamp(1.-cameraPosition.y/d,.12,.95);
     vec3 color=mix(jade,other,.29+.55*fresnel*fresnel);
     color+=wave*.063;
+    // Darken the base of the stone arch and the lee of the near bank.
+    float arch=1.-smoothstep(1.15,4.1,abs(v.y+126.));
+    float shore=smoothstep(3.24,7.22,abs(v.x)+wave*.41);
+    color*=1.-.255*arch-.173*shore;
     vec2 fromHull=v-vec2(0.,locationZ);
     vec2 local=mat2(cos(heading),sin(heading),-sin(heading),cos(heading))*fromHull;
     float ring=length(local*vec2(1.08,.41));
@@ -555,7 +603,10 @@ const waterShader = ink + `
     float decay=smoothstep(.78,.96,ring)*(1.-smoothstep(1.12,2.54,ring));
     float trail=smoothstep(.84,.98,cos((abs(v.x)-fromHull.y*.28)*14.+wave*3.))
       *smoothstep(.4,2.,fromHull.y)*(1.-smoothstep(2.3,8.,fromHull.y))*speed;
-    float gleam=pow(max(0.,1.-abs(v.x-.035*d)*.55),4.)*smoothstep(.01,.27,wave)*smoothstep(9.,20.,d);
+    vec2 toward=normalize(v-cameraPosition.xz);
+    float axis=length(toward-normalize(lightRay().xz));
+    float gleam=(1.-smoothstep(.002,.133,axis))*smoothstep(.05,.25,wave)*smoothstep(6.,21.,d);
+    gleam*=1.-arch*.72;
     float flash=smoothstep(.252,.38,wave)*.29+gleam*.74+.47*ripples*decay+.21*trail;
     vec3 glint=mix(vec3(1.,.981,.835),vec3(1.,.735,.364),dusk());
     glint=mix(glint,vec3(.68,.91,.94),night());
@@ -564,6 +615,9 @@ const waterShader = ink + `
     vec2 trailLight=abs(local)-vec2(.82,1.15);
     float glow=exp(-6.*abs(trailLight.x)-1.6*abs(trailLight.y));
     color+=vec3(.88,.449,.109)*glow*(.6+wave)*evening;
+    // A moving layer of low vapour above the reflected landscape.
+    float drift=texture2D(scroll,v*vec2(.048,.022)+vec2(clockTime*.005,.07)).a;
+    color=mix(color,mountainAir(),smoothstep(8.,50.,d)*smoothstep(.18,.8,drift)*.44);
     gl_FragColor=vec4(mix(color,mistTone(),smoothstep(41.,114.,d))+grain(),1.);
   }
 `;
@@ -646,7 +700,9 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
   grain.wrapS=grain.wrapT=RepeatWrapping;
   grain.needsUpdate=true;
   const mirror=new WebGLRenderTarget(1,1);
+  const scroll=createWash(seedRandom(5421));
   const common={
+    scroll:{value:scroll},
     paper:{value:grain}, clockTime:{value:0}, reflection:{value:1}, evening:{value:0},
   };
   const waterUniforms={
@@ -656,16 +712,19 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
   const terrain=new ShaderMaterial({
     uniforms:common, vertexShader:worldVertex,fragmentShader:landShader,side:DoubleSide,
   });
+  terrain.defaultAttributeValues.stoneTint=[0,0,0];
   const sky=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
-    vertexShader:skyVertex,fragmentShader:skyShader,depthTest:false,depthWrite:false,uniforms:common,
+    vertexShader:skyVertex,fragmentShader:skyShader,depthWrite:false,uniforms:common,
   }));
-  sky.renderOrder=-10;
+  // Draw sky last among opaque objects to skip occluded fragments.
+  sky.renderOrder=10;
   sky.frustumCulled=false;
   const water=new Mesh(new PlaneGeometry(430,515),new ShaderMaterial({
     vertexShader:waterVertex,fragmentShader:waterShader,uniforms:waterUniforms,
   }));
   water.rotation.x=-Math.PI/2;
   water.position.z=-94;
+  const clouds=riverClouds(ink,common,seedRandom(895574));
   const boat=ferry(terrain,rng);
   const ridge=hills(terrain,rng);
   const upstream=ridge.clone();
@@ -684,7 +743,7 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
     bend.position.z=i*span-12;
     valley.add(bend);
   }
-  scene.add(sky,water,boat,valley,ridge,upstream,life.group,banks(terrain));
+  scene.add(sky,water,clouds,boat,valley,ridge,upstream,life.group,banks(terrain));
 
   const lights=beacons(terrain);
   const halos=lamplight(common,boat,lights);
@@ -701,7 +760,7 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
   let paused=false,ready=false,warm=0,overBudget=0,quality=1,still=reduced;
   let frame=0, disposed=false, last=0, time=0;
   let position=clamp(initial-1,0,5), origin=position, target=position;
-  let duration=0, travel=0, flight=0;
+  let duration=0, travel=0, flight=0, departure=0;
   const pointers=new Map();
   let yaw=0, pitch=0, zoom=1, wantYaw=0, wantPitch=0, wantZoom=1;
   let portrait=0;
@@ -754,7 +813,7 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
       travel=Math.min(duration,travel+delta);
       const t=travel/duration;
       position=mix(origin,target,easing(t));
-      flight=Math.sin(Math.PI*t);
+      flight=Math.sin(mix(departure,Math.PI,t));
     } else {
       position=target;
       flight=0;
@@ -767,7 +826,8 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
       project();
     }
     const glide=home?(1-flight)*Math.sin(time*.29):0;
-    const {x,eyeY,eyeZ,z,turn,aim,down}=riverPath(position,flight,portrait,glide,home);
+    const intro=home&&!still?1-easing(Math.min(1,time/4)):0;
+    const {x,eyeY,eyeZ,z,turn,aim,down}=riverPath(position,flight,portrait,glide,home,intro);
     common.evening.value=mix(common.evening.value,targetTime,still?1:1-Math.exp(-delta*3.3));
     camera.position.set(x,eyeY,eyeZ);
     camera.lookAt(x+Math.sin(turn+yaw),eyeY-Math.tan(down+pitch),eyeZ-Math.cos(turn+yaw));
@@ -885,6 +945,7 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
   function goTo(id) {
     if(disposed || !Number.isInteger(id) || id<1 || id>6) return;
     if(home && target===id-1)return;
+    departure=Math.asin(flight);
     origin=position;
     target=id-1;
     travel=0;
@@ -906,11 +967,13 @@ export function createVoyage(container, initial, reduced=false, {home,levels,lig
       if(mesh.geometry)geometries.add(mesh.geometry);
     });
     geometries.forEach(geometry=>geometry.dispose());
+    clouds.material.dispose();
     halos.dispose();
     terrain.dispose();
     sky.material.dispose();
     water.material.dispose();
     grain.dispose();
+    scroll.dispose();
     mirror.dispose();
     renderer.dispose();
     renderer.forceContextLoss();

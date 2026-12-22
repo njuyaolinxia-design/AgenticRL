@@ -88,6 +88,9 @@ class Model:
             # Many parts are open shells seen from both sides.
             n = face.normal
             value = .84 + .13*abs(n.z) + .13*abs(n.dot(sky[2])) - .038*hits
+            # A small palette of wash strengths keeps adjacent corners
+            # shareable in glTF, leaving space for carved details.
+            value = round(value*20)/20
             rgb = [min(1, value*((color>>shift)&255)/255) for shift in (16,8,0)]
             for loop in face.loop_indices:
                 colors.data[loop].color_srgb = (*rgb, 1)

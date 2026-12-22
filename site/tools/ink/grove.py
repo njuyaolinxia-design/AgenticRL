@@ -129,61 +129,84 @@ def peach(m):
 
 
 def _cliff(m, rng, x, z, width, depth, profile, sides, foot=False):
-    """Vertical faults persist across strata. Profile rows give height, radius and lean."""
-    stone = (0x46605D,0x597975,0x6F8981,0x89A297,0xA0A999,0xB4B8A3)
-    moss = (0x345648,0x577553,0x789466,0x96A665)
-    ridges = [(i*tau/sides, rng.uniform(.72,1.06), rng.uniform(-.039,.04))
-              for i in range(sides)]
+    """Sweep a broken ridge through inclined beds of stone. Rows give y, radius, lean."""
+    stone = (0x294945,0x395955,0x4B6966,0x63807B,0x82988D,0xA0AC98,0xC6C3A2)
+    moss = (0x274E43,0x41654C,0x608055,0x829B60,0xADB66B)
+    phase = rng.random()*tau
+    ridges = []
+    for i in range(sides):
+        a = tau*(i+rng.uniform(-.17,.17))/sides
+        # Fractures divide the same ridge from water level to skyline.
+        r = rng.uniform(.83,1.07) - (.245 if i%4 == 1 else 0)
+        tilt = .67*sin(a+phase) + .33*sin(3*a-phase)
+        ridges.append((a,r,tilt))
+    height = profile[-1][0]
+    relief = height*(.15 if foot else .079)
     prev = None
     for j,(y,w,lean) in enumerate(profile):
         band = []
-        for a,r,offset in ridges:
-            distance = r*w*rng.uniform(.934,1.063)
-            dy = offset+rng.uniform(-.015,.015)
-            band.append((x+width*(distance*cos(a)+lean), y+dy if j else (-.4 if foot else -.12),
-                         z+depth*(distance*sin(a)+lean*.33)))
+        for a,r,tilt in ridges:
+            # Keep a broad foot for the trees. Cut deeper flutes towards each crest.
+            distance = w*(r+(1-r)*.48*(1-y/height))*rng.uniform(.94,1.05)
+            t = a+.17*y/height
+            h = y+relief*(tilt+rng.uniform(-.12,.12)) if j else (-.4 if foot else -.12)
+            band.append((x+width*(distance*cos(t)+lean),h,
+                         z+depth*(distance*sin(t)+.39*lean)))
         if prev:
+            ledge = profile[j-1][1]-w > .103
             for i,p in enumerate(band):
-                q = band[i-1]
-                b,c = prev[i],prev[i-1]
-                a, r, _ = ridges[i]
-                tone = min(5,max(0,round(2+(r-.9)*8+1.37*sin(a-.62)+y)))
-                shelf = profile[j-1][1] > w+.116
-                shade = moss[rng.randrange(3)] if shelf and j>1 and i%3 else stone[tone]
-                m.quad(q,p,b,c,shade)
-                if j>1 and (i+j)%3==1:
-                    # Short broken striations on exposed faces. Anchor on the rock itself.
-                    u = (b[0]+.004*cos(a), b[1], b[2]+.004*sin(a))
-                    v = (p[0]+.004*cos(a), p[1], p[2]+.004*sin(a))
-                    tip = tuple(k+.13*(l-k) for k,l in zip(v,q))
-                    m.tri(u,v,tip,0x395954 if i%2 else 0xC5C2A4)
+                q,b,c = band[i-1],prev[i],prev[i-1]
+                a,r,tilt = ridges[i]
+                # Colour follows the same folds across beds, like vertical ink washes.
+                light = 1.4*sin(a-.58)+3*(r-ridges[i-1][1])
+                tone = round(2.2+light+1.3*y/height+(.65 if ledge else 0))
+                tone = min(5,max(1,tone))
+                green = ledge and j>1 and sin(a*2+phase+.6*j) > -.13
+                shade = moss[1+tone//2] if green else stone[tone]
+                # Carve a narrow raised facet into the exposed edge, sharing all four
+                # boundary vertices. No floating brush strokes or overlapping decals.
+                if j>1 and (r<.78 or (i+2*j)%5 == 0):
+                    u,v = (.33,.57) if ledge else (.074,.22)
+                    tx,ty,tz = (k+u*(l-k)+v*(s-k) for k,l,s in zip(p,q,b))
+                    t = (tx+.037*width*w*cos(a),ty,tz+.037*depth*w*sin(a))
+                    m.tri(q,p,t,moss[4] if green else stone[tone+1])
+                    m.tri(p,b,t,stone[tone-1])
+                    m.tri(q,t,b,shade)
+                else:
+                    m.tri(q,p,b,shade)
+                m.tri(q,b,c,moss[1] if green else stone[tone-1] if tilt<.35 else shade)
         prev = band
-    y, _, lean = profile[-1]
-    top = (x+width*lean,y+.045,z+depth*lean*.33)
+    # Off-centre, chipped peaks break up the skyline above the last shelf.
+    top = (x+width*(lean+.23*w),height*(1.14 if foot else 1.112),z+depth*(lean*.39-.22*w))
     for i,p in enumerate(prev):
         q = prev[i-1]
-        m.tri(top,p,q,moss[rng.randrange(1,4)] if i%4 or foot else stone[4])
-        if i%3:
-            # Slender leaves along the lip soften the rock silhouette.
-            for j in range(3):
-                h = rng.uniform(.033,.081) if foot else rng.uniform(.014,.03)
-                m.tri(p, tuple(a+.18*(b-a) for a,b in zip(p,q)),
-                      (p[0]+h*(j-1),p[1]+h,p[2]+rng.uniform(-h,h)),moss[j+1])
+        grassy = sin(ridges[i][0]*2+phase) > (-.62 if foot else .12)
+        m.tri(top,p,q,moss[2+i%2] if grassy else stone[3+i%3])
+        if grassy and i%2 and sides>7:
+            for k in range(3):
+                h = height*rng.uniform(.036,.093) if foot else height*rng.uniform(.014,.036)
+                m.tri(p, tuple(a+.16*(b-a) for a,b in zip(p,q)),
+                      (p[0]+h*(k-1),p[1]+h,p[2]+rng.uniform(-h,h)),moss[k+2])
 
 
 def crag(m):
-    """Three weathered spires, connected at the foot and split above the first terrace."""
+    """An asymmetric cluster with deep saddles between the main peak and its spurs."""
     rng = Random(884)
     _cliff(m,rng,-.063,-.087,.88,.89,
-           [(-.128,1.04,0),(.169,.936,.018),(.344,.783,.067),(.458,.705,.046),
-            (.517,.534,.074),(.687,.512,.173),(.761,.391,.188),(.897,.328,.181),
-            (.932,.242,.136)],25)
+           [(-.12,1,0),(.149,.93,.018),(.28,.692,.057),(.354,.737,.046),
+            (.41,.581,.061),(.624,.496,.148),(.693,.337,.185),(.742,.349,.202),
+            (.836,.245,.236),(.899,.128,.279)],25)
     _cliff(m,rng,.41,.238,.513,.548,
-           [(-.122,1,0),(.199,.983,.031),(.32,.762,-.05),(.481,.653,.04),
-            (.638,.642,.144),(.711,.443,.131)],15)
+           [(-.12,1,0),(.19,.96,.031),(.276,.726,-.05),(.436,.667,.03),
+            (.51,.483,.123),(.641,.42,.177),(.704,.155,.258)],15)
     _cliff(m,rng,-.475,.162,.469,.612,
-           [(-.124,1,0),(.219,.88,-.028),(.264,.749,.016),
-            (.39,.689,.08),(.509,.483,.135)],14)
+           [(-.12,1,0),(.219,.865,-.028),(.264,.69,.016),(.37,.728,.055),
+            (.442,.542,.095),(.49,.383,.122)],14)
+    _cliff(m,rng,-.395,-.42,.354,.421,
+           [(-.12,1,0),(.31,.834,.035),(.462,.524,.134),(.693,.39,.211),
+            (.746,.145,.262)],9)
+    _cliff(m,rng,-.03,.561,.297,.343,
+           [(-.12,1,0),(.168,.83,.084),(.227,.579,.127),(.36,.193,.28)],8)
     # A small, wind-bent pine on the shoulder, sized for a tall, narrow peak.
     _branch(m, [(-.43,.49,.178,.016),(-.474,.559,.198,.011),(-.416,.604,.215,.004)])
     _needles(m,rng,-.417,.605,.21,.082,9)
@@ -191,10 +214,16 @@ def crag(m):
 
 
 def rock(m):
-    """Low layered bank with a mossy top and overlapping fractured toe."""
+    """Layered banks with a pronounced undercut, broken ledges and loose scree."""
     rng = Random(401)
     _cliff(m,rng,-.07,-.053,.879,.964,
-           [(-.438,.967,0),(.126,1,0),(.293,.815,-.045),
-            (.682,.776,.023),(.784,.603,.112),(.902,.43,.161)],14,True)
+           [(-.4,.953,0),(.127,1,.014),(.265,.82,-.021),(.326,.874,-.052),
+            (.504,.786,-.018),(.588,.614,.019),(.685,.629,.046),
+            (.791,.461,.122),(.866,.253,.161)],16,True)
     _cliff(m,rng,.49,.441,.491,.507,
-           [(-.413,1,0),(.183,.911,.082),(.423,.71,-.047),(.484,.539,-.053)],9,True)
+           [(-.4,1,0),(.179,.916,.058),(.222,.714,-.015),(.361,.755,-.079),
+            (.431,.523,-.069),(.498,.246,-.102)],10,True)
+    for x,z,w,h in [(-.61,.54,.35,.45),(-.21,.79,.216,.313),(.681,-.343,.269,.398),
+                    (.807,-.069,.14,.205),(-.851,.18,.144,.221)]:
+        _cliff(m,rng,x,z,w,w*.85,
+               [(-.4,1,0),(h*.53,.925,.04),(h,.453,-.116)],6,True)

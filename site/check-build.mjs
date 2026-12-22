@@ -3,7 +3,8 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {PerspectiveCamera,Vector3} from 'three';
-import {riverPath,riverTime,riverFov,span} from './src/academy/riverPath.js';
+import {createWash} from './src/academy/riverInk.js';
+import {riverPath,riverTime,riverFov,span,easing} from './src/academy/riverPath.js';
 import {decodeModels} from './src/academy/riverModels.js';
 import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
 import {roof,modelGB,kvMiB} from './src/academy/budget.js';
@@ -187,6 +188,39 @@ for(let k=0;k<=500;k++)for(const flight of [0,.5,1])for(const portrait of [0,1])
   if(Math.abs(camera.eyeZ+span*3+12)<3){
     assert(Math.abs(camera.x)<.1 && camera.eyeY<3 && camera.eyeY>2);
   }
+}
+// Inspect the full opening shot and all 30 crossings, in both directions.
+// Limit changes in heading rather than just checking the six landing poses.
+for(const portrait of [0,1])for(let start=0;start<6;start++){
+  for(let end=0;end<6;end++){
+    const opening=end===start;
+    const duration=opening?4:1.48+Math.sqrt(Math.abs(end-start))*1.94;
+    const steps=Math.ceil(duration*60);
+    let previous;
+    for(let i=0;i<=steps;i++){
+      const t=i/steps;
+      const flight=opening?0:Math.sin(t*Math.PI);
+      const glide=(1-flight)*Math.sin(.29*t*duration);
+      const pose=riverPath(start+(end-start)*easing(t),flight,portrait,glide,true,opening?1-easing(t):0);
+      assert(Object.values(pose).every(Number.isFinite));
+      assert(Math.abs(pose.x)<3 && pose.eyeY>1,'Camera left the river');
+      if(previous)assert(Math.abs(pose.turn-previous.turn)*steps/duration<.5,'Abrupt pan');
+      if(Math.abs(pose.eyeZ+span*3+12)<3)assert(Math.abs(pose.x)<.1 && pose.eyeY<3);
+      previous=pose;
+    }
+  }
+}
+assert.deepEqual(riverPath(0,0,0,0,false,1),riverPath(0,0,0,0,false,0));
+{
+  let seed=5421;
+  const wash=createWash(()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  const copy=createWash(()=>assert.fail('Rebaked the paper for the second canvas'));
+  assert.notEqual(copy,wash);
+  assert.equal(copy.image.data,wash.image.data);
+  assert.equal(wash.image.data.length,256*256*4);
+  for(let c=0;c<4;c++)assert(wash.image.data.some((v,i)=>i%4===c && v>120));
+  wash.dispose();
+  copy.dispose();
 }
 // The library is the widest of the off-center buildings. Project its actual
 // vertices, not just the center of the sign, into a portrait tour window.
