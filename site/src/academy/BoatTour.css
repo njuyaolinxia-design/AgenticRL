@@ -3,21 +3,30 @@ dialog.arl-dialog.wide .arl-modal-inner{padding:0;height:100%;display:flex;flex-
 .sail-window{position:relative;flex:1;min-height:128px;overflow:hidden;color:#183c35;background:#faf6eb url('../../static/img/river.jpg') center/cover}
 .sail-mount{opacity:0}
 .sail-mount.painted{opacity:1;transition:opacity .32s}
-.sail-controls,.sail-tip{
+.sail-controls,.sail-guide{
   position:absolute;bottom:14px;background:#fffcf1e6;border:1px solid #664b2c33;
-  border-radius:6px;display:flex;align-items:center;line-height:1
+  border-radius:6px;display:flex;align-items:center;line-height:1;white-space:nowrap
 }
 .sail-controls{right:14px;overflow:hidden}
 .sail-controls button{height:43px;width:43px;font-size:22px}
 .sail-controls button:hover,.sail-controls button:focus-visible{background:#d2e3d8;outline-offset:-3px}
 .sail-controls button+button{border-left:1px solid #61513833}
-.sail-tip{pointer-events:none;left:16px;font-size:14px;padding:12px}
+.sail-guide{left:14px;pointer-events:none}
+.sail-guide .sail-cruise{
+  pointer-events:auto;display:flex;align-items:center;gap:8px;min-height:44px;
+  padding:0 14px;font-size:15px;font-weight:600;border-radius:5px;color:#fff9e5;background:#205447
+}
+.sail-cruise:not(:disabled):hover,.sail-cruise:focus-visible{background:#153e35}
+.sail-cruise:focus-visible{outline:2px solid #fff1bc;outline-offset:-4px}
+.sail-cruise:disabled{opacity:.65}
+.sail-tip{font-size:14px;padding:12px 16px}
 .arl-dialog .sail-meta{background:var(--paper);padding-bottom:max(12px,env(safe-area-inset-bottom))}
-@media(max-width:520px){
-  .sail-window .sail-tip{left:10px;font-size:11px;padding:8px}
+@media(max-width:540px){
+  .sail-guide{left:10px}
+  .sail-tip{display:none}
   .sail-controls{right:10px}
 }
-@media(max-height:440px){
+@media(max-height:440px) and (min-width:415px){
   .arl-dialog .sail-meta{padding:5px 10px;gap:6px;flex-wrap:nowrap}
   .arl-dialog .sail-meta>span{display:none}
   .arl-dialog .sail-select{width:auto}

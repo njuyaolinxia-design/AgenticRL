@@ -86,10 +86,11 @@ export default function Panorama({river,levels,next,count,berth,started}){
   const [active,select]=useState(0);
   const [fixed,fix]=useState(0);
   const [visit,tour]=useState(0);
+  const [light,setLight]=useState('auto');
   const [destination,sail]=useState(0);
   useEffect(()=>sail(0),[berth]);
   const stop=destination||berth;
-  const {live,canTour,canSwitch,toggle,disable}=useLandscape(art,stop,levels,Boolean(visit));
+  const {live,canTour,canSwitch,toggle,disable}=useLandscape(art,stop,levels,Boolean(visit),light);
   const closeTimer=useRef();
   useEffect(()=>()=>clearTimeout(closeTimer.current),[]);
   function hover(id){
@@ -168,6 +169,18 @@ export default function Panorama({river,levels,next,count,berth,started}){
             select={hover} level={levels[lesson.id-1]} current={lesson.id===next} viewed={live&&lesson.id===stop}/>)}
         </div>
         {canTour&&<div className="river-options">
+          {live&&<label className="river-light" title="切换山水时辰，随进度模式下每点亮一盏灯，天色就晚一些">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
+              {light==='night'?<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>:
+                <path d="M2 18h20M5 21h14M6 15a6 6 0 1 1 12 0M12 2v3M3 6l2 2m14 0 2-2M1 14h2m18 0h2"/>}
+            </svg>
+            <select aria-label="山水时辰" value={light} onChange={e=>setLight(e.target.value)}>
+              <option value="auto">随进度</option>
+              <option value="dawn">晨雾</option>
+              <option value="sunset">晚霞</option>
+              <option value="night">月夜</option>
+            </select>
+          </label>}
           {canSwitch&&<button className="switch-atlas" onClick={()=>{
             clearTimeout(closeTimer.current);
             fix(0);select(0);toggle();
@@ -176,7 +189,7 @@ export default function Panorama({river,levels,next,count,berth,started}){
         </div>}
       </div>
     </section>
-    {visit>0&&<Voyage initial={visit} levels={levels} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
+    {visit>0&&<Voyage initial={visit} levels={levels} light={light} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
     <nav className="fast-track" aria-label="进阶直达">
       <span><Icon name="compass" size={20}/>已有 RL 基础？</span>
       {[

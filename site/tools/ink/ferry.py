@@ -1,4 +1,4 @@
-"""A covered river ferry. The helmsman stands aft, looking into the channel."""
+"""A covered river ferry. The animated figure is built in puntsman.js."""
 from math import pi, cos, sin, tau
 
 WOOD = 0x78432b
@@ -93,48 +93,6 @@ def canopy(m):
             m.tri((s*.899,1.34,z),(s*.899,1.34,z+.14),(s*.899,1.265,z+.07),0xeaa540)
 
 
-def boatman(m):
-    # Robe folds taper from a wide hem to an indigo sash, then flare at the shoulders.
-    cloth = [0x274647,0x356362,0x213339,0x23464a]
-    def ring(y,w,d,z):
-        return [(w*cos(tau*i/16)-.05,y,z+d*sin(tau*i/16)) for i in range(16)]
-    robe = [ring(.54,.211,.156,1.817),ring(.93,.132,.114,1.83),
-            ring(1.23,.179,.113,1.78),ring(1.306,.095,.082,1.766)]
-    for a,b in zip(robe,robe[1:]):
-        for i in range(16):
-            m.quad(a[i-1],a[i],b[i],b[i-1],cloth[i%4])
-    for x,z in ((-.163,1.74),(.07,1.91)):
-        m.rod((x,.448,z),(x,.635,z),.06,0x302825)
-        m.box((x,.459,z-.027),(.127,.079,.2),0x302825)
-    m.rod((-.05,.88,1.82),(-.05,.95,1.82),.149,0xbf5c26,end=.142,n=12)
-    m.rod((-.05,1.237,1.76),(-.05,1.54,1.72),.087,0x593322,end=.127,n=10)
-    m.rod((-.05,1.341,1.77),(-.05,1.53,1.73),.125,0x25272a,n=12)
-    # Bamboo sweep, hands placed on the shaft. Both sleeves widen at the wrist.
-    def pole(t):
-        return (.408-.263*t,1.12+.73*t,1.878-.354*t)
-    m.rod(pole(-1.85),pole(1.21),.026,0xd09a57,end=.019,n=7)
-    for j in range(-3,3):
-        m.rod(pole(j*.447),pole(j*.447+.033),.029,0x744129)
-    for s,t in [(-1,.405),(1,-.098)]:
-        elbow = (-.079,1.241,1.529) if s<0 else (.27,1.06,1.956)
-        m.rod((-.05+.147*s,1.222,1.78),elbow,.081,0x294f53,end=.111,n=8)
-        m.rod(elbow,pole(t),.103,0x285353,end=.072,n=8)
-        m.rod(pole(t-.065),pole(t+.047),.054,0xba8049,n=7)
-    # Split straw hat with radial highlights and a narrow lacquered rim.
-    peak = (-.05,1.713,1.693)
-    def straw(i):
-        a = tau*i/32
-        return (-.05+.347*cos(a),1.478+.061*sin(a),1.75+.34*sin(a))
-    for i in range(32):
-        m.tri(peak,straw(i),straw(i+1),[0xdb9b42,0xf7d18b,0xf1b451,0xe4ac53][i%4])
-        m.rod(straw(i),straw(i+1),.013,0x7e4a23,n=4)
-    m.rod((-.05,1.672,1.7),(-.05,1.74,1.692),.066,0x583120,end=.027,n=10)
-    # Silk hat ties in the slipstream.
-    m.quad((-.17,1.348,1.81),(-.112,1.355,1.842),(-.288,1.216,2.06),(-.32,1.26,2.05),SILK)
-    m.tri((-.288,1.216,2.06),(-.32,1.26,2.05),(-.466,1.202,2.163),0xe84424)
-
-
 def build(m):
     hull(m)
     canopy(m)
-    boatman(m)

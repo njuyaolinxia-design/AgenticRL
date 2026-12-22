@@ -1,13 +1,15 @@
 import {
-  BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LinearFilter,
+  AdditiveBlending, BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LinearFilter,
   Mesh, PerspectiveCamera, PlaneGeometry, RedFormat, RepeatWrapping, Scene,
   ShaderMaterial, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
+import {riverPath, riverTime, riverFov, span, easing} from './riverPath.js';
+import {createPuntsman} from './puntsman.js';
+import {createRiverLife} from './riverLife.js';
 
-// Each stretch of river is a single batch of hand-built triangles. The boat
+// Each stretch has a lightweight bank until the models load. The boat
 // travels towards -Z. All paint colours below are specified in display RGB.
 const TAU = Math.PI * 2;
-const span = 38;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const mix = (a, b, t) => a + (b - a) * t;
 const mid = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
@@ -255,19 +257,20 @@ function scenery(index, material, rng, upgrades) {
     details.push(model);
     upgrades.set(model,['Bridge','Kiosk','Terrace','Library'][floors]);
   }
+  const base=brush(rng);
   for (const side of [-1,1]) {
-    mountain(b,rng,side*(29+rng()*9),-9,17,24+rng()*17,19,true);
-    mountain(b,rng,side*(17+rng()*4),-11-rng()*12,9+rng()*3,10+rng()*11,12,false);
-    mountain(b,rng,side*(16+rng()*3),9,8,8+rng()*8,10,false);
+    mountain(base,rng,side*(29+rng()*9),-9,17,24+rng()*17,19,true);
+    mountain(base,rng,side*(17+rng()*4),-11-rng()*12,9+rng()*3,10+rng()*11,12,false);
+    mountain(base,rng,side*(16+rng()*3),9,8,8+rng()*8,10,false);
     for(let i=0;i<17;i++) {
       const z=(i-8)*2.42, x=side*(10.9+1.1*Math.sin(z*.19+index*2)+rng()*1.5);
-      b.stone(x,-1,z,4+rng()*2,2.4+rng()*2.2,4.5,stoneInk[i%5],10);
+      base.stone(x,-1,z,4+rng()*2,2.4+rng()*2.2,4.5,stoneInk[i%5],10);
       for(let j=0;j<4;j++) {
         const near = j<2;
-        b.stone(x-side*(near?3.5:1.7), near?-.18:.43, z+rng()*1.6,
+        base.stone(x-side*(near?3.5:1.7), near?-.18:.43, z+rng()*1.6,
           .7+rng()*1.36, .55+rng()*1.24, .7+rng()*2,stoneInk[(i+j)%5]);
       }
-      if(i%2===1) tree(b,rng,x-side*1.3,.66,z,2.1+rng()*3.3,(i+index)%4===0);
+      if(i%2===1) tree(base,rng,x-side*1.3,.66,z,2.1+rng()*3.3,(i+index)%4===0);
     }
   }
   // All six landmarks are above the same waterline. The camera comes to
@@ -283,8 +286,8 @@ function scenery(index, material, rng, upgrades) {
     }
     if(index===0) {
       building(-6.4,.64,1,1.56,1);
-      b.stone(8.2,.4,-4,3.4,3.7,3.2,0x9a9f89);
-      tree(b,rng,7.6,3.2,-4,4.6,true);
+      base.stone(8.2,.4,-4,3.4,3.7,3.2,0x9a9f89);
+      tree(base,rng,7.6,3.2,-4,4.6,true);
     } else {
       b.box(9,1,-2,5.9,2.1,6.5,0x8e8a73);
       building(8.5,2,-2,2.04,3);
@@ -293,24 +296,35 @@ function scenery(index, material, rng, upgrades) {
   }
   if(index===1) {
     for(let j=0;j<5;j++) b.stone(10+j*.5,1.1,-j,4.1,7+rng()*2,3.7,stoneInk[j]);
+    // The lip throws the stream outward. Layer small ribbons of foam
+    // over the uninterrupted sheet so gaps never expose a floating edge.
+    const fall=(x,t,depth)=>[x-1.43*t,8.4-8.35*t*t,-.91+2.4*t+depth];
     for(let j=0;j<19;j++) {
-      const x=5.44+j*.12, y=8.4+rng()*.3;
+      const x=5.37+j*.12, depth=rng()*.13;
       const color = j%3===0 ? 0xfaf3d8 : 0xd1e8df;
-      b.quad([x,y,-.99],[x+.1,y,-.99],[x-1.4,.08,1.4],[x-1.52,.08,1.4],color,1.16);
+      for(let k=0;k<10;k++){
+        const a=k/10, c=(k+1)/10;
+        b.quad(fall(x,a,0),fall(x+.13,a,0),fall(x+.13,c,0),fall(x,c,0),0x91c7bf);
+        b.quad(fall(x,a,depth),fall(x+.08,a,depth),fall(x+.08,c,depth),fall(x,c,depth),color);
+      }
       b.stone(x-1.52,.09,1.5+rng()*.7,.4,.19+rng()*.32,.45,0xf8f3e3,5);
     }
-    tree(b,rng,9,8.6,-1,3.45);
+    tree(base,rng,9,8.6,-1,3.45);
   }
   if(index===2 || index===5) {
     const s=index===2?-1:1, height=index===2?2.37:5.66;
     b.stone(8*s,.15,0,4.6,height,5.6,0x829088,12);
     b.box(8*s,height-.26,0,4.56,.77,4.56,0xad9b7d);
     building(8*s,height,0,index===2?1.95:1.73,index===2?1:2);
-    tree(b,rng,10*s,height*.78,-2.7,4.45,true);
+    tree(base,rng,10*s,height*.78,-2.7,4.45,true);
     for(let j=0;j<18;j++) b.box(7*s, .21+(height-.21)*j/18,7.6-.36*j,1.4,.42,.42,0xcbbd98);
   }
   if(index===3) building(0,0,0,1,0);
-  const mesh=b.finish(material);
+  const mesh=new Group();
+  if(index<6 && index!==3)mesh.add(b.finish(material));
+  const proxy=base.finish(material);
+  proxy.name='bank';
+  mesh.add(proxy);
   for(const detail of details)mesh.add(detail);
   mesh.position.z=-index*span-12;
   return mesh;
@@ -335,7 +349,6 @@ function banks(material) {
     b.box(x0,ledge-.57,z+dz,5.04,.96,5.24,0x8f9582);
     if(stage===1) {
       b.quad([5.36,8.39,z-.91],[7.7,8.39,z-.91],[7.9,8.4,z-5.1],[5.6,8.4,z-5.1],0xdef3e5);
-      b.quad([5.36,8.39,z-.95],[7.7,8.39,z-.95],[6.26,.05,z+1.35],[3.93,.05,z+1.35],0x9bcac4);
       for(let i=0;i<64;i++) {
         b.stone(4+rng()*2.83,.06,z+2+rng()*.94,.13+rng()*.29,.08+rng()*.29,.19,0xe1f4e7,5);
       }
@@ -392,12 +405,6 @@ function ferry(material,rng) {
       arc(i+1,z+.021,.012),arc(i,z+.021,.012),Math.abs(z)>1?gold:0x943526);
   }
   lantern(b,-.52,1.49,1.08,.86);
-  // Boatman, woven hat and bamboo pole.
-  b.pole([.08,.47,1.57],[.02,1.12,1.56],.185,0x243b3d,.14,7);
-  b.stone(.02,1.24,1.56,.119,.155,.124,0x60412c);
-  b.pole([.03,1.29,1.56],[.03,1.46,1.54],.29,0xe6bd76,0,12);
-  b.pole([.02,1.07,1.55],[.45,1.02,1.4],.084,0x2d4646,.056);
-  b.pole([.12,1.92,.64],[1.06,-.08,2.4],.021,0xa87145);
   return b.finish(material);
 }
 
@@ -410,7 +417,12 @@ const ink = `
     return noiseAt(p)*.54+noiseAt(p*2.31)*.27+noiseAt(p*5.23)*.13+noiseAt(p*12.)*.06;
   }
   float grain() { return (noiseAt(gl_FragCoord.xy)-.5)*.044; }
-  const vec3 mist = vec3(.968,.935,.844);
+  float dusk() { return smoothstep(.0,.56,evening); }
+  float night() { return smoothstep(.56,1.,evening); }
+  vec3 mistTone() {
+    return mix(mix(vec3(.968,.935,.844),vec3(1.,.765,.566),dusk()),
+               vec3(.395,.595,.649),night());
+  }
 `;
 const worldVertex = `
   uniform float reflection;
@@ -418,7 +430,11 @@ const worldVertex = `
   varying vec3 dye, point;
   void main(){
     dye=pigment;
-    point=(modelMatrix*vec4(position,1.)).xyz;
+    vec4 local=vec4(position,1.);
+    #ifdef USE_INSTANCING
+      local=instanceMatrix*local;
+    #endif
+    point=(modelMatrix*local).xyz;
     vec3 viewPoint=point;
     viewPoint.y*=reflection;
     gl_Position=projectionMatrix*viewMatrix*vec4(viewPoint,1.);
@@ -451,10 +467,21 @@ const landShader = ink + `
     float cloud=wash(vec2(p.x*.17+clockTime*.054,p.y*.58));
     float veil=clamp((cloud-.28)*1.64,0.,.76)*smoothstep(13.,45.,d)
         *(1.-smoothstep(.3,7.,abs(point.y-3.)));
-    color=mix(color,vec3(.902,.914,.845),haze);
-    color=mix(color,mist,veil*(1.-evening*.72));
-    color*=mix(vec3(1.),vec3(1.03,.94,.84),evening);
-    if(dye.r>.8 && dye.g<.48 && dye.b<.22)color+=evening*vec3(.08,.065,.016);
+    float moon=night(), amber=dusk();
+    vec3 washColor=mix(vec3(1.),vec3(1.08,.876,.731),amber);
+    washColor=mix(washColor,vec3(.34,.455,.595),moon);
+    vec3 fog=mix(vec3(.891,.91,.835),mistTone(),.88*amber);
+    color=color*washColor+moon*vec3(.007,.043,.084);
+    // The amber panels of the lattice windows and lanterns keep their heat.
+    float warm=smoothstep(.72,.94,dye.r)*(1.-smoothstep(.43,.66,dye.b));
+    warm*=smoothstep(.16,.36,dye.g);
+    if(point.y>2.3 && point.x>5. && (abs(point.z+166.)<8. || abs(point.z+202.)<3.)){
+      float paperLight=smoothstep(.56,.73,dye.r)*smoothstep(.076,.155,dye.g-dye.b);
+      color=mix(color,vec3(1.,.714,.321),paperLight*moon);
+    }
+    color+=warm*(.21*amber+.79*moon)*vec3(.68,.366,.066);
+    color=mix(color,fog,haze);
+    color=mix(color,mistTone(),veil*(1.-moon*.52));
     gl_FragColor=vec4(color+grain(),1.);
   }
 `;
@@ -472,15 +499,24 @@ const skyShader = ink + `
     vec3 dir=normalize(ray);
     dir.y*=reflection;
     vec2 v=dir.xy;
-    // Anchor the sun in one direction, even when facing upstream.
-    float dist=length(dir-normalize(vec3(.035,.215,-.976)));
-    float sun=1.-smoothstep(.054,.056,dist);
-    vec3 sky=mix(mist,vec3(.972,.852,.731),clamp(v.y*1.82,0.,1.));
-    sky=mix(sky,sky*vec3(1.04,.93,.83),evening);
-    sky+=vec3(.03,.013,.0)*exp(-dist*7.);
-    sky=mix(sky,vec3(.887,.369,.213)+vec3(.1,.25,.16)*clamp((.25-v.y)*10.,0.,1.),sun);
+    float moon=night(), amber=dusk();
+    float altitude=.218-.092*amber+.118*moon;
+    float dist=length(dir-normalize(vec3(.035,altitude,-.976)));
+    float sun=1.-smoothstep(.051,.054,dist);
+    vec3 zenith=mix(vec3(.864,.857,.769),vec3(.83,.376,.293),amber);
+    zenith=mix(zenith,vec3(.036,.113,.23),moon);
+    vec3 sky=mix(mistTone(),zenith,smoothstep(.01,.47,v.y));
+    vec2 field=dir.xy*92.;
+    float star=noiseAt(floor(field)+.5);
+    sky+=step(.981,star)*smoothstep(.14,.44,v.y)*moon
+      *(1.-smoothstep(.01,.127,length(fract(field)-.5)));
+    sky+=mix(vec3(.135,.062,.0),vec3(.44,.48,.4),moon)*exp(-dist*9.);
+    vec3 sunColor=vec3(.9,.33,.157)+vec3(.1,.34,.22)*clamp((altitude+.05-v.y)*9.,0.,1.);
+    sky=mix(sky,mix(sunColor,vec3(1.,.984,.835),moon),sun);
     float clouds=wash(v*vec2(8.,47.)+vec2(clockTime*.055,0.));
-    sky=mix(sky,vec3(1.,.983,.911),smoothstep(.29,.8,clouds)*(.85-.57*sun));
+    vec3 cloudTint=mix(vec3(1.,.989,.9),vec3(1.,.842,.664),amber);
+    cloudTint=mix(cloudTint,vec3(.494,.658,.71),moon);
+    sky=mix(sky,cloudTint,smoothstep(.29,.8,clouds)*(.78-.48*moon-.245*sun));
     gl_FragColor=vec4(sky+grain(),1.);
   }
 `;
@@ -506,6 +542,8 @@ const waterShader = ink + `
     vec2 bend=vec2(wave*.011,wave*.043+w*.0018);
     vec3 other=texture2D(mirrored,uv+bend).rgb;
     vec3 jade=mix(vec3(.306,.581,.534),vec3(.745,.844,.727),smoothstep(2.,32.,d));
+    jade*=mix(vec3(1.),vec3(1.12,.873,.721),dusk());
+    jade=mix(jade,vec3(.038,.235,.271),night());
     float fresnel=clamp(1.-cameraPosition.y/d,.12,.95);
     vec3 color=mix(jade,other,.29+.55*fresnel*fresnel);
     color+=wave*.063;
@@ -519,8 +557,14 @@ const waterShader = ink + `
       *smoothstep(.4,2.,fromHull.y)*(1.-smoothstep(2.3,8.,fromHull.y))*speed;
     float gleam=pow(max(0.,1.-abs(v.x-.035*d)*.55),4.)*smoothstep(.01,.27,wave)*smoothstep(9.,20.,d);
     float flash=smoothstep(.252,.38,wave)*.29+gleam*.74+.47*ripples*decay+.21*trail;
-    color=mix(color,vec3(1.,.981,.835),clamp(flash,0.,1.));
-    gl_FragColor=vec4(mix(color,mist,smoothstep(41.,114.,d))+grain(),1.);
+    vec3 glint=mix(vec3(1.,.981,.835),vec3(1.,.735,.364),dusk());
+    glint=mix(glint,vec3(.68,.91,.94),night());
+    color=mix(color,glint,clamp(flash,0.,1.));
+    // Broken, warm reflections spread aft from the two stern lamps.
+    vec2 trailLight=abs(local)-vec2(.82,1.15);
+    float glow=exp(-6.*abs(trailLight.x)-1.6*abs(trailLight.y));
+    color+=vec3(.88,.449,.109)*glow*(.6+wave)*evening;
+    gl_FragColor=vec4(mix(color,mistTone(),smoothstep(41.,114.,d))+grain(),1.);
   }
 `;
 
@@ -534,28 +578,6 @@ function hills(material,rng) {
   }
   return b.finish(material);
 }
-
-function cranes(material,rng) {
-  const b=brush(rng);
-  for(let i=0;i<7;i++) {
-    const x=i*1.28, y=Math.sin(i)*.54, z=rng()*4;
-    const up=rng()*.36;
-    b.pole([x-.33,y,z],[x+.29,y,z],.052,0x50554c,.007,4);
-    for(let s of [-1,1]) {
-      const elbow=[x+s*.31,y+.16+up,z+s*.28];
-      const tip=[x+s*.63,y+.06+up*.7,z+s*.56];
-      b.tri([x-.08,y,z],elbow,[x+.11,y+.02,z],0x323735);
-      b.tri([x+.11,y+.02,z],elbow,tip,0x323735);
-    }
-  }
-  return b.finish(material);
-}
-
-const viewpoints = [
-  {yaw:-.12, height:0}, {yaw:.115, height:.4}, {yaw:-.14, height:.29},
-  {yaw:.025, height:0}, {yaw:.144, height:1}, {yaw:.127, height:1},
-];
-const easing = t => t*t*(3-2*t);
 
 // Points just above the landing, falls, pavilion, bridge, library and terrace.
 // A single set of world coordinates anchors the lights and the HTML callout.
@@ -575,8 +597,44 @@ function beacons(material){
   });
 }
 
+// Camera-facing glazes share one plane. Mirroring their centers gives the
+// river small diffuse reflections without a full-screen bloom pass.
+function lamplight(uniforms,boat,lights){
+  const material=new ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,blending:AdditiveBlending,
+    vertexShader:`
+      uniform float reflection;
+      varying vec2 local;
+      void main(){
+        vec4 center=modelMatrix[3];
+        center.y*=reflection;
+        vec4 view=viewMatrix*center;
+        view.xy+=position.xy*length(modelMatrix[0].xyz);
+        gl_Position=projectionMatrix*view;
+        local=position.xy;
+      }`,
+    fragmentShader:`
+      uniform float clockTime, evening;
+      varying vec2 local;
+      void main(){
+        float a=max(0.,1.-length(local)*2.);
+        gl_FragColor=vec4(1.,.553,.138,a*a*(.21+evening*.71+.042*sin(clockTime*4.)));
+      }`,
+  });
+  const plane=new PlaneGeometry();
+  function add(parent,x,y,z,size){
+    const halo=new Mesh(plane,material);
+    halo.position.set(x,y,z);
+    halo.scale.setScalar(size);
+    parent.add(halo);
+  }
+  for(const side of [-1,1])add(boat,.823*side,1.28,1.146,1.63);
+  lights.forEach(light=>add(light,0,0,0,3.8));
+  return material;
+}
+
 // Both views use this river. Only the explicit full-screen tour owns gestures.
-export function createVoyage(container, initial, reduced=false, {home,levels}={}) {
+export function createVoyage(container, initial, reduced=false, {home,levels,light='auto'}={}) {
   const renderer = new WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power',
     ...(home && {canvas:home.canvas,context:home.context})});
   const canvas=renderer.domElement;
@@ -612,7 +670,9 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
   const ridge=hills(terrain,rng);
   const upstream=ridge.clone();
   upstream.rotation.y=Math.PI;
-  const birds=cranes(terrain,rng);
+  const life=createRiverLife(brush,terrain);
+  const boatman=createPuntsman(brush,terrain);
+  boat.add(boatman.group);
   const valley=new Group();
   const upgrades=new Map([[boat,'Ferry']]);
   for(let i=0;i<=7;i++) valley.add(scenery(i,terrain,rng,upgrades));
@@ -624,14 +684,18 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
     bend.position.z=i*span-12;
     valley.add(bend);
   }
-  scene.add(sky,water,boat,valley,ridge,upstream,birds,banks(terrain));
+  scene.add(sky,water,boat,valley,ridge,upstream,life.group,banks(terrain));
 
   const lights=beacons(terrain);
+  const halos=lamplight(common,boat,lights);
+  let targetTime=riverTime(light,levels);
+  common.evening.value=targetTime;
   const point=new Vector3();
   scene.add(...lights);
   function illuminate(grades){
     lights.forEach((light,i)=>{light.visible=grades?.[i]===2;});
-    common.evening.value=lights.filter(light=>light.visible).length/6;
+    levels=grades;
+    targetTime=riverTime(light,grades);
   }
   illuminate(levels);
   let paused=false,ready=false,warm=0,overBudget=0,quality=1,still=reduced;
@@ -646,9 +710,8 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
     if(!disposed && !paused && !frame && !document.hidden) frame=requestAnimationFrame(draw);
   }
   function project() {
-    const wide=(home?54:50)+portrait*11;
     // Scale the focal length rather than dollying into a cliff or bridge.
-    camera.fov=360/Math.PI*Math.atan(Math.tan(wide*Math.PI/360)/zoom);
+    camera.fov=riverFov(camera.aspect,portrait,home,zoom);
     camera.updateProjectionMatrix();
   }
   function pause(value){
@@ -703,30 +766,16 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
       zoom=Math.abs(zoom-wantZoom)<.0001 ? wantZoom : mix(zoom,wantZoom,blend);
       project();
     }
-    const from=Math.floor(position), to=Math.min(5,from+1);
-    const t=easing(position-from);
-    const aim=mix(viewpoints[from].yaw,viewpoints[to].yaw,t);
-    const high=mix(viewpoints[from].height,viewpoints[to].height,t);
-    // Linger at the learner's stop. A slow arc reveals foreground parallax
-    // without changing the chosen lesson or moving its controls.
     const glide=home?(1-flight)*Math.sin(time*.29):0;
-    const z=-span*position+glide*1.55;
-    // Follow the clear channel under the bridge. Panning rotates the view
-    // in place, independent of the camera's path along the river.
-    const radius=10.35+1.82*high+portrait*.66;
-    const gap=Math.abs(z+span*3+12+radius);
-    const nearBridge=easing(clamp((16-gap)/12,0,1));
-    const turn=aim*(1-nearBridge*.6)+glide*.061;
-    const x=-Math.sin(turn)*radius;
-    const eyeY=mix(radius*(.313+portrait*.049),2.97,nearBridge)+glide*.13;
-    const eyeZ=z+Math.cos(turn)*radius;
-    const down=.07-high*.048+pitch+(home ? .055 : 0);
+    const {x,eyeY,eyeZ,z,turn,aim,down}=riverPath(position,flight,portrait,glide,home);
+    common.evening.value=mix(common.evening.value,targetTime,still?1:1-Math.exp(-delta*3.3));
     camera.position.set(x,eyeY,eyeZ);
-    camera.lookAt(x+Math.sin(turn+yaw),eyeY-Math.tan(down),eyeZ-Math.cos(turn+yaw));
+    camera.lookAt(x+Math.sin(turn+yaw),eyeY-Math.tan(down+pitch),eyeZ-Math.cos(turn+yaw));
     boat.position.set(0,Math.sin(time*1.28)*.033,z);
     boat.rotation.set(.016*Math.sin(time*1.27),(.52-aim)*(.99-flight*.74),Math.sin(time*.78)*.026);
     ridge.position.z=upstream.position.z=z;
-    birds.position.set(-12+Math.sin(time*.14)*6,10.5+Math.sin(time*.49)*.32,z-30);
+    boatman.update(time,flight);
+    life.update(time,z,flight);
     valley.children.forEach(mesh=>{
       mesh.visible=Math.abs(eyeZ-mesh.position.z)<106;
     });
@@ -839,7 +888,7 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
     origin=position;
     target=id-1;
     travel=0;
-    duration=(still || origin===target) ? 0 : 1.17+Math.sqrt(Math.abs(target-origin))*1.21;
+    duration=(still || origin===target) ? 0 : 1.48+Math.sqrt(Math.abs(target-origin))*1.94;
     resetView();
   }
   function dispose() {
@@ -852,8 +901,12 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
     pointers.clear();
     canvas.remove();
     const geometries=new Set();
-    scene.traverse(mesh=>{if(mesh.geometry) geometries.add(mesh.geometry);});
+    scene.traverse(mesh=>{
+      if(mesh.isInstancedMesh)mesh.dispose();
+      if(mesh.geometry)geometries.add(mesh.geometry);
+    });
     geometries.forEach(geometry=>geometry.dispose());
+    halos.dispose();
     terrain.dispose();
     sky.material.dispose();
     water.material.dispose();
@@ -875,10 +928,12 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
   resize();
   // Never hold up navigation or the first painted frame for a model fetch.
   if(!navigator.connection?.saveData && typeof DecompressionStream==='function'){
-    import('./riverModels.js').then(({riverModels})=>riverModels()).then(make=>{
+    Promise.all([import('./riverModels.js').then(m=>m.riverModels()),import('./riverBanks.js')])
+    .then(([make,{plantBanks}])=>{
       if(disposed)return;
       const models=new Map();
       for(const name of new Set(upgrades.values()))models.set(name,make(name));
+      plantBanks(valley,make,terrain,seedRandom);
       for(const [mesh,name] of upgrades){
         const old=mesh.geometry;
         mesh.geometry=models.get(name);
@@ -890,5 +945,9 @@ export function createVoyage(container, initial, reduced=false, {home,levels}={}
       if(!disposed)console.warn('保留轻量行舟模型',error);
     });
   }
-  return {goTo,lookBy,zoomBy,resetView,pause,updateLights(grades){illuminate(grades);request();},dispose};
+  return {
+    goTo,lookBy,zoomBy,resetView,pause,dispose,
+    updateLights(grades){illuminate(grades);request();},
+    setLight(value){light=value;targetTime=riverTime(light,levels);request();},
+  };
 }

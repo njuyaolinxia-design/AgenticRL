@@ -10,6 +10,7 @@ from workshop import Model
 import architecture
 import bridge
 import ferry
+import grove
 
 
 def build():
@@ -28,10 +29,16 @@ def build():
         ('Ferry', ferry.build, ()), ('Kiosk', architecture.build, (1,)),
         ('Terrace', architecture.build, (2,)), ('Library', architecture.build, (3,)),
         ('Bridge', bridge.build, ()),
+        ('Pine', grove.pine, ()), ('Peach', grove.peach, ()),
+        ('Crag', grove.crag, ()), ('Rock', grove.rock, ()),
     ]:
         m = Model()
         design(m, *args)
         obj = m.finish(name, ink)
+        # Sub-millimetre grid. Repeated low mantissa bits compress well in
+        # glTF without a custom quantization decoder in the web renderer.
+        for vertex in obj.data.vertices:
+            vertex.co = tuple(round(x*8192)/8192 for x in vertex.co)
         if obj.data.validate(verbose=True):
             raise ValueError(f'Invalid geometry in {name}')
         items.append(obj)
@@ -49,8 +56,12 @@ def build():
     web.write_bytes(gzip.compress(glb.read_bytes(), compresslevel=9, mtime=0))
     print('Compressed model bytes', web.stat().st_size)
 
-    for obj, pos in zip(items, ((0,-8,0),(-5,-3,0),(5,-3,0),(0,4,0),(0,11,0))):
+    positions = [(0,-8,0), (-5,-3,0), (5,-3,0), (0,4,0), (0,11,0),
+                 (-10,-7,0), (8,-8,0), (-10,3,0), (10,4,0)]
+    for obj, pos in zip(items, positions):
         obj.location = pos
+        obj.scale = {'Pine': (4,4,4), 'Peach': (4,4,4),
+                     'Crag': (4,4,9), 'Rock': (3,3,2)}.get(obj.name, (1,1,1))
     for screen in bpy.data.screens:
         for area in screen.areas:
             if area.type == 'VIEW_3D':

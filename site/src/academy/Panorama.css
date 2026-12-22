@@ -186,12 +186,24 @@
   align-items:center;gap:1px;border:1px solid #fff6d9c4;border-radius:22px;
   box-shadow:0 3px 12px #17262020;background:#fffcdf73;overflow:hidden
 }
-.arl-home .river-options button{
+.arl-home .river-options :is(button,select){
   display:flex;align-items:center;gap:7px;min-height:41px;padding:5px 15px;
   color:#fffdf2;background:#143832e6;font-size:14px;letter-spacing:.035em
 }
-.arl-home .river-options button:hover{background:#276455}
-.arl-home .river-options button:focus-visible{outline:2px solid #ffde9a;outline-offset:-4px}
+.river-light{position:relative;margin:0}
+.river-light svg,.river-light::after{position:absolute;top:50%;pointer-events:none;color:#fff4d2}
+.river-light svg{left:13px;transform:translateY(-50%)}
+.river-light::after{
+  content:"";right:13px;height:6px;width:6px;border:solid currentColor;border-width:0 1px 1px 0;
+  transform:translateY(-70%) rotate(45deg)
+}
+.arl-home .river-options .river-light select{
+  border:0;border-radius:0;appearance:none;font-family:inherit;cursor:pointer;
+  padding-inline:36px 24px;width:109px;color-scheme:dark
+}
+.river-light option{background:#143832;color:#fffdf2}
+.arl-home .river-options :is(button,select):hover{background:#276455}
+.arl-home .river-options :is(button,select):focus-visible{outline:2px solid #ffde9a;outline-offset:-4px}
 .sailing .waypoints{
   display:flex;align-items:end;justify-content:center;gap:clamp(6px,1.35vw,34px);
   inset:auto 0 4.2%;transform:none;width:100%;aspect-ratio:auto
@@ -214,8 +226,11 @@
   .sailing .place-subject{font-size:clamp(10px,1.4vw,12px);word-spacing:-.17em}
 }
 @media(max-width:745px){
-  .arl-home .river-options button{min-height:35px;padding:5px 10px;font-size:13px;gap:5px}
+  .arl-home .river-options :is(button,select){min-height:35px;padding:5px 10px;font-size:13px;gap:5px}
   .river-options{top:10px}
+  .arl-home .river-options .river-light select{width:94px;padding-inline:30px 18px}
+  .river-light svg{left:9px}
+  .river-light::after{right:10px}
 }
 @media(max-width:619px){
   .river-stage{height:clamp(401px,109vw,540px)}

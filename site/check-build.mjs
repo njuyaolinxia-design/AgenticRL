@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
+import {PerspectiveCamera,Vector3} from 'three';
+import {riverPath,riverTime,riverFov,span} from './src/academy/riverPath.js';
 import {decodeModels} from './src/academy/riverModels.js';
 import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
 import {roof,modelGB,kvMiB} from './src/academy/budget.js';
@@ -172,12 +174,41 @@ const bundle=readdirSync('build',{recursive:true}).find(file=>
   file.endsWith('.gz') && readFileSync(join('build',file)).equals(modelBytes));
 assert(bundle,'Missing compressed river model');
 const models=await decodeModels(Uint8Array.from(gunzipSync(modelBytes)).buffer);
-for(const name of ['Ferry','Kiosk','Terrace','Library','Bridge']){
+for(const name of ['Ferry','Kiosk','Terrace','Library','Bridge','Crag','Rock','Pine','Peach']){
   const {position,pigment,index}=models.get(name);
   assert.equal(position.count,pigment.count,name);
   assert(index.count>0 && index.count%3===0 && index.array.every(i=>i<position.count),name);
   assert(position.array.every(Number.isFinite),name);
 }
+// Test all six stops and the route between them, including portrait framing.
+for(let k=0;k<=500;k++)for(const flight of [0,.5,1])for(const portrait of [0,1]){
+  const camera=riverPath(k/100,flight,portrait,1-flight,true);
+  assert(Object.values(camera).every(Number.isFinite));
+  if(Math.abs(camera.eyeZ+span*3+12)<3){
+    assert(Math.abs(camera.x)<.1 && camera.eyeY<3 && camera.eyeY>2);
+  }
+}
+// The library is the widest of the off-center buildings. Project its actual
+// vertices, not just the center of the sign, into a portrait tour window.
+{
+  const aspect=375/695;
+  const camera=new PerspectiveCamera(riverFov(aspect,1,false,1),aspect,.085,180);
+  const {x,eyeY,eyeZ,turn,down}=riverPath(4,0,1,0,false);
+  camera.position.set(x,eyeY,eyeZ);
+  camera.lookAt(x+Math.sin(turn),eyeY-Math.tan(down),eyeZ-Math.cos(turn));
+  camera.updateMatrixWorld();
+  const {position}=models.get('Library');
+  const offset=new Vector3(8.5,2,-166), point=new Vector3();
+  for(let i=0;i<position.count;i++){
+    point.fromBufferAttribute(position,i).multiplyScalar(2.04).add(offset).project(camera);
+    assert(Math.abs(point.x)<.96 && Math.abs(point.y)<1,'Library clipped in portrait tour');
+  }
+}
+const grades=[2,1,2,0,0,2];
+assert.equal(riverTime('auto',grades),.5);
+assert.equal(riverTime('dawn',grades),0);
+assert.equal(riverTime('night',grades),1);
+assert.equal(riverTime('auto',Array(6).fill(2)),1);
 console.log('Verified Blender meshes:',models.size,bundle,modelBytes.length,'bytes');
 
 for (const [file, signature, offset] of [

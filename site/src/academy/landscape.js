@@ -2,18 +2,19 @@
 // only after the same scene used by the tour has painted several steady frames.
 import {useEffect,useRef,useState} from 'react';
 
-export function useLandscape(art,stop,levels,covered){
+export function useLandscape(art,stop,levels,covered,light){
   const engine=useRef();
   const [mode,setMode]=useState('poster');
   const live=mode==='river';
-  const current=useRef({stop,levels,covered,mode});
+  const current=useRef({stop,levels,covered,mode,light});
   const grades=levels.join('');
   useEffect(()=>{
-    current.current={stop,levels,covered,mode};
+    current.current={stop,levels,covered,mode,light};
     engine.current?.goTo(stop);
     engine.current?.updateLights(levels);
+    engine.current?.setLight(light);
     engine.current?.sync();
-  },[stop,grades,covered,mode]);
+  },[stop,grades,covered,mode,light]);
 
   useEffect(()=>{
     const el=art.current;
@@ -55,8 +56,8 @@ export function useLandscape(art,stop,levels,covered){
         if(closed||attempt!==generation){drop();return;}
         const home={canvas,context,marker:el.querySelector('.dock-label'),fail,
           ready(){if(!closed&&attempt===generation)setMode('river');}};
-        const {stop,levels}=current.current;
-        const view=createVoyage(el.querySelector('.river-canvas'),stop,false,{home,levels});
+        const {stop,levels,light}=current.current;
+        const view=createVoyage(el.querySelector('.river-canvas'),stop,false,{home,levels,light});
         engine.current={...view,sync};
         sync();
       }catch{

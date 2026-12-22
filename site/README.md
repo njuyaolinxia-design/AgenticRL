@@ -53,9 +53,15 @@ npm run check:labs
 
 主动进入「自由漫游」后可拖动环顾、滚轮或双指缩放、点关卡行舟。键盘支持方向键、加减号、0 复原视角、Esc 退出。交互实验和答题需要启用 JavaScript。
 
+### 三维行舟与学习进度
+
+首页的「随进度」按已通关的关数从晨雾渐变到月夜。选择晨雾、晚霞或月夜可临时预览，不改变印谱、泊位和已点亮的灯。进入「自由漫游」会沿用所选时辰。点击「沿江巡游」后，每 8 秒驶向相邻一站，至两端折返。手动操作会停在所选站点，页面隐藏时暂停计时。
+
+`src/academy/riverBanks.js` 分河段复用四种植被和山石网格，`riverPath.js` 控制机位与时辰。`puntsman.js` 的船夫和 `riverLife.js` 的白鹤、花瓣在网页里逐帧计算，随船体和河岸一起参与倒影。Blender 工程里只有静态模型。
+
 ### 用 Blender 重建行舟模型
 
-红篷船、月窗水榭、双层楼阁、三层藏书楼和照影桥共用一份压缩的 glTF 文件。进入三维场景后才加载，省流模式、缺少解压能力或下载失败时保留轻量几何。水墨地图和课程正文不依赖模型。常规站点构建直接使用仓库中的成品，无需安装 Blender。
+红篷船、月窗水榭、双层楼阁、三层藏书楼、照影桥、迎客松、桃树、峰林和苔石共用一份压缩的 glTF 文件。进入三维场景后才加载，省流模式、缺少解压能力或下载失败时保留轻量几何。水墨地图和课程正文不依赖模型。常规站点构建直接使用仓库中的成品，无需安装 Blender。
 
 要修改模型，从 `site/` 目录在独立进程执行以下命令。脚本会初始化空场景，重新生成模型并覆盖导出文件。不要在有未保存工程的 Blender 会话中执行。
 
@@ -63,9 +69,9 @@ npm run check:labs
 blender --background --factory-startup --python-exit-code 1 --python tools/ink/build_models.py
 ```
 
-也可在 Python 3.11 的虚拟环境里安装 `bpy==4.5.3` 和 `numpy<2`，执行 `python tools/ink/build_models.py`。模型设计分别在 `tools/ink/ferry.py`、`architecture.py`、`bridge.py`，共用的几何、顶点色与遮蔽计算在 `workshop.py`。设计坐标沿用网页的 Y 轴向上，生成场景时转为 Blender 的 Z 轴向上。
+也可在 Python 3.11 的虚拟环境里安装 `bpy==4.5.3` 和 `numpy<2`，执行 `python tools/ink/build_models.py`。模型设计分别在 `tools/ink/ferry.py`、`architecture.py`、`bridge.py`、`grove.py`，共用的几何、顶点色与遮蔽计算在 `workshop.py`。设计坐标沿用网页的 Y 轴向上，生成场景时转为 Blender 的 Z 轴向上。
 
-可编辑工程和原始 GLB 在 `tools/ink/build/`。网页读取 `src/academy/academy.glb.gz`，只提交压缩文件和源脚本。运行 `npm run build && npm run check` 会解压构建产物、检查五个网格和下载体积。手动复查时依次停靠问津渡、照影桥、藏卷阁，再打开和关闭自由漫游，核对船、栏杆、灯笼与水面倒影。
+可编辑工程和原始 GLB 在 `tools/ink/build/`。网页读取 `src/academy/academy.glb.gz`，只提交压缩文件和源脚本。运行 `npm run build && npm run check` 会解压构建产物、检查九个网格、下载体积、过桥机位和时辰映射。手动复查时依次停靠问津渡、照影桥、藏卷阁，再打开和关闭自由漫游，核对船、栏杆、灯笼与水面倒影。
 
 ## 维护内容
 
