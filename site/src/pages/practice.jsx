@@ -24,7 +24,8 @@ export default function Practice(){
   <main>
     <Intro title="框架实践" eyebrow="第八篇 · 模块 22">带着同一个问题去读不同实现，看看哪些结论可以用实验验证。</Intro>
     <div className="arl-wrap practice-content">
-      <h2>先从两份答卷开始</h2>
+      <div className="map-start"><strong>第一次看框架源码？</strong>　先用 <Link to="/systems/">系统实战六节课</Link> 画出数据怎样流动，再回来看具体实现。读代码时记下输入、处理和输出，给自己的结论标上源码版本。</div>
+      <h2 style={{marginTop:30}}>先从两份答卷开始</h2>
       <div className="pair-guide">{projects.slice(0,2).map(([name,,,url],i)=>
         <Link key={name} to={url}><Scene id={i===0?4:5}/><div><h3>{name}</h3>
           <p>{i===0?'数学题答对了，为什么却得零分？':'用一份正确补丁，检查整套评分流程。'}</p><span>阅读教程 <Icon name="arrow" size={18}/></span></div></Link>)}</div>

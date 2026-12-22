@@ -3,6 +3,11 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {domains} from './src/academy/domains.js';
 import {lessons} from './src/academy/lessons.js';
+import {basics} from './src/academy/basics.js';
+import {reliability} from './src/academy/reliability.js';
+import {systems} from './src/academy/systems.js';
+import {lessonToSystem, stages} from './src/academy/path.js';
+import {crossing, queueRun, binaryPolicy} from './src/academy/simulate.js';
 
 const base = new URL('https://njuyaolinxia-design.github.io/AgenticRL/');
 const read = name => readFileSync(join('build', name), 'utf8');
@@ -42,11 +47,9 @@ assert.deepEqual(lessons.map(l => l.id), [1, 2, 3, 4, 5, 6]);
 const prompts = new Set();
 for (const lesson of lessons) {
   const where = 'lesson ' + lesson.id;
-  for (const key of ['title', 'scene', 'concept', 'intro', 'takeaway', 'relate']) {
+  for (const key of ['title', 'scene', 'concept', 'intro', 'takeaway']) {
     requireText(lesson[key], where + ' ' + key);
   }
-  assert(lesson.paragraphs.length >= 2, where + ' needs an explanation');
-  for (const paragraph of lesson.paragraphs) requireText(paragraph, where);
   assert(lesson.modules.length && lesson.modules.every(id => byId.has(id)), where + ' has invalid module links');
   assert.equal(lesson.questions.length, 2, where + ' needs two questions');
   for (const {prompt, choices, correct} of lesson.questions) {
@@ -62,6 +65,78 @@ for (const lesson of lessons) {
     assert.equal(new Set(choices.map(c => c.text.trim())).size, choices.length, 'Duplicate choice for ' + prompt);
   }
 }
+
+const guides = [...basics,...reliability];
+for (const series of [guides, systems]) {
+  assert.deepEqual(series.map(s => s.id), lessons.map(l => l.id));
+  for (const s of series) {
+    const where = (series === systems ? 'systems' : 'journey') + '/' + s.id;
+    assert(s.sections.length >= 3 && s.refs.length >= 2, where);
+    for (const part of s.sections) {
+      requireText(part.title, where);
+      requireText(part.body, where);
+    }
+    const ex = s.example;
+    requireText(ex.title, where);
+    requireText(ex.explain, where);
+    assert(ex.columns.length >= 2 && ex.rows.length >= 2, where);
+    for (const row of [ex.columns, ...ex.rows]) {
+      assert.equal(row.length, ex.columns.length, where);
+      for (const value of row) requireText(String(value ?? ''), where);
+    }
+    for (const key of ['pitfall', 'transfer']) {
+      requireText(s[key].question || s[key].prompt, where);
+      requireText(s[key].answer, where);
+    }
+    for (const ref of s.refs) {
+      requireText(ref.label, where);
+      requireText(ref.focus, where);
+      assert.equal(new URL(ref.href).protocol, 'https:', where);
+    }
+    if (series === systems) {
+      requireText(s.title, where);
+      requireText(s.summary, where);
+      assert(s.modules.length && s.modules.every(id => byId.has(id)), where);
+      requireText(stages[s.id-1][0], where);
+    } else {
+      for (const key of ['goal','lead','predict','reveal','bridge']) requireText(s[key], where);
+      assert(s.steps.length >= 2 && systems[lessonToSystem[s.id-1]-1], where);
+      for (const step of s.steps) requireText(step, where);
+    }
+  }
+}
+
+// 练习时走过的路线与评估选择是两件事。
+const runs = crossing();
+assert.deepEqual(runs.map(r => r.best), ['近岸','近岸','近岸','近岸','近岸','远岸']);
+assert(Math.abs(runs[5].near-.35) < 1e-10);
+assert(Math.abs(runs[5].far-.45) < 1e-10);
+assert.equal(runs[5].bridge,.875);
+assert.equal(crossing({alpha:0}).filter(r => r.takeFar).length,3);
+for (const options of [{gamma:.3},{alpha:0},{explore:false}]) {
+  assert(crossing({...options,trials:12}).every(r => r.best === '近岸'));
+}
+for (const arrivals of [1,8,12,24]) for (const capacity of [1,8,20,24]) for (const limit of [null,0,1]) {
+  for (const r of queueRun({seconds:20,arrivals,capacity,limit})) {
+    assert.equal(r.tick * arrivals, r.used + r.rejected + r.pending);
+    assert(r.consumed <= capacity && r.pending >= 0);
+    if (limit === null) assert.equal(r.rejected,0);
+    else assert(r.biggestLag <= limit);
+  }
+}
+for (const [limit,pending,rejected,biggest] of [[null,40,0,3],[1,16,24,1]]) {
+  const r = queueRun({limit}).at(-1);
+  assert.deepEqual([r.used,r.pending,r.rejected,r.biggestLag], [80,pending,rejected,biggest]);
+}
+
+for (const updates of [1,2,5,10,20]) {
+  const fair = binaryPolicy({correct:1,wrong:0,updates});
+  const reversed = binaryPolicy({correct:0,wrong:1,updates});
+  assert(fair.p > .5 && reversed.p < .5);
+  assert(Math.abs(fair.expected - reversed.expected) < 1e-10);
+  assert.equal(binaryPolicy({correct:1,wrong:1,updates}).p,.5);
+}
+assert.equal((100*binaryPolicy({correct:1,wrong:0,updates:1}).p).toFixed(1),'56.2');
 
 // 校验站点根路径和目标文件。地图里的参考资料可能在点开某一节后才显示。
 function checkLink(name, url) {
@@ -121,9 +196,20 @@ const directory = checkPage('journey/', ['入门六关']);
 for (const lesson of lessons) {
   const route = 'journey/' + lesson.id + '/';
   assert(directory.includes('href="' + base.pathname + route + '"'), 'Missing lesson link ' + route);
-  checkPage(route, [lesson.title, '互动实验', '答题闯关', lesson.questions[0].prompt]);
+  const guide = guides[lesson.id-1];
+  checkPage(route, [lesson.title, '互动实验', '答题闯关', lesson.questions[0].prompt,
+    guide.example.title, '换题复习', '课后选读']);
 }
+checkPage('systems/', ['系统实战', ...systems.map(s=>s.title)]);
+for(const s of systems) checkPage('systems/'+s.id+'/', [s.title,s.example.title,'你来判断','课后选读']);
+checkPage('systems/2/', ['判卷人把对错颠倒了','56.2']);
+checkPage('systems/3/', ['让采样器快一倍','仍在排队']);
+checkPage('systems/6/', ['模拟一次程序重启']);
+checkPage('library/', ['视频与教材','上海交大','Nathan Lambert','HybridFlow','AReaL','rliable']);
+checkPage('crossing/', ['选路实验','偶数趟试远路','crossing.py']);
+assert.equal(read('labs/crossing.py'), readFileSync('static/labs/crossing.py','utf8'));
 checkPage('map/', ['知识地图', ...modules.map(m => m.title)]);
 checkPage('practice/', ['框架实践', '实验', ...projects]);
 console.log('Site checks passed: ' + html.length + ' HTML pages, ' + modules.length + ' modules, ' +
-  lessons.length + ' lessons, ' + prompts.size + ' questions, ' + projects.length + ' projects, assets, local links and feeds.');
+  lessons.length + ' lessons, ' + systems.length + ' systems lessons, simulations, ' + prompts.size +
+  ' questions, ' + projects.length + ' projects, assets, local links and feeds.');

@@ -4,6 +4,8 @@
 
 这是用 Docusaurus 构建、通过 GitHub Pages 发布的中文强化学习站。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的学习入口，另有 verl 和 Uni-Agent 的站内教程。
 
+第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
+
 ## 本地预览
 
 准备 Node.js 22 和 npm，从仓库根目录运行下面三行。
@@ -35,7 +37,9 @@ npm run start
 
 ## 维护内容
 
-- `src/academy/lessons.js` 存放六课正文、关联模块和题目。每题有三个选项，各自附反馈。`correct` 从 0 开始计数。改题时同步核对选项顺序、正确答案和反馈。
+- `src/academy/lessons.js` 存放六关场景、关联模块和题目。每题有三个选项，各自附反馈。`correct` 从 0 开始计数。改题时同步核对选项顺序、正确答案和反馈。
+- `src/academy/basics.js` 与 `reliability.js` 存放六关讲解、算例和延伸阅读，`systems.js` 是系统实战正文，`path.js` 管理跨课导航。修改配套课程时同步核对 `src/pages/library.jsx`。
+- `src/academy/simulate.js` 包含选路、二选一策略优化、排队三个模拟器。二选一例子已知两个答案的奖励，直接对期望得分求梯度。选路示例和 `static/labs/crossing.py` 采用相同更新顺序。队列按秒入队、过滤过期、先进先出取样、有训练才发布，始终满足到达量等于已训练量、拒收量与剩余量之和。
 - `src/academy/Experiments.jsx` 与 `Experiments.css` 负责实验。课程编号对应实验顺序、关卡路径和 `common.jsx` 中的本地进度。若调整编号或题量，需同时处理已有进度的兼容性、场景图和构建检查。
 - `src/academy/domains.js` 对应[知识地图原稿](../RL_INFRA_ROADMAP.md)。模块编号用于前置关系和跨页引用。站内链接填写 `/docs/…/` 等路径，交给 Docusaurus 的 Link 添加站点前缀。引用外部资料时保留来源或版本。
 - `src/academy/BoatTour.jsx` 管理游览入口、选关和静景回退。`src/academy/voyage.js` 负责绘制三维场景。修改场景后，检查反复开关游览窗口是否释放渲染资源。
@@ -52,11 +56,12 @@ npm run build && npm run check
 npm run serve
 ```
 
-`check-build.mjs` 检查课程与题库结构、知识地图依赖、站内链接、静态资源、页面正文、项目入口和订阅源。还需在浏览器手动检查以下行为。
+`check-build.mjs` 检查讲解、算例、引用与题库结构、模拟器输出和守恒关系、知识地图依赖、站内链接、静态资源、页面正文、项目入口和订阅源。还需在浏览器手动检查以下行为。
 
-1. 在手机窄屏和桌面端打开首页、六课目录、知识地图与框架实践。确认鼠标、触屏和键盘都能进入课程。
+1. 在手机窄屏和桌面端打开首页、六课目录、系统实战、视频与教材、知识地图与框架实践。确认鼠标、触屏和键盘都能进入课程。
 2. 每关操作一次实验并重置，先选错再答对。刷新页面核对进度，在测试用浏览器里确认取消清空和确认清空两种结果。
-3. 检查减少动态效果、WebGL 不可用和浏览器限制存储时的阅读体验。访问旧教程、恢复实验和博客深链接。
+3. 按默认参数运行选路实验，六趟后应改走远岸。对照评分器颠倒前后的正确率，并检查队列实验中版本差限制是否改变了拒收数。
+4. 检查减少动态效果、WebGL 不可用和浏览器限制存储时的阅读体验。访问旧教程、恢复实验和博客深链接。
 
 主分支的 `site/**` 或 [Pages 工作流](../.github/workflows/pages.yml) 更新后，GitHub Actions 会构建、检查并发布 `site/build/`。PR 只做构建检查。发布异常时，先在 Actions 的「Publish learning site」查看失败步骤，修复后重新运行。若已发布内容有误，可回退相关变更并重新构建。
 

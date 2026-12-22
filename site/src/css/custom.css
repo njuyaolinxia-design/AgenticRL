@@ -1,4 +1,5 @@
 @import './academy.css';
+@import './study.css';
 .recovery{border:1px solid var(--rule);border-radius:8px;background-color:var(--page);padding:24px 30px 19px;box-shadow:var(--shadow);min-width:0}
 .labTop,.labBar,.labBottom,.labFlag,.toggle,.blockHead,.lessonTop{display:flex;align-items:center;justify-content:space-between}
 .labFlag,.commit,.labBottom{font-size:13px;line-height:1.5}

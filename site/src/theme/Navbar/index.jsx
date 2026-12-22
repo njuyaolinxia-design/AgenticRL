@@ -5,7 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useColorMode} from '@docusaurus/theme-common';
 import {Icon,Stamps,repo} from '../../academy/common';
 
-const links=[['/','书院首页'],['/journey/','入门闯关'],['/map/','知识地图'],['/practice/','框架实践'],['/blog/','技术博客']];
+const links=[['/','书院首页'],['/journey/','入门闯关'],['/systems/','系统实战'],['/map/','知识地图'],['/practice/','框架实践'],['/blog/','技术博客']];
 export default function Navbar(){
   const {pathname}=useLocation();
   const base=useBaseUrl('/');
@@ -31,6 +31,7 @@ export default function Navbar(){
       <div className={'arl-links'+(menu?' open':'')} id="academy-menu">
         {links.map(([url,text])=><Link key={url} to={url} onClick={()=>setMenu(false)}
           className={active===url||(url!=='/'&&active.startsWith(url))||(url==='/practice/'&&active.startsWith('/docs/'))?'current':''}>{text}</Link>)}
+        <Link to="/library/" className="mobile-extra">视频与教材</Link>
         <Link to="/docs/labs/verl-reissue/" className="mobile-extra">可靠性实验</Link>
         <a href={repo} className="mobile-extra">GitHub 仓库 ↗</a>
       </div>

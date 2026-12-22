@@ -3,6 +3,8 @@ import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {domains} from '../academy/domains';
+import {stages,systemPath} from '../academy/path';
+import {systems} from '../academy/systems';
 import {lessons} from '../academy/lessons';
 import {Icon,Intro,pad,course,numerals,repo} from '../academy/common';
 
@@ -11,6 +13,7 @@ const findTerms=(d,m)=>[d.title,d.question,m.title,pad(m.id),m.summary,...m.topi
 function LearnMore({m,open,onToggle,visit}){
   useBrokenLinks().collectAnchor('m'+m.id);
   const matches=lessons.filter(l=>l.modules.includes(m.id));
+  const related=systems.filter(s=>s.modules.includes(m.id));
   return <div className={'map-node'+(open?' expanded':'')} id={'m'+m.id}>
     <h3><button onClick={onToggle} aria-expanded={open} aria-controls={'body'+m.id}>
       <span className="node-index">{pad(m.id)}</span><b>{m.title}</b><Icon name="chevron" size={18}/>
@@ -23,6 +26,7 @@ function LearnMore({m,open,onToggle,visit}){
         <details key={String(open)}><summary>查看参考解答</summary><p>{m.check}</p></details>
       </div>
       {matches.length>0&&<div className="map-line"><strong>关联闯关</strong>{matches.map(l=><Link key={l.id} to={course(l.id)}>第{numerals[l.id]}关 · {l.scene}</Link>)}</div>}
+      {related.length>0&&<div className="map-line"><strong>系统实战</strong>{related.map(s=><Link key={s.id} to={systemPath(s.id)}>{stages[s.id-1][0]} · {s.title}</Link>)}</div>}
       <div className="map-line"><strong>延伸阅读</strong>{m.links.map(a=>a.href.startsWith('/')?<Link key={a.href} to={a.href}>{a.label}</Link>:<a key={a.href} href={a.href} target="_blank" rel="noreferrer">{a.label} ↗</a>)}{m.id===22&&<Link to="/practice/">框架实践</Link>}</div>
     </div>
   </div>;
@@ -61,7 +65,7 @@ export default function MapPage(){
           <a className="map-source" href={repo+'/blob/main/RL_INFRA_ROADMAP.md'}>原始资料与论文 ↗</a>
         </aside>
         <div className="map-content">
-          <div className="map-start"><strong>第一次来？</strong>先玩 <Link to="/journey/1/">第一关</Link>，或从 <a href="#m2" onClick={()=>visit(2)}>02 强化学习的语言</a> 开始。遇到陌生概念再补前置知识。</div>
+          <div className="map-start"><strong>第一次来？</strong>先玩 <Link to="/journey/1/">第一关</Link>，或从 <a href="#m2" onClick={()=>visit(2)}>02 强化学习的语言</a> 开始。遇到陌生概念再补前置知识。想把各模块连起来，跟一遍 <Link to="/systems/">四份补丁的训练过程</Link>，也可以按主题选 <Link to="/library/">视频与教材</Link>。</div>
           <div className="map-controls">
             <label className="map-search"><Icon name="search" size={18}/><input type="search" placeholder="搜索模块或知识点，如 PPO、沙箱" aria-label="搜索模块或知识点" value={term} onChange={e=>search(e.target.value)}/></label>
             {!!ids.length&&<button className="arl-link" onClick={()=>setOpen(all?[]:ids)}>{all?'全部收起':'全部展开'}</button>}

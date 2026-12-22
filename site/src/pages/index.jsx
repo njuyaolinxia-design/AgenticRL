@@ -55,6 +55,10 @@ export default function Home(){
         <button className="sail-launch" onClick={()=>setSail(true)}><Icon name="cube" size={19}/>3D 游览</button>
       </section>
       <Trail {...{levels,next,count}}/>
+      <div className="arl-wrap course-paths home-paths">
+        <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
+        <Link to="/library/"><small>视频与教材 · 中英文导读</small><b>带着一个问题，挑一堂公开课 <Icon name="arrow" size={18}/></b></Link>
+      </div>
       <section className="home-read arl-wrap" aria-label="延伸阅读">
         <Link to="/practice/"><small>框架实践</small><b>从一份答卷走进 verl 和 Uni-Agent</b><Icon name="arrow"/></Link>
         <Link to="/blog/why-rollouts-repeat/"><small>技术博客</small><b>轨迹已经存下来了，为什么还要重跑？</b><Icon name="arrow"/></Link>
