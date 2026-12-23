@@ -187,6 +187,7 @@ export default function Lesson({id}){
        </section>}
        <section id="further">
          <Pause kind="换题复习" item={g.transfer}/>
+         {id===5&&<div className="field-note"><strong>进阶选做</strong><Link to="/missions/grpo/">给四份答案打完分，下一次答对的概率会变多少？ →</Link></div>}
          <Further refs={g.refs}/>
          <Link className="arl-link" to={id===5?'/world/?realm=lake':id===6?'/world/?realm=peak':'/world/?realm=ferry'}>
            <Icon name="map" size={17}/>山河问道 · {id===5?'到明镜湖重评原卷':id===6?'去问道峰核对成功率':'回问津渡挑战引路锦鲤'} →

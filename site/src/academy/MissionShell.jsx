@@ -24,7 +24,7 @@ export default function MissionShell({id,description,intro,steps,children}){
       </nav>
       <div className="arl-wrap study-shell">
         <nav className="study-nav" aria-label="任务步骤">
-          <strong>{mission.place} · 排障</strong>
+          <strong>{mission.place} · {mission.skill||'排障'}</strong>
           <ol>{steps.map(([key,name],i)=><li key={key}><a href={'#'+key}><span>{pad(i+1)}</span>{name}</a></li>)}</ol>
           <Link className="arl-link" to="/progress/#evidence"><Icon name="book" size={17}/>实操验收</Link>
         </nav>

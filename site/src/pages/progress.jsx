@@ -150,16 +150,26 @@ const checks=[
 ];
 function Evidence({evidence}){
   const count=checks.filter(([id])=>evidence[id]).length;
+  const completed=missions.filter(m=>evidence[m.id]).length;
   return <section className="jr-evidence" id="evidence" aria-labelledby="evidence-title">
     <h2 id="evidence-title">实操验收 <small>已通过 {count} / {checks.length}</small></h2>
-    <p>先做四项基础练习，再接四份宗门任务。可以跳着做，独立验收通过才留印。这里的成绩与每日三课、八境道印分开记录。</p>
+    <p>先做四项基础练习，再接七份宗门任务。可以跳着做，独立验收通过才留印。这里的成绩与每日三课、八境道印分开记录。</p>
     <div>{checks.map(([id,label,task,path])=>
       <Link key={id} to={path} data-evidence={id} data-earned={!!evidence[id]}>
         <span><b>{label}</b><small>{task}</small></span>
         <strong>{evidence[id]?'已通过':'去验收'} <Icon name={evidence[id]?'check':'arrow'} size={16}/></strong>
       </Link>)}
     </div>
-    {count===checks.length&&<Link className="arl-link" to="/docs/advanced/capstone/">下一步 · 用真实源码检查 verl 实验环境 <Icon name="arrow" size={16}/></Link>}
+    {completed===missions.length&&<aside className="jr-finish">
+      <h3><Icon name="seal" size={21}/> 七项宗门任务已通过</h3>
+      <p>合上报告，试着向同伴解释下面三件事。哪一题说不清，就再做一次对应的实验。</p>
+      <ol>
+        <li><Link to="/missions/grpo/#repair">模型拿了满分，为什么答对的概率却没变？</Link></li>
+        <li><Link to="/missions/verl/#repair">改了标准差，怎样证明旧实验还能复现？</Link></li>
+        <li><Link to="/missions/platform/#repair">掉线后还剩一组在等，下一轮来得及补吗？</Link></li>
+      </ol>
+      <Link className="arl-link" to="/docs/advanced/capstone/">下一步 · 用真实源码检查 verl 实验环境 <Icon name="arrow" size={16}/></Link>
+    </aside>}
   </section>;
 }
 

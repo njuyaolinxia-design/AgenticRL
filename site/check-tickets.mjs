@@ -6,7 +6,17 @@ import * as oom from './src/academy/missionOom.js';
 import * as recovery from './src/academy/missionRecovery.js';
 import * as weights from './src/academy/missionWeights.js';
 
+import * as grpo from './src/academy/missionGrpo.js';
+import * as verl from './src/academy/missionVerl.js';
+import * as platform from './src/academy/missionPlatform.js';
+
 const plans={
+  grpo:id=>grpo.solution(grpo.tickets[id-1]).values,
+  verl:id=>verl.solution(verl.tickets[id]),
+  platform:id=>{
+    const p=platform.bestPlan(platform.tickets[id]);
+    return [p.writers,p.rate,p.emergency,p.used];
+  },
   queue:id=>{
     const p=queue.bestPlan(queue.tickets[id]);
     return [p.workers,p.rate,p.used];
@@ -62,7 +72,8 @@ export async function checkTickets(withPage){
       await ready(()=>ticket()>0&&ticket()!==number&&!q('#verify .mq-award'));
     }
     q('.mq-page .study-nav .arl-link').click();
-    await ready(()=>doc.querySelectorAll('[data-evidence][data-earned=true]').length===5);
+    await ready(()=>doc.querySelectorAll('[data-evidence][data-earned=true]').length===missions.length+1);
+    assert.equal(doc.querySelectorAll('.jr-finish ol a').length,3);
   },{[learningKey]:JSON.stringify(existing)});
-  console.log('OK 四份任务独立交卷、换单、报告下载入口与手记记录');
+  console.log('OK 七份任务独立交卷、换单、报告下载入口与手记记录');
 }

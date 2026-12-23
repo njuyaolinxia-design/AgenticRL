@@ -360,7 +360,10 @@ for(const {title,id,path,number} of missions){
   const html=checkPage(route,[title,'独立验收',script]);
   for(const anchor of ['diagnose','repair','verify','code'])assert(html.includes('id="'+anchor+'"'),route+' missing #'+anchor);
   assert.equal(read('labs/'+script),readFileSync('static/labs/'+script,'utf8'));
-  for(const page of ['progress/','systems/','systems/'+(number+2)+'/',...missions.map(m=>m.path.slice(1))]){
+  const sourcePages={grpo:['journey/5/','systems/2/','docs/advanced/objectives/'],
+    verl:['practice/','docs/frameworks/verl/intro/'],platform:['docs/advanced/capstone/']};
+  const sources=sourcePages[id]||['systems/'+(number+2)+'/'];
+  for(const page of ['progress/','systems/',...sources,...missions.map(m=>m.path.slice(1))]){
     assert(read(page+'index.html').includes('href="'+base.pathname+route+'"'),page+' missing '+route);
   }
 }

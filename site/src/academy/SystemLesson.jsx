@@ -35,7 +35,7 @@ export default function SystemLesson({id}){
   const anchors=useBrokenLinks();
   for(const part of ['case','lab','code','diagnose','further']) anchors.collectAnchor(part);
   const s=systems[id-1], action=nextActions[id-1], [realm,place]=trials[id-1];
-  const mission=missions[id-3];
+  const mission=id===2?missions.find(m=>m.id==='grpo'):missions[id-3];
   const chapter=advanced.find(([slug])=>slug===deeper[id-1]);
   return <Layout title={s.title+' · 系统实战'} description={s.summary}>
     <main className="study-shell arl-wrap">

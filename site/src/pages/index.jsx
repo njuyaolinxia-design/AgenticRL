@@ -56,7 +56,7 @@ function MissionLink(){
   const done=missions.filter(m=>evidence[m.id]).length;
   return <Link className="first-mission" to={next?.path||'/progress/#evidence'}>
     <small>{next?next.label+' · '+next.place:'宗门任务'}　已通过 {done} / {missions.length}</small>
-    <b>{next?.question||'四项排障全部通过，回手记挑一项重新挑战。'} <Icon name="arrow" size={18}/></b>
+    <b>{next?.question||'七项任务全部通过，回手记挑一项重新挑战。'} <Icon name="arrow" size={18}/></b>
   </Link>;
 }
 

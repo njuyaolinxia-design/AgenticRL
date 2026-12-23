@@ -1,0 +1,22 @@
+.mp-lab .pick-row button{min-height:44px}
+.mp-flow,.mp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:14px 0;text-align:center;line-height:1.55}
+.mp-flow>div{display:grid;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:9px 2px;position:relative}
+.mp-flow small{color:var(--muted);font-size:14px}
+.mp-flow strong,.mp-stats b{color:var(--jade);white-space:nowrap;font-weight:650}
+.mp-flow>div+div:before{content:"";position:absolute;top:50%;left:-16px;width:8px;height:8px;border-right:2px solid var(--jade);border-top:2px solid var(--jade);transform:translateY(-50%) rotate(45deg)}
+.mp-stats{margin-bottom:2px;gap:4px}
+.mp-stats span{font-size:14px;line-height:1.65;border-block:1px solid var(--line);padding:8px 0;text-wrap:balance}
+.mp-stats b{font-size:17px}
+.mp-lab .tune{margin:14px 0 0}
+.mp-lab .tune input{height:44px;margin-top:7px}
+.mp-lab .tune span{gap:5px;flex-wrap:wrap}
+.mp-lab .tune output{white-space:nowrap}
+.mq-table .mp-down th{color:var(--red)}
+.mq-table .mp-down small{font-weight:500;white-space:nowrap}
+@media(max-width:520px){
+  .mp-flow{gap:14px}
+  .mp-flow>div+div:before{left:-13px;width:7px;height:7px}
+  .mp-flow small,.mp-stats span{font-size:13px}
+  .mp-stats b{display:block;font-size:19px}
+  .mq-table .mp-down small{display:block}
+}

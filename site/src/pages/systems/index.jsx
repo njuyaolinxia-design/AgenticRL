@@ -17,6 +17,7 @@ export default function Systems(){
         <div className="course-paths"><Link to="/systems/2/#code"><small>第二节 · 组批</small><b>检查一批数据能否交给训练端 →</b></Link><Link to="/systems/4/#code"><small>第四节 · 上游真实日志</small><b>读两步 verl 计时，找出耗时大头 →</b></Link></div>
         <p className="arl-note">算例使用教学数据。第四节代码直接解析 verl 文档的两条日志，原文与复算步骤都在课内。</p>
         <div className="map-start"><strong>课后实操</strong>　第 3 到 6 节各有一份排障任务。先<Link to="/missions/">清掉队列积压</Link>，再<Link to="/missions/oom/">解决显存不足</Link>、<Link to="/missions/weights/">查旧模型</Link>、<Link to="/missions/recovery/">恢复中断的训练</Link>。都可以用手机完成。</div>
+        <p>想亲手做一次训练？从<Link to="/missions/grpo/">简化版 GRPO</Link>看打分如何改变模型，再<Link to="/missions/verl/">改一处 verl 源码</Link>，最后<Link to="/missions/platform/">给整套训练平台分配显卡</Link>。</p>
         <div className="sys-index">{systems.map((s,i)=><div className="system-entry" key={s.id}>
           <Link to={systemPath(s.id)}>
             <span className="sys-count">{pad(s.id)}</span>

@@ -12,11 +12,14 @@
 - [任务二 · 显存不足](https://njuyaolinxia-design.github.io/AgenticRL/missions/oom/)调分片等级、每卡每轮份数与累积轮数，既要放得下，也要保证用足样本。模型开销与显存账本按同一假设计算。
 - [任务三 · 模型版本](https://njuyaolinxia-design.github.io/AgenticRL/missions/weights/)暂停接单，装入新模型，发题试答，通过后再接单。旧答卷按实际作答记录筛选。
 - [任务四 · 中断恢复](https://njuyaolinxia-design.github.io/AgenticRL/missions/recovery/)根据提交标记和文件检查结果找出存档，区分提前读取、参与训练和存进检查点的数据。
-- 后三项可以在手机上完成，另提供 `static/labs/` 下的 `oom_mission.py`、`weights_mission.py` 和 `recovery_mission.py`。脚本只需 Python 3.10 及以上版本的标准库。按网页提示改写函数后再加 `--check` 验收，起始代码故意保留错误。网页用教学数据，未测量真实 GPU 或集群。运行 `npm run check` 会自动核对工单、参考实现和网页计算。首页根据本浏览器进度推荐第一份尚未验收的任务。
+- [任务五 · 手写简化版 GRPO](https://njuyaolinxia-design.github.io/AgenticRL/missions/grpo/)从四次作答学起，比较三种打分规则，观察参数更新，手算一份答案的目标贡献。下载 `grpo_mission.py`，改两个函数，执行 `--check` 和 `--mine` 检查自己写的版本。
+- [任务六 · 动手改一处 verl 源码](https://njuyaolinxia-design.github.io/AgenticRL/missions/verl/)对照总体和样本标准差，给普通 GRPO 函数增加一个保留旧默认行为的选项。`verl_mission.py` 对固定版 c147f56 的副本做编译和程序结构检查，不执行框架。
+- [任务七 · 设计一套训练平台](https://njuyaolinxia-design.github.io/AgenticRL/missions/platform/)练习给生成和训练分卡，在掉线时调整发题量，交付架构方案和逐轮记录。可以用 `platform_mission.py` 复算。
+- 七项网页练习都可以在手机上完成。电脑练习放在 `static/labs/`，脚本只需 Python 3.10 及以上版本的标准库。任务一到五和任务七的起始代码故意留有错误，按网页提示改好后加 `--check` 验收。任务六的 `--check` 直接检查两种公式，`--compare` 配合 `--source` 核对手写副本。网页用教学数据，未测量真实 GPU 或集群。运行 `npm run check` 会自动核对工单、参考实现和网页计算。首页根据本浏览器进度推荐第一份尚未验收的任务。
 
 - [工程预备课](https://njuyaolinxia-design.github.io/AgenticRL/foundations/)把 Python 逐行执行、概率比与裁剪、数组分块和带宽换算拆成三节。每节含换数练习。
 - [回执排障](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/sandbox/#receipts)要求识别重复和缺失，合并迟到结果，按应交名单核算覆盖率。配套 Python 不需要 GPU。
-- [实操验收](https://njuyaolinxia-design.github.io/AgenticRL/progress/#evidence)单独记录四项基础练习与四项宗门任务是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
+- [实操验收](https://njuyaolinxia-design.github.io/AgenticRL/progress/#evidence)单独记录四项基础练习与七项宗门任务是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
 - `src/academy/studyPath.js` 用 49 个知识题目关联实验和八境。三课以知识任务为线索，已完成的项目显示当日实际所做。每个答对知识题的日子计一次，即使没有集齐三课也会推进学习安排。通常每三个学习日安排一次到期温习，知识题积压超过三项时改为新题与复习交替。温习日保留新课入口。快速温习每组至多三题，只推进实际作答的项目。用 `node check-path.mjs` 可模拟不同顺序的三课和每天只答一题的情况。
 
 ## 每日修炼与突破
