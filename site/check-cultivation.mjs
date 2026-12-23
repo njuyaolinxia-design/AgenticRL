@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import {regions,trialPath} from './src/academy/world/regions.js';
+import {describe,finishTrial,clearWorld,storageKey} from './src/academy/world/progress.js';
+import {describeProgress} from './src/academy/progress.js';
+import {journal} from './src/academy/journal.js';
+import {trialQuestions} from './src/academy/trialQuestions.js';
+import {cultivation} from './src/academy/cultivation.js';
+import {localDay} from './src/academy/studyClock.js';
+import {learningKey,readLearning,parseLearning,recordAttempt,recordLab,recordTrialAnswer,resetLearning} from './src/academy/learning.js';
+
+const prompts=new Set();
+for(const region of regions){
+  const cases=trialQuestions[region.id];
+  assert.equal(cases.length,4);
+  for(const {prompt,choices,correct,reason,guide} of cases){
+    assert(!prompts.has(prompt));
+    prompts.add(prompt);
+    assert.equal(choices.length,3);
+    assert.equal(new Set(choices).size,3);
+    assert(Number.isInteger(correct)&&choices[correct]&&reason);
+    assert(guide.startsWith('/')&&!guide.startsWith('//'));
+  }
+}
+const entries=new Map();
+const localStorage={getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value),removeItem:key=>entries.delete(key)};
+globalThis.window={localStorage};
+const today=localDay();
+const plan=(day=today)=>{
+  const world=describe(entries.get(storageKey));
+  const saved=parseLearning(readLearning());
+  return cultivation(journal(saved,describeProgress('000000'),world),saved,world,day);
+};
+const fresh=plan();
+assert.deepEqual(fresh.goals.map(g=>g.task.id),['j1.0','j1','ferry.0']);
+assert.equal(fresh.goals[1].task.path,'/journey/1/#lab');
+assert.equal(fresh.today.count,0);
+assert.equal(fresh.due.length,0);
+assert(fresh.exams.every(e=>!e.ready&&e.path.includes('&move=1')));
+recordAttempt('term','kv',false);
+assert.equal(plan().today.count,0);
+assert.equal(plan().next.path,'/glossary/?test=kv#kv');
+assert.equal(plan().due.length,1);
+recordAttempt('term','kv',true);
+assert.equal(plan().upcoming.length,1);
+assert.equal(plan().next.path,'/docs/advanced/inference/#lab');
+assert.equal(plan(today+1).next.path,'/glossary/?test=kv#kv');
+assert.equal(plan(today+1).next.spaced,true);
+recordLab('inference');
+recordLab('j5');
+assert.equal(plan().today.lab,'labs.inference');
+assert.equal(plan().goals[1].task.id,'inference');
+assert.equal(plan().today.count,2);
+entries.set(storageKey,JSON.stringify({edition:3,scores:{kiln:3}}));
+assert.equal(plan().next.path,trialPath('kiln'));
+recordTrialAnswer('kiln',2,false);
+assert.equal(plan().next.path,trialPath('kiln')+'&focus=2');
+assert.equal(plan().due.length,0);
+finishTrial('kiln',2);
+assert.equal(plan().today.count,2);
+recordTrialAnswer('kiln',2,true);
+assert.equal(plan().weak.length,0);
+finishTrial('kiln',3);
+assert.equal(plan().today.count,3);
+assert.equal(plan().today.streak,1);
+assert.equal(plan().goals[2].task.id,'kiln');
+assert.equal(plan().goals[2].task.path,trialPath('kiln'));
+assert.equal(plan(today+1).today.count,0);
+assert.equal(plan(today+1).today.streak,1);
+assert.equal(plan(today+2).today.streak,0);
+assert.equal(plan().exams.find(e=>e.id==='kiln').best,3);
+resetLearning('journal');
+assert(!entries.has(learningKey));
+assert.equal(plan().today.total,0);
+assert.equal(plan().exams.find(e=>e.id==='kiln').best,3);
+clearWorld();
+assert(plan().exams.every(e=>!e.ready));
+
+// Existing practice outcomes cannot be assigned dates retroactively.
+entries.set(learningKey,JSON.stringify({terms:{kv:{first:true,last:true,attempts:1,correct:1}},labs:{s6:true}}));
+assert.equal(plan().today.count,0);
+assert.equal(plan().schedule.length,0);
+recordLab('s6');
+assert.equal(plan().today.lab,'labs.s6');
+recordAttempt('battle','ferry.0',true);
+assert.equal(plan().today.count,2);
+assert.equal(plan(today+1).goals[2].task.path,'/world/?realm=ferry&battle=1&move=1');
+clearWorld();
+assert.equal(plan().today.count,1);
+assert.equal(plan().due.length,0);
+delete globalThis.window;
+console.log('OK 32 道考题、每日三课、复习优先级、重练实验、指定错题、通关与重置');

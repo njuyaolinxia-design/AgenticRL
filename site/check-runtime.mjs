@@ -350,3 +350,47 @@ await withPage('journey/1/',async(w,doc,ready)=>{
   assert.equal(q('[data-group=quizzes] strong').textContent,'50%');
 });
 console.log('OK journal: experimental goal → quiz → specific retry → battle recommendation → term review');
+
+// A map win opens the exam. Only an independently passed exam can promote.
+const {trialQuestions}=await import('./src/academy/trialQuestions.js');
+await withPage('progress/',async(w,doc,ready)=>{
+  const q=s=>doc.querySelector(s);
+  const click=s=>{const item=q(s);assert(item&&!item.disabled,s);item.click();};
+  const score=()=>JSON.parse(w.localStorage.getItem(worldKey)).trials.ferry;
+  async function sit(fail){
+    const seen=new Set();
+    for(let i=0;i<3;i++){
+      await ready(()=>q('.wt-options button:not(:disabled)'));
+      const index=Number(q('.wd-trial [data-question]').dataset.question);
+      assert(!seen.has(index));
+      seen.add(index);
+      const pick=(trialQuestions.ferry[index].correct+Number(fail&&i===0))%3;
+      click('.wt-options button:nth-child('+(pick+1)+')');
+      if(i!==2){
+        await ready(()=>q('.wt-next'));
+        click('.wt-next');
+      }
+    }
+    await ready(()=>q('.wt-result[data-passed='+!fail+']'));
+    return [...seen][0];
+  }
+  await ready(()=>q('.ct-cards')&&q('.jr-offer .arl-btn')?.href.endsWith('realm=ferry&trial=1'));
+  click('[data-tab=trials]');
+  await ready(()=>q('[data-exam=ferry][data-ready=true]'));
+  assert(q('[data-exam=mill][data-ready=false]'));
+  click('[data-exam=ferry]');
+  const wrong=await sit(true);
+  assert.equal(score().best,2);
+  assert.equal(q('.wd-record strong').textContent,'凡人');
+  click('.wt-result .wd-actions a');
+  await ready(()=>q('.jr-offer .arl-btn')?.href.endsWith('trial=1&focus='+wrong));
+  click('.jr-offer .arl-btn');
+  assert.equal(await sit(false),wrong);
+  assert.equal(q('.wd-record strong').textContent,'炼气');
+  assert.equal(score().best,3);
+  click('.wt-result .wd-actions a');
+  await ready(()=>q('.ct-task[data-slot=battle][data-done=true]'));
+  assert.match(q('.ct-tabs [data-tab=trials]').textContent,/1\/8/);
+  assert.equal(q('[data-group=quizzes] strong').textContent,'待测');
+},{[worldKey]:JSON.stringify({edition:3,scores:{ferry:3}})});
+console.log('OK trial: unlocked exam, failure, focused retry, promotion and daily credit');

@@ -6,18 +6,22 @@ import river from '../../static/img/river.jpg';
 import Head from '@docusaurus/Head';
 import {lessons} from '../academy/lessons';
 import {course,Icon,Scene,numerals,Progress,useProgress} from '../academy/common';
+import {dailyStatus} from '../academy/studyClock';
+import {useToday} from '../academy/useToday';
 import {useLearning} from '../academy/useLearning';
 import Panorama from '../academy/Panorama';
 
 function JournalLink(){
-  const {terms,quizzes,battles,labs}=useLearning();
-  const answers=[terms,quizzes,battles].flatMap(group=>Object.values(group));
+  const {terms,quizzes,battles,trials,clock}=useLearning();
+  const today=useToday();
+  const daily=dailyStatus(clock,today);
+  const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
+  const answers=[terms,quizzes,battles,trials].flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
-  const practiced=answers.length+Object.keys(labs).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
-    <b>修炼手记</b>
-    <span>{missed?'还有 '+missed+' 项待复练，去看看卡在哪里':practiced?'已练 '+practiced+' 项，看看下一步练什么':'查术语、实验和答题记录，找到下一步练什么'}</span>
+    <b>修炼手记 · 今日 {daily.count}/3</b>
+    <span>{missed?missed+' 项待订正，回到错题再试一次':due?due+' 项到期，看看今天该复习什么':daily.count===3?'今日圆满 · 已连续修炼 '+daily.streak+' 天':'答一题，做实验，破一招。查看今日任务'}</span>
     <Icon name="arrow" size={19}/>
   </Link>;
 }
@@ -42,7 +46,6 @@ function Trail({levels,next,count}){
         </Link>
       </li>;
     })}</ol>
-    <JournalLink/>
   </section>;
 }
 
@@ -52,6 +55,7 @@ export default function Home(){
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
       <Panorama {...{river,levels,next,count,berth,started,recent}}/>
+      <div className="arl-wrap"><JournalLink/></div>
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>

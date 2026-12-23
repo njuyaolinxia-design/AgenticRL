@@ -1,0 +1,67 @@
+.wd-trial .wd-opponent {
+  background:radial-gradient(ellipse at 50% 32%,#d4a85a26,transparent 74%),var(--wd-card)
+}
+.wd-trial .wd-ring {display:flex;flex-direction:column;justify-content:center}
+.wd-trial .wd-ring>header {border-bottom:1px solid var(--wd-line);padding-bottom:7px}
+.wt-marks,.wt-verdict,.wt-options button {display:flex;align-items:center;gap:10px}
+.wt-marks {justify-content:center;font-size:14px;color:var(--wd-pine);font-weight:600}
+.wt-marks i,.wt-options b {
+  display:grid;place-items:center;border:1px solid var(--wd-line);border-radius:50%;
+  flex:none;width:28px;height:28px;font:600 15px/1 var(--serif);color:var(--wd-muted)
+}
+.wt-marks [data-hit] {animation:wd-stamp .32s ease-out both;color:var(--wd-card);border-color:transparent}
+.wt-marks [data-hit=true] {background:var(--wd-pine)}
+.wt-marks [data-hit=false] {background:var(--wd-red)}
+.wt-marks span {margin-left:4px}
+.wt-best {
+  text-align:center;font-size:14px;letter-spacing:.04em;color:var(--wd-gold);
+  border-top:1px solid var(--wd-line);padding-top:14px
+}
+.wt-rule {color:var(--wd-muted);font-size:14px;line-height:1.55}
+.wd-trial .wd-question {margin:12px 0 14px}
+.wt-options {display:grid;gap:10px}
+.wt-options button {
+  width:100%;min-height:54px;padding:12px 14px;text-align:left;line-height:1.55;
+  border:1px solid var(--wd-line);border-radius:7px;background:var(--wd-paper);color:var(--wd-ink)
+}
+.wt-options span {flex:1;overflow-wrap:anywhere;text-wrap:pretty}
+.wt-options [data-ok=true] {border-color:var(--wd-pine);background:var(--wd-wash);color:var(--wd-pine)}
+.wt-options [data-ok=false] {
+  border-color:var(--wd-red);color:var(--wd-red);
+  background:color-mix(in srgb,var(--wd-red) 6%,var(--wd-card))
+}
+.wt-options [data-ok] b {color:inherit;border-color:currentColor}
+.wt-verdict {gap:14px}
+.wd-trial .wt-verdict h3 {text-wrap:balance;font:700 clamp(19px,3.6cqi,23px)/1.45 var(--wd-script);color:var(--wd-pine)}
+.wt-verdict p {font-size:15px;color:var(--wd-muted)}
+.wt-verdict .wd-seal {animation:wd-stamp .45s ease-out}
+.wd-trial .wt-master {color:var(--wd-gold);margin-top:12px}
+.wt-master a {text-decoration:underline;text-underline-offset:4px}
+.wt-explain,.wt-miss {margin-top:12px;padding:12px 15px;border-radius:6px;line-height:1.7;font-size:15px}
+.wt-explain {background:var(--wd-wash)}
+.wt-explain b {color:var(--wd-pine)}
+.wt-miss {border:1px solid var(--wd-line);background:var(--wd-paper)}
+.wt-miss p {margin-top:4px}
+.wt-miss b {color:var(--wd-red)}
+.wt-miss .arl-link {font-size:14px;min-height:44px}
+.wt-result .wd-actions {margin-top:18px}
+.wt-result a.wd-btn:hover {text-decoration:none}
+@media(hover:hover) {
+  .wt-options button:enabled:hover {border-color:var(--wd-pine);background:var(--wd-wash)}
+}
+@media(max-width:740px) {
+  .wt-marks {justify-content:flex-start;margin-top:4px;gap:6px}
+  .wt-marks i {width:22px;height:22px;font-size:13px}
+  .wt-best {display:none}
+}
+@media(max-width:440px) {
+  .wd-trial .wd-opponent {padding:10px 12px}
+  .wd-trial .wd-foe {gap:10px}
+  .wd-trial .wd-spirit {width:64px}
+  .wt-marks span {font-size:13px;white-space:nowrap}
+  .wd-trial .wd-ring h2 {font-size:18px}
+  .wt-options button {gap:8px;padding:10px}
+  .wt-options b {width:24px;height:24px;font-size:14px}
+  .wt-miss,.wt-explain {padding:11px}
+  .wt-result .wd-btn {font-size:14px;padding:9px}
+}

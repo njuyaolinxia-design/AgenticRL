@@ -1,9 +1,10 @@
+import StudyResult from '../StudyResult';
 import React, {useState, useEffect, useRef} from 'react';
 import Link from '@docusaurus/Link';
 import {Icon, numerals} from '../common';
 import {recordAttempt} from '../learning.js';
 import {useLearning} from '../useLearning.js';
-import {byId, clues, supports, regions, nextRank, openingRound} from './regions.js';
+import {byId, clues, supports, regions, nextRank, openingRound, trialPath} from './regions.js';
 import {defeat, hasStar} from './progress.js';
 import {Guardian, Seal, Star} from './Atlas';
 import Ferry from './Ferry.jsx';
@@ -29,21 +30,22 @@ function MoveRecord({moveId}) {
   const record = battles[moveId];
   return <div className="wd-move-record">
     {record&&<span>本招答对 {record.correct} / {record.attempts} 次</span>}
+    <StudyResult item={'battles.'+moveId}/>
     <Link className="arl-link wd-journal" to="/progress/">修炼手记<Icon name="arrow" size={15}/></Link>
   </div>;
 }
 
 function Prize({region, result, next, choose, exit, progress}) {
-  const seals=progress.relics.length;
-  const goal=nextRank(seals);
+  const seals=progress.passed.length;
+  const goal=nextRank(seals,progress.floor);
   return <div className="wd-prize">
     <div><Seal region={region}/>
       <div><h3>{result.repeat?'再战告捷 · ':result.inherited?'旧印进阶 · ':'获得法宝 · '}{region.reward}</h3>
-        {result.level&&<strong>境界提升 · {result.level}</strong>}</div>
+        <strong>{progress.passed.includes(region.id)?'已获道印，可重考':'已解锁本境突破考核'}</strong></div>
     </div>
     <div className="wd-ascension">
-      <div><b>{progress.level} · {seals} / {regions.length} 印</b>
-        <span>{goal?'再得 '+goal.need+' 枚新印，晋入'+goal.name:'已达最高境界'} </span></div>
+      <div><b>{progress.level} · {seals} / {regions.length} 道印</b>
+        <span>{goal?'再得 '+goal.need+' 枚道印，晋入'+goal.name:'已达最高境界'} </span></div>
       <div aria-hidden="true">{regions.map((r,i)=><i key={r.id} data-lit={i<seals}/>)}</div>
     </div>
     <p><b>法宝用法</b>　{region.power}</p>
@@ -51,8 +53,9 @@ function Prize({region, result, next, choose, exit, progress}) {
     {region.id==='peak'&&<PeakReport/>}
     {!next&&<p>八印齐聚，山河尽览！去问道峰的随行课，用一次可复验的工程实验检验所学。</p>}
     <div className="wd-actions">
+      <Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>
       <button type="button" className="wd-btn" onClick={exit}>返回地图</button>
-      <button type="button" className="wd-btn wd-primary" onClick={()=>choose(next||'peak')}>
+      <button type="button" className="wd-btn" onClick={()=>choose(next||'peak')}>
         {next?'前往'+byId(next).place:'查看问道峰'}<Icon name="arrow" size={17}/>
       </button>
     </div>

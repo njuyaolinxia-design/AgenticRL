@@ -75,13 +75,15 @@ export const regions=[
   },
 ];
 
-export const rank=seals=>['凡人','炼气','筑基','结丹','结丹','元婴','元婴','化神','问道'][seals];
+// Former editions automatically granted a rank on collecting seals.
+export const oldRank=seals=>['凡人','炼气','筑基','结丹','结丹','元婴','元婴','化神','问道'][seals];
+export const ranks=['凡人','炼气','筑基','结丹','元婴','化神','返虚','问道','大师'];
+export const rank=count=>ranks[count];
+export const trialPath=id=>'/world/?realm='+id+'&trial=1';
 
-export function nextRank(count) {
-  for(let n=count+1;n<=regions.length;n++){
-    if(rank(n)!==rank(count))return {name:rank(n),need:n-count};
-  }
-  return null;
+export function nextRank(count,floor=0) {
+  const n=Math.max(count,floor)+1;
+  return n<=regions.length?{name:rank(n),need:n-count}:null;
 }
 
 // All rounds remain playable out of order, even without the optional seals.

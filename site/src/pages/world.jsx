@@ -9,18 +9,23 @@ import {regions, byId, nextRank, totalMoves} from '../academy/world/regions';
 import {describe, subscribe, serverSnapshot, snapshot, visit, clearWorld, isTemporary} from '../academy/world/progress';
 import {Atlas, Seal, Star, Study} from '../academy/world/Atlas';
 import Battle from '../academy/world/Battle';
+import Trial from '../academy/world/Trial';
+import {useLearning} from '../academy/useLearning';
+import {useToday} from '../academy/useToday';
+import {dailyStatus} from '../academy/studyClock';
 import {PeakReport} from '../academy/world/Peak.jsx';
 import '../academy/world/world.css';
 
 function Bag({progress, close, choose, reset}) {
   const {relics, scores, level} = progress;
   const [confirm, ask] = useState(false);
-  const until = nextRank(relics.length);
+  const until = nextRank(progress.passed.length,progress.floor);
   return <Dialog title="法宝囊" onClose={close}>
     <div className="wd-bag">
       <h2>法宝囊 · {level}</h2>
-      <p>{until?'再收集 '+until.need+' 枚不同的法印，晋入'+until.name+'。':progress.next?'八印齐聚，还有 '+(totalMoves-progress.solved)+' 招可以补练。':'八境通关，已集齐全部法印。'}
-        境界记录地图探索进度，重玩保留最高进度。</p>
+      <p>通关得法宝，突破得道印。已获 {progress.passed.length} / 8 枚道印。{until?'再得 '+until.need+' 枚道印，晋入'+until.name+'。':'八境突破，已成大师。'}</p>
+      {progress.floor>progress.passed.length&&<p>原有境界已保留，旧版法印可继续使用。</p>}
+      <Link className="arl-link wd-journal" to="/progress/?view=trials#training" onClick={close}>查看八境突破考核 <Icon name="arrow" size={16}/></Link>
       <p className="wd-star"><Star/> 一击破招 {progress.perfect} / {totalMoves}　每招首次出手答对就能点星，重玩可补。</p>
       <Link className="arl-link wd-journal" to="/progress/" onClick={close}>
         <Icon name="book" size={16}/>修炼手记 · 查看薄弱点与下一步<Icon name="arrow" size={16}/>
@@ -30,11 +35,11 @@ function Bag({progress, close, choose, reset}) {
         const earned = relics.includes(r.id);
         return <button type="button" key={r.id} onClick={()=>choose(r.id)} data-earned={earned}>
           <Seal region={r}/><span><b>{r.reward} · {r.place}{progress.inherited.includes(r.id)?' · 待补练':''}</b>
-            <small>{earned?r.power:'已破 '+scores[r.id]+' / '+r.moves.length+' 招，首胜获得'}</small></span>
+            <small>{earned?(progress.passed.includes(r.id)?'已得道印 · ':progress.inherited.includes(r.id)?'待补招 · ':'可考核 · ')+r.power:'已破 '+scores[r.id]+' / '+r.moves.length+' 招，首胜获得'}</small></span>
           <Icon name="arrow" size={17}/>
         </button>;
       })}
-      {confirm?<div><p>清空本浏览器的八境进度、法宝和手记中的八境对战记录？书院六关及印谱会保留。</p>
+      {confirm?<div><p>清空本浏览器的八境进度、法宝、突破道印和手记中的八境对战记录及今日战绩？书院六关及印谱会保留。</p>
         <div className="wd-actions">
           <button type="button" className="wd-btn" onClick={()=>ask(false)}>取消</button>
           <button type="button" className="wd-btn" onClick={reset}>确认清空八境</button>
@@ -53,7 +58,13 @@ export default function World() {
   const params = new URLSearchParams(useIsBrowser()?search:'');
   const requested = byId(params.get('realm'));
   const region = requested || byId(progress.at);
-  const playing = requested && params.get('battle')==='1';
+  const asked=requested&&params.get('trial')==='1';
+  const testing=asked&&progress.scores[region.id]===region.moves.length;
+  const focus=params.get('focus');
+  const focusQuestion=/^[0-3]$/.test(focus)?Number(focus):undefined;
+  const playing = !asked&&requested && params.get('battle')==='1';
+  const {clock:study,temporary}=useLearning();
+  const daily=dailyStatus(study,useToday());
   const requestedMove = params.get('move');
   const [clock,setClock]=useState('auto');
   const [overlay, setOverlay] = useState('');
@@ -94,14 +105,20 @@ export default function World() {
           </button>
         </div>
       </header>
-      {temp&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
+      {!testing&&!playing&&<nav className="wd-duty" aria-label="今日修炼">
+        <Link to="/progress/#training"><Icon name="sun" size={16}/> 今日修炼 {daily.count}/3</Link>
+        <Link to="/progress/?view=trials#training"><Icon name="seal" size={16}/> 突破考核 {progress.passed.length}/8 <Icon name="arrow" size={15}/></Link>
+      </nav>}
+      {asked&&!testing&&<p className="wd-lock" role="status">先在{region.place}破完 {region.moves.length} 招，再来挑战突破考核。还差 {region.moves.length-progress.scores[region.id]} 招。</p>}
+      {(temp||temporary)&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
       {overlay==='unavailable'&&<p role="status">当前设备无法开启 3D 行舟，仍可在山河图上挑战八境。</p>}
-      {playing?<Battle key={search} replay={params.get('replay')==='1'} {...{region,progress,requestedMove}}
+      {testing?<Trial key={search} {...{region,progress,focusQuestion}} onExit={()=>select(region.id)} onSelect={select}/>:
+        playing?<Battle key={search} replay={params.get('replay')==='1'} {...{region,progress,requestedMove}}
         advanceReview={requestedMove!==null&&params.get('replay')!=='1'?advanceReview:null} choose={select} exit={exit}/>:
         <Atlas {...{region,progress,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
-      {!playing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
+      {!playing&&!testing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
       <Study region={region}/>
-      {!temp&&<div className="wd-foot">破招进度与出手结果保存在本浏览器。<Link to="/progress/">去修炼手记看下一步 →</Link></div>}
+      {!temp&&!temporary&&<div className="wd-foot">破招进度与出手结果保存在本浏览器。<Link to="/progress/">去修炼手记看下一步 →</Link></div>}
       {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{position.current=null;clearWorld();select('ferry');}}/>}
       {overlay==='voyage'&&<Voyage initial={1} levels={levels} onClose={close} onFailure={()=>setOverlay('unavailable')}/>}
     </main>

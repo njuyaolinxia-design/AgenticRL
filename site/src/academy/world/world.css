@@ -305,3 +305,20 @@
   .wd-world .wd-foe .wd-spirit:after {display:none}
   .wd-world *,.wd-world *:before,.wd-world *:after {animation:none!important;transition:none!important}
 }
+
+.wd-duty{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:space-between;border-block:1px solid var(--line);margin:-4px 0 12px}
+.wd-duty a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15px;font-weight:600}
+.wd-duty a+ a{color:var(--wd-gold)}
+.wd-world .wd-lock{padding:10px 14px;margin:10px auto;background:var(--wash);border-left:3px solid var(--wd-gold)}
+.wd-world .wd-challenge{flex-wrap:wrap;text-decoration:none}
+.wd-poster .wd-challenge{width:100%;margin-top:8px}
+.wd-poster .wd-challenge+.wd-start{margin-top:8px}
+.wd-world .wd-prize .wd-actions{flex-wrap:wrap}
+@media(max-width:420px){
+ .wd-duty{gap:3px}
+ .wd-duty a{font-size:14px;gap:4px}
+}
+@media(max-width:960px){
+  .wd-poster .wd-challenge{grid-column:1/-1;margin-top:0}
+  .wd-poster .wd-challenge+.wd-start{margin-top:0}
+}

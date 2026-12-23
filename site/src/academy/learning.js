@@ -1,7 +1,8 @@
+import {logStudy,readClock,resetClock} from './studyClock.js';
 // Each scored activity has one bounded record. Never infer answers from a
 // page visit, a lantern or a replayable world star. Only counts and outcomes are stored locally.
 export const learningKey='arl.learning.v1';
-const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles']]);
+const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
 const listeners=new Set();
 let memory='', temporary=false;
@@ -27,7 +28,7 @@ export function subscribeLearning(fn){
 }
 
 export function parseLearning(raw){
-  const state={terms:{},quizzes:{},battles:{},labs:{},latest:null};
+  const state={terms:{},quizzes:{},battles:{},trials:{},labs:{},latest:null,clock:readClock()};
   let value;
   try{value=raw&&JSON.parse(raw);}catch{return state;}
   if(!value||typeof value!=='object')return state;
@@ -43,12 +44,16 @@ export function parseLearning(raw){
     }
   }
   for(const [id,done] of Object.entries(value.labs||{}))if(validId(id)&&done===true)state.labs[id]=true;
+  state.clock=readClock(value.clock);
   const {group,id}=value.latest||{};
-  if(Object.hasOwn(state,group)&&validId(id)&&state[group]?.[id])state.latest={group,id};
+  if(group!=='clock'&&Object.hasOwn(state,group)&&validId(id)&&state[group]?.[id])state.latest={group,id};
   return state;
 }
 function commit(state){
-  const next=Object.keys(state).some(key=>key!=='latest'&&Object.keys(state[key]).length)?JSON.stringify(state):'';
+  const {clock}=state;
+  const any=clock.days.length||clock.archive||Object.keys(clock.reviews).length||
+    ['terms','quizzes','battles','trials','labs'].some(key=>Object.keys(state[key]).length);
+  const next=any?JSON.stringify(state):'';
   if(next===memory)return;
   memory=next;
   if(!temporary){
@@ -66,14 +71,27 @@ export function recordAttempt(kind,id,ok){
   const old=state[group][id];
   state[group][id]={attempts:(old?.attempts||0)+1,correct:(old?.correct||0)+Number(ok),first:old?.first??ok,last:ok};
   state.latest={group,id};
+  if(kind!=='trial')state.clock=logStudy(state.clock,group,id,ok);
   commit(state);
 }
 export function recordLab(id){
   if(!validId(id))return;
   const state=parseLearning(readLearning());
-  if(state.labs[id])return;
+  const previous=state.clock;
+  state.clock=logStudy(previous,'labs',id,true);
+  if(state.labs[id]&&JSON.stringify(previous)===JSON.stringify(state.clock))return;
   state.labs[id]=true;
   state.latest={group:'labs',id};
+  commit(state);
+}
+// Trial questions are scored separately. A single correct choice does
+// not complete the combat objective; only a full round earns that credit.
+export function recordTrialAnswer(region,index,ok){
+  if(Number.isInteger(index)&&index>=0&&index<4)recordAttempt('trial',region+'.'+index,ok);
+}
+export function recordTrialPass(region){
+  const state=parseLearning(readLearning());
+  state.clock=logStudy(state.clock,'trials',region,true);
   commit(state);
 }
 export function resetLearning(scope){
@@ -81,9 +99,10 @@ export function resetLearning(scope){
   if(scope==='journey'){
     for(const id of Object.keys(state.quizzes))if(/^j[1-6]\./.test(id))delete state.quizzes[id];
     for(const id of Object.keys(state.labs))if(/^j[1-6]$/.test(id))delete state.labs[id];
-  }else if(scope==='world')state.battles={};
+  }else if(scope==='world'){state.battles={};state.trials={};}
   else if(scope==='journal'){commit(parseLearning(''));return;}
   else return;
+  state.clock=resetClock(state.clock,scope);
   if(state.latest&&!state[state.latest.group][state.latest.id])state.latest=null;
   commit(state);
 }

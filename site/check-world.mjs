@@ -5,7 +5,7 @@ import {domains} from './src/academy/domains.js';
 import {lessons} from './src/academy/lessons.js';
 import {systems} from './src/academy/systems.js';
 import {advanced} from './src/academy/tracks.js';
-import {regions, route, byId, rank, totalMoves, clues, supports} from './src/academy/world/regions.js';
+import {regions, route, byId, rank, oldRank, nextRank, totalMoves, clues, supports} from './src/academy/world/regions.js';
 import * as store from './src/academy/world/progress.js';
 import './src/academy/world/tests-navigation.mjs';
 import './src/academy/world/tests-ferry.mjs';
@@ -119,7 +119,16 @@ tab.localStorage = storage;
 const prior = Object.getOwnPropertyDescriptor(globalThis, 'window');
 const change = key => tab.dispatchEvent(Object.assign(new Event('storage'), {key}));
 const current = () => describe(store.snapshot());
-const levels = ['凡人','炼气','筑基','结丹','结丹','元婴','元婴','化神','问道'];
+const levels = ['凡人','炼气','筑基','结丹','元婴','化神','返虚','问道','大师'];
+const legacyLevels = ['凡人','炼气','筑基','结丹','结丹','元婴','元婴','化神','问道'];
+for(const [n,level] of legacyLevels.entries()){
+  const scores=Object.fromEntries(route.slice(0,n).map(id=>[id,byId(id).moves.length]));
+  const prior=describe(JSON.stringify({edition:2,scores}));
+  assert.equal(prior.level,level);
+  assert.equal(oldRank(n),level);
+  assert.deepEqual(prior.passed,[]);
+  assert.equal(nextRank(0,prior.floor).name,levels[prior.floor+1]);
+}
 try {
   Object.defineProperty(globalThis, 'window', {value:tab, configurable:true});
   assert.deepEqual(current(), blank);
@@ -138,15 +147,15 @@ try {
     for (const round of byId(id).moves.keys()) {
       const before = current();
       const completed = i + Number(round + 1 === byId(id).moves.length);
-      const level = levels[completed];
-      assert.deepEqual(store.defeat(id, round), {level:level === before.level ? null : level});
+      assert.equal(store.finishTrial(id,3),null,'cannot sit a locked exam');
+      assert.deepEqual(store.defeat(id, round), {level:null});
       const after = current();
       assert.equal(after.solved, ++total);
       assert.equal(after.perfect, 0);
       assert.deepEqual(after.inherited, []);
-      assert.equal(JSON.parse(entries.get(storageKey)).edition, 2);
-      assert.equal(after.level, rank(completed));
-      assert.equal(after.level, level);
+      assert.equal(JSON.parse(entries.get(storageKey)).edition, 3);
+      assert.equal(after.level, before.level);
+      assert.equal(after.level, levels[i]);
       assert.equal(after.next, route[completed]);
       assert.equal(after.at, after.next || 'peak');
       assert.deepEqual(new Set(after.relics), new Set(route.slice(0, completed)));
@@ -155,7 +164,18 @@ try {
       assert.equal(updates.length, count);
       assert.deepEqual(current(), after);
     }
+    for(const bad of [4,-1,2.5,'3',false])assert.equal(store.finishTrial(id,bad),null);
+    assert.deepEqual(store.finishTrial(id,2),{first:false,passed:false,previous:levels[i],level:levels[i]});
+    assert.deepEqual(current().trials[id],{attempts:1,best:2});
+    assert.deepEqual(store.finishTrial(id,3),{first:true,passed:true,previous:levels[i],level:levels[i+1]});
+    assert.equal(current().level,rank(i+1));
+    assert.equal(current().passed.length,i+1);
+    assert.equal(store.finishTrial(id,3).first,false);
+    assert.equal(store.finishTrial(id,0).level,levels[i+1]);
+    assert.deepEqual(current().trials[id],{attempts:4,best:3});
+    assert.deepEqual(new Set(current().passed),new Set(route.slice(0,i+1)));
   }
+  assert.equal(current().level,'大师');
   assert.equal(total, totalMoves);
 
   // Revisit each round in reverse. A first clean replay adds only the missing
@@ -189,6 +209,9 @@ try {
   store.visit('lake');
   assert.equal(current().at,'lake');
   assert.deepEqual(current().inherited,expanded);
+  assert.equal(store.finishTrial('lake',3),null);
+  assert.equal(store.finishTrial('ferry',3).level,'问道');
+  assert.equal(current().passed.length,1);
   assert.deepEqual(store.defeat('ferry',1,true),{repeat:true});
   assert.equal(current().at,'lake');
   assert.equal(current().perfect,1);

@@ -1,3 +1,4 @@
+import StudyResult from './StudyResult';
 import React,{useEffect,useState,useRef} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import explainSections from '../components/explainSections';
@@ -110,6 +111,7 @@ function Quiz({lesson:l}){
    <div className="quiz-track">
      <span>{!record?'本题待测':record.last?(record.correct===record.attempts?'本题已答对':'本题已订正'):'本题待复练'}
        {record&&' · '+record.attempts+' 次作答，答对 '+record.correct+' 次'}</span>
+     {picked&&<StudyResult item={'quizzes.'+key}/>}
      <Link to="/progress/">修炼手记 <Icon name="arrow" size={16}/></Link>
    </div>
    {volatile&&<p className="arl-note">浏览器无法写入本地存储。仍可继续闯关，刷新后进度可能丢失。</p>}

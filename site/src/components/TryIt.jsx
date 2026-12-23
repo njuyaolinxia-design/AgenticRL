@@ -1,3 +1,4 @@
+import StudyResult from '../academy/StudyResult';
 import React, {useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
@@ -29,6 +30,7 @@ export default function TryIt({kind}){
     <strong>{title}</strong><p>{hint}</p>
     <div>{options.map(([label],i)=><button type="button" key={label} aria-pressed={choice===i} onClick={()=>choose(i)}>{label}</button>)}</div>
     <p role="status">{choice===null?'选一个答案，查看解释。':options[choice][1]}</p>
+    {choice!==null&&<StudyResult item={'quizzes.'+kind}/>}
     <small>{passed?'已答对。可继续比较其他选项，不重复计分。':'作答会记入手记，答错可再选。'} <Link to="/progress/">查看修炼手记 →</Link></small>
   </section>
 }

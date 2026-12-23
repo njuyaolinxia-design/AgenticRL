@@ -2,6 +2,10 @@ import React,{useRef,useState,useSyncExternalStore} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import {useHistory,useLocation} from '@docusaurus/router';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import {cultivation} from '../academy/cultivation';
+import Training from '../academy/Training';
+import {useToday} from '../academy/useToday';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {Icon,useProgress} from '../academy/common';
 import {useLearning} from '../academy/useLearning';
@@ -21,7 +25,7 @@ function Portrait({region}){
 function Offer({next,weak}){
   const region=byId(next.topic);
   return <section className="jr-offer" aria-labelledby="jr-goal">
-    <div className="arl-kicker">{weak.length?'优先复练':'下一步修炼'}<em/>{region.skill}</div>
+    <div className="arl-kicker">{weak.length?'优先复练':next.spaced?'间隔复习':next.group==='trials'?'突破在即':'下一步修炼'}<em/>{region.skill}</div>
     <h2 id="jr-goal">{next.title}</h2>
     <p>{next.reason}</p>
     <div className="jr-actions">
@@ -31,6 +35,7 @@ function Offer({next,weak}){
   </section>;
 }
 
+const trainingViews=['daily','review','trials'];
 const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
   terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式'};
 function Metrics({data,world,view,select}){
@@ -59,7 +64,8 @@ function Checklist({items}){
       '首答'+(record.first?'正确':'有误')+' · 共答对 '+record.correct+' / '+record.attempts+' 次':
       locked?(group==='battles'?'先通过上一招':'先答对第一题'):t.cleared?'保留过关记录，复练可补测':'';
     const body=<>
-      <div><small>{kinds[group]} · {byId(t.topic).skill}</small><b>{t.title}</b>
+      <div><small>{kinds[group]||'考核'} · {byId(t.topic).skill}</small><b>{t.title}</b>
+        {t.prompt&&<span>{t.prompt}</span>}
         {description&&<span>{description}</span>}
         {wrong&&<span className="jr-hint">{t.hint}</span>}
       </div>
@@ -105,7 +111,7 @@ function Review({data,world,view,select,heading}){
   const stats=['terms','quizzes','battles'].includes(view)&&accuracy(items);
   const info={
     all:'展开一个主题，查看对应的术语、实验、题目和招式。进度条按已完成的练习计数。',
-    weak:'最近一次答错的项目在这里。先练错得多的，订正后会自动移出。',
+    weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
     fixed:'这些题曾答错，最近一次已答对。隔一段时间换个思路再做一次。',
     todo:'还没完成的练习。按关卡顺序解锁的题目和招式会标明前置步骤。',
     labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
@@ -134,7 +140,7 @@ function Review({data,world,view,select,heading}){
   </section>;
 }
 
-function Storage({data,temporary}){
+function Storage({saved,temporary}){
   const [confirm,ask]=useState(false);
   return <details className="jr-storage">
     <summary>记录规则与本机存档</summary>
@@ -142,13 +148,15 @@ function Storage({data,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空术语、实验、课程和对战的作答明细？灯火、停靠位置、八境破招和法宝会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!data.all.some(t=>t.record)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){
+  useBrokenLinks().collectAnchor('training');
+  const day=useToday();
   const history=useHistory();
   const {pathname,search}=useLocation();
   const browser=useIsBrowser();
@@ -158,10 +166,12 @@ export default function Journal(){
   const course=useProgress();
   const world=describe(useSyncExternalStore(subscribe,snapshot,serverSnapshot));
   const saved=useLearning();
-  const data=journal(saved,course,world);
+  const base=journal(saved,course,world);
+  const plan=cultivation(base,saved,world,day);
+  const data={...base,weak:plan.weak,fixed:plan.fixed,next:plan.next};
   const temporary=browser&&(saved.temporary||course.volatile||isTemporary());
   function select(key,scroll=false){
-    history.replace({pathname,search:key==='all'?'':'?view='+key});
+    history.replace({pathname,search:key==='all'?'':'?view='+key,hash:trainingViews.includes(key)?'#training':''});
     if(scroll)requestAnimationFrame(()=>{
       heading.current?.focus({preventScroll:true});
       heading.current?.closest('section')?.scrollIntoView({block:'start'});
@@ -174,9 +184,10 @@ export default function Journal(){
       </header>
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
       <Offer next={data.next} weak={data.weak}/>
+      <Training {...{world,plan,select}} view={requested}/>
       <Metrics {...{data,world,view,select}}/>
       <Review {...{data,world,view,select,heading}}/>
-      <Storage {...{data,temporary}}/>
+      <Storage {...{saved,temporary}}/>
     </main>
   </Layout>;
 }

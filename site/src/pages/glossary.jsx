@@ -1,3 +1,5 @@
+import {useToday} from '../academy/useToday';
+import StudyResult from '../academy/StudyResult';
 import React,{useState,useEffect,useRef} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -15,9 +17,9 @@ const searchable=Object.fromEntries(Object.values(glossary).map(t=>[t.id,
   [t.label,t.english,t.aliases,t.id,t.definition,t.example].map(normalize)]));
 const ids=Object.keys(glossary);
 
-function Entry({term:t,score,start}){
+function Entry({term:t,score,start,due}){
   useBrokenLinks().collectAnchor(t.id);
-  const action=score?(score.last?'已答对':'待复练'):'测一测';
+  const action=due?'今日复习':score?(score.last?'已答对':'待复练'):'测一测';
   return <article className="lex-entry" id={t.id}>
     <header>
       <h3><a href={'#'+t.id}>{t.label}</a> <span lang="en">{t.english}</span></h3>
@@ -54,6 +56,7 @@ function Test({id,next,start,close,temporary}){
       <div role="status">{answered&&<p data-ok={ok}>
         <strong>{ok?'答对了。':'再想想。'}</strong>{q.reason}
       </p>}</div>
+      {answered&&<StudyResult item={'terms.'+id}/>}
       {answered&&<div className="lex-actions">
         {!ok?<button type="button" className="arl-btn" onClick={()=>{pick(null);heading.current?.focus();}}>再试一次</button>
           :next?<button type="button" className="arl-btn" onClick={()=>start(next)}>下一词 · {glossary[next].label}</button>
@@ -70,7 +73,8 @@ export default function Glossary(){
   const [search,setSearch]=useState('');
   const [group,setGroup]=useState('');
   const [test,start]=useState('');
-  const {terms,temporary}=useLearning();
+  const {terms,temporary,clock}=useLearning();
+  const day=useToday();
   const {pathname,search:params,hash}=useLocation();
   const history=useHistory();
   const direct=new URLSearchParams(params).get('test');
@@ -82,7 +86,10 @@ export default function Glossary(){
   const count=visible.flat().length;
   const mastered=ids.filter(id=>terms[id]?.last).length;
   const weak=ids.filter(id=>terms[id]?.last===false);
-  const pending=weak.concat(ids.filter(id=>!terms[id]));
+  const dueDay=id=>clock.reviews['terms.'+id]?.due;
+  const due=ids.filter(id=>terms[id]?.last&&dueDay(id)<=day).sort((a,b)=>dueDay(a)-dueDay(b));
+  const unseen=ids.filter(id=>!terms[id]);
+  const pending=weak.concat(due,unseen);
   // Stay within the current search or topic when advancing to another word.
   const next=pending.find(id=>id!==test&&visible.some(list=>list.includes(glossary[id])));
   function reset(){setGroup('');setSearch('');field.current?.focus();}
@@ -116,10 +123,10 @@ export default function Glossary(){
       <div className="arl-wrap lex-body">
         <section className="lex-training" aria-label="术语小测">
           <div><strong>术语小测　{mastered} / {ids.length} 已答对</strong>
-            <span>待复练 {weak.length} 个 · 未测 {pending.length-weak.length} 个</span>
+            <span>待复练 {weak.length} 个 · 到期 {due.length} 个 · 未测 {unseen.length} 个</span>
           </div>
           {pending.length>0&&<button type="button" className="arl-btn" aria-haspopup="dialog"
-            onClick={()=>{setGroup('');setSearch('');start(pending[0]);}}>{weak.length?'复练':'试试'} · {glossary[pending[0]].label}</button>}
+            onClick={()=>{setGroup('');setSearch('');start(pending[0]);}}>{weak.length?'复练':due.length?'复习':'试试'} · {glossary[pending[0]].label}</button>}
           <Link to="/progress/">修炼手记 <Icon name="arrow" size={16}/></Link>
         </section>
         <div className="lex-tools" role="search" aria-label="查术语">
@@ -141,7 +148,7 @@ export default function Glossary(){
         {count===0&&<p className="map-start">试试更短的关键词。想查「KV Cache 占多少显存」，可以只搜「KV」。</p>}
         {sections.map((s,i)=>visible[i].length>0&&<section key={s.title} className="lex-section">
           <h2><span>{numerals[i+1]}</span>{s.title}</h2>
-          <div>{visible[i].map(t=><Entry key={t.id} term={t} score={terms[t.id]} start={start}/>)}</div>
+          <div>{visible[i].map(t=><Entry key={t.id} term={t} score={terms[t.id]} due={due.includes(t.id)} start={start}/>)}</div>
         </section>)}
       </div>
       {test&&<Test key={test} {...{id:test,next,start,close,temporary}}/>}

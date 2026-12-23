@@ -1,5 +1,5 @@
-import {resetLearning} from '../learning.js';
-import {byId, regions, route, rank} from './regions.js';
+import {resetLearning,recordTrialPass} from '../learning.js';
+import {byId, regions, route, rank, oldRank, ranks} from './regions.js';
 
 // Retain the original storage key. In the first edition five realms ended
 // after two moves. Keep the seal, but never grant credit for an unseen move.
@@ -32,7 +32,21 @@ export function describe(raw) {
   const pending = id => scores[id] < byId(id).moves.length;
   const next = route.find(pending);
   const at = byId(saved?.at) && pending(saved.at) ? saved.at : next || 'peak';
-  return {scores, stars, perfect, inherited, relics, solved, next, at, level: rank(relics.length)};
+  const trials={}, passed=[];
+  for(const {id,moves} of regions){
+    const data=saved?.edition===3&&scores[id]===moves.length?saved?.trials?.[id]:null;
+    const valid=Number.isSafeInteger(data?.attempts)&&data.attempts>0&&
+      Number.isInteger(data.best)&&data.best>=0&&data.best<=3;
+    trials[id]=valid?{attempts:data.attempts,best:data.best}:{attempts:0,best:0};
+    if(trials[id].best===3)passed.push(id);
+  }
+  // Never infer an exam pass from a map win. Freeze an old player's title on
+  // the first write. New seals unlock exams, which now advance the title.
+  const previous=ranks.indexOf(oldRank(relics.length));
+  const floor=saved?.edition!==3?previous:
+    Number.isInteger(saved.floor)&&saved.floor>=0&&saved.floor<=previous?saved.floor:0;
+  const level=rank(Math.max(floor,passed.length));
+  return {scores,stars,perfect,inherited,relics,solved,next,at,level,trials,passed,floor};
 }
 
 let memory = '';
@@ -71,8 +85,8 @@ function save(value) {
 }
 export function clearWorld() { resetLearning('world'); save(''); }
 
-function persist({scores, stars, inherited}, at) {
-  save(JSON.stringify({edition:2, scores, stars, inherited, at}));
+function persist({scores, stars, inherited, trials, floor}, at) {
+  save(JSON.stringify({edition:3, scores, stars, inherited, at, trials, floor}));
 }
 
 export function visit(id) {
@@ -85,7 +99,7 @@ export function visit(id) {
 export function defeat(id, round, clean = false) {
   const state = describe(snapshot());
   const region = byId(id);
-  const {scores, stars, relics, level} = state;
+  const {scores, stars, relics} = state;
   if (!region || !Number.isInteger(round) || round < 0 ||
       round >= region.moves.length || round > scores[id]) return {repeat:true};
   const replay = round < scores[id];
@@ -96,6 +110,18 @@ export function defeat(id, round, clean = false) {
   persist(state, replay ? state.at : id);
   if (replay) return {repeat:true};
   if (relics.includes(id)) return {inherited:true};
-  const result = describe(memory);
-  return {level: result.level === level ? null : result.level};
+  return {level:null};
+}
+
+export function finishTrial(id,score){
+  const state=describe(snapshot());
+  const r=byId(id);
+  if(!r||state.scores[id]!==r.moves.length||!Number.isInteger(score)||score<0||score>3)return null;
+  const trial=state.trials[id];
+  const passed=score===3,first=passed&&trial.best!==3;
+  trial.attempts++;
+  trial.best=Math.max(score,trial.best);
+  persist(state,state.at);
+  if(passed)recordTrialPass(id);
+  return {first,passed,previous:state.level,level:describe(memory).level};
 }

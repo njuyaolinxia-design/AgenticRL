@@ -8,7 +8,7 @@ import {domains} from '../domains';
 import {lessons} from '../lessons';
 import {stages, systemPath} from '../path';
 import {advanced, advancedPath} from '../tracks';
-import {regions, byId, route, supports} from './regions.js';
+import {regions, byId, route, supports, trialPath} from './regions.js';
 
 export function Star(){
   return <svg className="wd-spark" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
@@ -53,7 +53,10 @@ export function Atlas({region, progress, select, start, sail, clock, setClock, t
           {equipped.length>0&&<>可用 · {equipped.map(id=>byId(id).reward).join('、')}　</>}
           {count>0&&<span className="wd-star"><Star/> 一击破招 {perfect}/{region.moves.length}</span>}
         </div>}
-        <button type="button" className="wd-btn wd-primary wd-start" onClick={()=>start(region.id)}>
+        {done&&<Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>
+          <Icon name="seal" size={17}/>{progress.passed.includes(region.id)?'已突破 · 再考一次':'挑战突破考核'}<Icon name="arrow" size={17}/>
+        </Link>}
+        <button type="button" className={'wd-btn wd-start'+(done?'':' wd-primary')} onClick={()=>start(region.id)}>
           {done?'再战':count?'继续第'+numerals[count+1]+'招':'挑战'+region.spirit}<Icon name="arrow"/>
         </button>
         {count>0&&!done&&<button type="button" className="wd-revisit" onClick={()=>start(region.id,true)}>
@@ -70,7 +73,7 @@ export function Atlas({region, progress, select, start, sail, clock, setClock, t
       </div>
       <button type="button" className="wd-sail" onClick={sail} aria-haspopup="dialog"><Icon name="cube" size={17}/>书院 3D 行舟</button>
     </div>
-    <p className="wd-guide">{next?'每过一招破一层护盾，一次答对得一星。通关得法印，重玩可补星。':'八境圆满。带着八枚法印登问道峰，去做一次可复验的训练实验。'}</p>
+    <p className="wd-guide">{next?'一次答对得一星，重玩可补星。通关得法宝，解锁本境的三题突破考核。':'已收齐法宝。每境通过一次突破考核，集齐八枚道印可晋升大师。'}</p>
   </>;
 }
 

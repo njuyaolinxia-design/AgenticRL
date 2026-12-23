@@ -1,0 +1,129 @@
+import {glossary} from './glossary.js';
+import {lessons} from './lessons.js';
+import {labCatalog} from './labCatalog.js';
+import {regions} from './world/regions.js';
+
+// Use the local calendar date, not the length of a local day (23–25 hours).
+const dayMs=86400000;
+export function localDay(date=new Date()){
+  return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/dayMs;
+}
+export function dateLabel(day){
+  const date=new Date(day*dayMs);
+  return (date.getUTCMonth()+1)+'月'+date.getUTCDate()+'日';
+}
+export const intervals=Object.freeze([1,3,7,14,30]);
+
+// Only current, playable activities can earn a daily mark.
+const slots=new Map();
+const reviewable=new Set();
+function register(group,id,slot){
+  const key=group+'.'+id;
+  slots.set(key,slot);
+  if(group!=='labs'&&group!=='trials')reviewable.add(key);
+}
+for(const id of Object.keys(glossary))register('terms',id,'know');
+for(const lesson of lessons){
+  lesson.questions.forEach((_,i)=>register('quizzes','j'+lesson.id+'.'+i,'know'));
+}
+for(const id of ['verl','uni'])register('quizzes',id,'know');
+for(const lab of labCatalog)register('labs',lab.id,'lab');
+for(const region of regions){
+  region.moves.forEach((_,i)=>register('battles',region.id+'.'+i,'battle'));
+  register('trials',region.id,'battle');
+}
+const validDay=value=>Number.isInteger(value)&&Math.abs(value)<1000000;
+const count=row=>new Set(row.items.map(key=>slots.get(key))).size;
+
+// Keep at most seven active dates. Older full dates need only a running
+// total and the length/end of their last streak. A new attempt cannot erase
+// today's earlier success, including when a different section is reset.
+export function readClock(value){
+  const reviews={};
+  for(const key of reviewable){
+    const r=value?.reviews?.[key];
+    if(!validDay(r?.due)||!Number.isInteger(r.stage)||r.stage<0||r.stage>=intervals.length)continue;
+    if(r.retry!==undefined&&typeof r.retry!=='boolean')continue;
+    reviews[key]=r.retry?{due:r.due,stage:0,retry:true}:{due:r.due,stage:r.stage};
+  }
+  const days=[];
+  if(Array.isArray(value?.days)){
+    for(const row of value.days.slice(-7)){
+      if(!validDay(row?.day)||!Array.isArray(row.items)||days.some(d=>d.day===row.day))continue;
+      const items=[...new Set(row.items.slice(0,slots.size).filter(key=>slots.has(key)))];
+      if(items.length)days.push({day:row.day,items});
+    }
+    days.sort((a,b)=>a.day-b.day);
+  }
+  const a=value?.archive;
+  const valid=validDay(a?.end)&&(!days.length||a.end<days[0].day)&&
+    Number.isInteger(a.total)&&a.total>0&&a.total<=1000000&&
+    Number.isInteger(a.streak)&&a.streak>=1&&a.streak<=a.total;
+  return {reviews,days,archive:valid?{end:a.end,total:a.total,streak:a.streak}:null};
+}
+
+function advance(previous,row){
+  if(count(row)<3)return previous;
+  return {end:row.day,total:(previous?.total||0)+1,
+    streak:previous?.end===row.day-1?previous.streak+1:1};
+}
+
+export function logStudy(clock,group,id,ok,day=localDay()){
+  const state=readClock(clock);
+  if(!validDay(day)||typeof ok!=='boolean'||typeof id!=='string'||typeof group!=='string')return state;
+  const key=group+'.'+id;
+  if(!slots.has(key))return state;
+  if(reviewable.has(key)){
+    const last=state.reviews[key];
+    if(!ok)state.reviews[key]={due:day,stage:0,retry:true};
+    else if(!last||last.retry||day>=last.due){
+      const stage=!last||last.retry?0:Math.min(last.stage+1,intervals.length-1);
+      state.reviews[key]={due:day+intervals[stage],stage};
+    }
+  }
+  if(!ok||(state.archive&&day<=state.archive.end))return state;
+  const row=state.days.find(d=>d.day===day);
+  if(row){
+    if(!row.items.includes(key))row.items.push(key);
+  }else{
+    state.days.push({day,items:[key]});
+    state.days.sort((a,b)=>a.day-b.day);
+    if(state.days.length>7)state.archive=advance(state.archive,state.days.shift());
+  }
+  return state;
+}
+
+export function dailyStatus(clock,day=localDay()){
+  const {days,archive}=readClock(clock);
+  const slotsToday={know:'',lab:'',battle:''};
+  const week=Array.from({length:7},(_,i)=>({day:day-6+i,count:0}));
+  let tally=archive&&archive.end<=day?archive:null;
+  for(const row of days){
+    if(row.day>day)break;
+    tally=advance(tally,row);
+    if(row.day>=day-6)week[row.day-day+6].count=count(row);
+    if(row.day===day)for(const key of row.items)slotsToday[slots.get(key)]||=key;
+  }
+  return {...slotsToday,count:week[6].count,week,total:tally?.total||0,
+    streak:tally&&tally.end>=day-1?tally.streak:0};
+}
+
+export function resetClock(clock,scope,day=localDay()){
+  if(scope==='journal')return readClock();
+  const state=readClock(clock);
+  if(scope!=='journey'&&scope!=='world')return state;
+  const matches=key=>scope==='journey'?/^(quizzes|labs)\.j[1-6](\.|$)/.test(key):slots.get(key)==='battle';
+  for(const key of Object.keys(state.reviews))if(matches(key))delete state.reviews[key];
+  const today=state.days.find(row=>row.day===day);
+  if(today){
+    today.items=today.items.filter(key=>!matches(key));
+    if(!today.items.length)state.days=state.days.filter(row=>row!==today);
+  }
+  return state;
+}
+
+export function reviewDate(entry,day){
+  if(entry.retry)return '答错待复练';
+  const days=entry.due-day;
+  return days<0?'已到期 '+(-days)+' 天':days===0?'今天复习':days===1?'明天复习':dateLabel(entry.due)+'复习';
+}
