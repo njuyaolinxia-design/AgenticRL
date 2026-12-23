@@ -6,7 +6,7 @@
     "start": "docusaurus start",
     "build": "docusaurus build",
     "serve": "docusaurus serve",
-    "check": "node check-world.mjs && node check-clock.mjs && node check-learning.mjs && node check-cultivation.mjs && node check-path.mjs && node check-trial-cases.mjs && node check-receipts.mjs && node check-mission.mjs && node check-build.mjs && node check-runtime.mjs",
+    "check": "node check-world.mjs && node check-clock.mjs && node check-learning.mjs && node check-cultivation.mjs && node check-path.mjs && node check-trial-cases.mjs && node check-receipts.mjs && node check-mission.mjs && node check-oom.mjs && node check-weights.mjs && node check-recovery.mjs && node check-build.mjs && node check-runtime.mjs",
     "check:labs": "python3 check-labs.py"
   },
   "dependencies": {

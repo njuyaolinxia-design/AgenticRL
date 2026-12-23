@@ -1,0 +1,36 @@
+.mo-costs{margin:14px 0}
+.mo-costs div{display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0}
+.mo-costs dt,.mo-costs dd{margin:0;line-height:1.6}
+.mo-costs dt{font-weight:400}
+.mo-costs dd{white-space:nowrap;color:var(--jade);font-weight:650}
+.mo-guess,.mo-options{border:0;min-inline-size:0;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.mo-guess legend,.mo-options legend{font-weight:600;padding:0;margin:0 0 7px;line-height:1.55}
+.mo-guess button,.mo-options button{min-height:46px;line-height:1.45;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.mo-guess button{padding:10px 16px;text-align:left}
+.mo-guess button:hover,.mo-options button:hover{border-color:var(--jade)}
+.mo-guess button[aria-pressed=true],.mo-options button[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:var(--sheet);font-weight:600}
+.mo-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mo-options button{padding:6px 0;font-weight:600}
+.mo-options button small{display:block;font-weight:400;font-size:14px}
+.mo-split{color:var(--muted);font-size:15px;margin-top:6px;line-height:1.6}
+.mo-visual{border-block:1px solid var(--line);margin:18px 0 6px;padding:12px 0;line-height:1.6}
+.mo-visual strong{color:var(--jade)}
+.mo-visual strong[data-full=true]{color:var(--red)}
+.mo-bar{position:relative;display:flex;height:22px;overflow:hidden;border-radius:4px;background:var(--line);margin:10px 0 6px}
+.mo-legend{font-size:14px;display:flex;gap:4px 14px;flex-wrap:wrap}
+.mo-bar span,.mo-legend span:before{background:var(--jade)}
+.mo-bar span:nth-child(2),.mo-legend span:nth-child(2):before{background:#c08c32}
+.mo-bar span:nth-child(3),.mo-legend span:nth-child(3):before{background:#8798b2}
+.mo-legend span:before{display:inline-block;content:"";width:10px;height:10px;border-radius:2px;margin-right:5px}
+.mo-bar i{position:absolute;inset:0 0 0 auto;border-left:3px solid var(--red);background:repeating-linear-gradient(-45deg,#fff9 0 3px,#972c0e88 3px 7px)}
+.mo-visual small{color:var(--red)}
+.mo-result{background:var(--wash);padding:10px 12px;border-radius:5px;margin-top:10px;font-size:15px;line-height:1.75}
+@media(max-width:520px){
+  .mo-options{gap:4px}
+  .mo-options button small{font-size:12px}
+  .mo-options button:has(small){min-height:58px}
+  .mo-legend{gap:4px 9px;font-size:13px}
+  .mo-split{font-size:14px}
+  .mo-result{padding:10px}
+}
+.mo-result :is(b,strong,span){white-space:nowrap}

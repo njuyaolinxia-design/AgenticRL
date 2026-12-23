@@ -10,6 +10,7 @@ import {createWash} from './src/academy/riverInk.js';
 import {riverPath,riverTime,riverFov,span,easing,chartLight,hourName} from './src/academy/riverPath.js';
 import {decodeModels} from './src/academy/riverModels.js';
 import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
+import {missions} from './src/academy/missions.js';
 import {roof,modelGB,kvMiB} from './src/academy/budget.js';
 import {domains} from './src/academy/domains.js';
 import {lessons} from './src/academy/lessons.js';
@@ -353,8 +354,17 @@ for (const lesson of lessons) {
 const systemIndex=checkPage('systems/', ['系统实战', ...systems.map(s=>s.title)]);
 checkPage('journey/2/', ['1号船','2号船','先认船号']);
 checkPage('missions/', ['读日志','调速度','独立验收','queue_mission.py']);
-assert.equal(read('labs/queue_mission.py'),readFileSync('static/labs/queue_mission.py','utf8'));
-for(const page of ['','progress/','systems/3/'])assert(read(page+'index.html').includes('href="'+base.pathname+'missions/"'),page+' missing queue project');
+for(const {title,id,path,number} of missions){
+  const script=id+'_mission.py';
+  const route=path.slice(1);
+  const html=checkPage(route,[title,'独立验收',script]);
+  for(const anchor of ['diagnose','repair','verify','code'])assert(html.includes('id="'+anchor+'"'),route+' missing #'+anchor);
+  assert.equal(read('labs/'+script),readFileSync('static/labs/'+script,'utf8'));
+  for(const page of ['progress/','systems/','systems/'+(number+2)+'/',...missions.map(m=>m.path.slice(1))]){
+    assert(read(page+'index.html').includes('href="'+base.pathname+route+'"'),page+' missing '+route);
+  }
+}
+assert(read('index.html').includes('href="'+base.pathname+'missions/"'));
 for(const s of systems) checkPage('systems/'+s.id+'/', [s.title,s.example.title,'你来判断','课后选读']);
 checkPage('systems/2/', ['判卷人把对错颠倒了','56.2']);
 checkPage('systems/3/', ['让采样器快一倍','仍在排队']);

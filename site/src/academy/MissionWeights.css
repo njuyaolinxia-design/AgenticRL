@@ -1,0 +1,16 @@
+.mw-probes,.mw-console,.mw-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.3vw,14px);margin:15px 0}
+.mw-probes button,.mw-controls button,.mw-check label{display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--paper);border-radius:6px;min-height:46px;cursor:pointer}
+.mw-probes button{flex-direction:column;padding:12px 1px;font-size:clamp(14px,2vw,16px);line-height:1.6}
+.mw-probes span{font-size:14px;color:var(--muted)}
+.mw-probes [aria-pressed=true],.mw-controls button:enabled:hover,.mw-check label:has(:checked){background:var(--wash);color:var(--jade);border-color:var(--jade)}
+.mw-console{text-align:center;padding:14px 0;border-block:1px solid var(--line)}
+.mw-console dt{font-size:14px;font-weight:400}
+.mw-console dd{margin:0;color:var(--jade);font-weight:600;font-size:18px}
+.mw-controls{grid-template-columns:repeat(2,1fr)}
+.mw-controls button:disabled{opacity:.65;cursor:default}
+.mw-check{min-width:0;margin:0 0 20px;padding:0;border:0}
+.mw-check legend{font-weight:600;margin-bottom:6px}
+.mw-check label{padding:5px 14px;justify-content:flex-start;margin:5px 0;gap:12px}
+.mw-check b{margin-left:auto}
+.mq-card .mw-check input:not([type=range]){margin:0;padding:0;min-height:0;width:18px;height:18px;accent-color:var(--jade);cursor:pointer}
+@media(max-width:440px){.mw-check label{padding-inline:10px;gap:8px;font-size:15px}}

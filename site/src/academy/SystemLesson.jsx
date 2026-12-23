@@ -5,6 +5,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {Scene,pad,Icon} from './common';
 import {Worked,Pause,Further} from './StudyTools';
+import {missions} from './missions.js';
 import {systems} from './systems';
 import {stages,systemPath} from './path';
 import {advanced,advancedPath} from './tracks';
@@ -21,7 +22,7 @@ const trials=[['mill','百工坊'],['lake','明镜湖'],['mill','百工坊'],['k
 const nextActions=[
   ['/docs/start/intro/','跟着一次计算器调用拆轨迹'],
   ['/docs/frameworks/uni-agent/intro/','用 Uni-Agent 的正负对照检查这道题的评分器'],
-  ['/missions/','宗门任务一 · 清掉积压的答案，交一份排障报告'],
+  null,
   ['/docs/frameworks/verl/intro/','换个统计范围，比较同一份日志中的三项小计'],
   ['/map/#m14','拿两个副本练习版本路由'],
   ['/docs/labs/verl-reissue/','对照两个版本的恢复源码'],
@@ -34,6 +35,7 @@ export default function SystemLesson({id}){
   const anchors=useBrokenLinks();
   for(const part of ['case','lab','code','diagnose','further']) anchors.collectAnchor(part);
   const s=systems[id-1], action=nextActions[id-1], [realm,place]=trials[id-1];
+  const mission=missions[id-3];
   const chapter=advanced.find(([slug])=>slug===deeper[id-1]);
   return <Layout title={s.title+' · 系统实战'} description={s.summary}>
     <main className="study-shell arl-wrap">
@@ -59,7 +61,8 @@ export default function SystemLesson({id}){
         {id===1&&<div className="field-note"><strong>读代码前</strong><Link to="/foundations/#python">逐行看懂 pending 和掩码，试一次回信错配 →</Link></div>}
         {id===2&&<div className="field-note"><strong>从优势到概率</strong><Link to="/foundations/#math">优势是 +0.5，选中它的概率也会加 0.5 吗？ →</Link></div>}
         <SystemCode id={id}/>
-        <div className="field-note"><Link to={action[0]}>{action[1]} →</Link></div>
+        {action&&<div className="field-note"><Link to={action[0]}>{action[1]} →</Link></div>}
+        {mission&&<div className="field-note"><Link to={mission.path}>{mission.label} · {mission.title} →</Link></div>}
         <section id="diagnose" className="chapter-diagnose"><h2>你来判断</h2><p>先用自己的话说出原因，再展开核对。</p><Pause item={s.pitfall}/><Pause item={s.transfer} kind="换个条件"/></section>
         {(id===2||id===6)&&<div className="field-note"><Link to="/docs/advanced/sandbox/#receipts">独立排障 · 回执重发后，重新核对覆盖率 →</Link></div>}
         <div className="field-note"><strong>工程进阶</strong><Link to={advancedPath(chapter[0])}>{chapter[1]} →</Link></div>

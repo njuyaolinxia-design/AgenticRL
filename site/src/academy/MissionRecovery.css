@@ -1,0 +1,14 @@
+.mr-lab .tune{margin:12px 0 0}
+.mr-lab .tune input{height:44px}
+.mr-lab .pick-row button{min-height:44px}
+.mr-packs{margin:12px 0 0;font-size:14px}
+.mr-packs>div{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:8px}
+.mr-packs span{padding:6px 0;font-size:13px;text-align:center;line-height:1.55;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.mr-packs b{font-size:15px;display:block}
+.mr-packs [data-pack="重算"]{color:var(--jade);background:var(--mist)}
+.mr-packs [data-pack="首次算"]{border-style:dashed;color:var(--jade)}
+.mr-packs :is([data-pack="漏掉"],[data-pack="重复"]){color:var(--red);border-color:currentColor;background:color-mix(in srgb,var(--red) 6%,var(--sheet))}
+@media(max-width:600px){
+  .mr-packs>div{grid-template-columns:repeat(4,1fr)}
+  .mr-lab .pick-row{display:grid;grid-template-columns:1fr 1fr}
+}

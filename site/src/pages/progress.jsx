@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import {useHistory,useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {cultivation} from '../academy/cultivation';
+import {missions} from '../academy/missions.js';
 import Training from '../academy/Training';
 import {useToday} from '../academy/useToday';
 import useIsBrowser from '@docusaurus/useIsBrowser';
@@ -145,13 +146,13 @@ const checks=[
   ['math','概率与裁剪','换一组概率，独立算出更新受到的限制。','/foundations/#math'],
   ['memory','算力与带宽','检查数组边界，算出硬件的速度上限。','/foundations/#memory'],
   ['receipts','回执排障','从乱序记录中找到漏判、重送和冲突。','/docs/advanced/sandbox/#receipts'],
-  ['queue','宗门任务一 · 修复训练队列','从日志找出积压原因，调整速度，用新数据检验方案。','/missions/'],
+  ...missions.map(m=>[m.id,m.label+' · '+m.name,m.task,m.path]),
 ];
 function Evidence({evidence}){
   const count=checks.filter(([id])=>evidence[id]).length;
   return <section className="jr-evidence" id="evidence" aria-labelledby="evidence-title">
     <h2 id="evidence-title">实操验收 <small>已通过 {count} / {checks.length}</small></h2>
-    <p>先试着自己算，再交卷核对。通过后在这里留印，和实验操作、八境道印分开记录。</p>
+    <p>先做四项基础练习，再接四份宗门任务。可以跳着做，独立验收通过才留印。这里的成绩与每日三课、八境道印分开记录。</p>
     <div>{checks.map(([id,label,task,path])=>
       <Link key={id} to={path} data-evidence={id} data-earned={!!evidence[id]}>
         <span><b>{label}</b><small>{task}</small></span>

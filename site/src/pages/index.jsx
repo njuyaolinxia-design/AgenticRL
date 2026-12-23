@@ -8,6 +8,7 @@ import {lessons} from '../academy/lessons';
 import {course,Icon,Scene,numerals,Progress,useProgress} from '../academy/common';
 import {dailyStatus} from '../academy/studyClock';
 import {useToday} from '../academy/useToday';
+import {missions,nextMission} from '../academy/missions.js';
 import {useLearning} from '../academy/useLearning';
 import Panorama from '../academy/Panorama';
 
@@ -49,6 +50,16 @@ function Trail({levels,next,count}){
   </section>;
 }
 
+function MissionLink(){
+  const {evidence}=useLearning();
+  const next=nextMission(evidence);
+  const done=missions.filter(m=>evidence[m.id]).length;
+  return <Link className="first-mission" to={next?.path||'/progress/#evidence'}>
+    <small>{next?next.label+' · '+next.place:'宗门任务'}　已通过 {done} / {missions.length}</small>
+    <b>{next?.question||'四项排障全部通过，回手记挑一项重新挑战。'} <Icon name="arrow" size={18}/></b>
+  </Link>;
+}
+
 export default function Home(){
   const {levels,next,count,berth,started,recent}=useProgress();
   return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
@@ -58,7 +69,7 @@ export default function Home(){
       <div className="arl-wrap"><JournalLink/></div>
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
-        <Link className="first-mission" to="/missions/"><small>宗门任务一 · 百工坊</small><b>每秒交来 12 份答案，训练只能用掉 8 份。怎么清掉积压？ <Icon name="arrow" size={18}/></b></Link>
+        <MissionLink/>
         <Link to="/foundations/"><small>零基础 · 预备课</small><b>第一次读 Python，怎样看懂每一行？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/infra/"><small>工程进阶 · 从单卡到集群</small><b>显存、通信与推理，先优化哪一项？ <Icon name="arrow" size={18}/></b></Link>

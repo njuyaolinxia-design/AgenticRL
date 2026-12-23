@@ -1,14 +1,12 @@
 import React, {useRef,useState} from 'react';
-import Layout from '@theme/Layout';
+import MissionShell from '../academy/MissionShell';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import {Icon,Intro,pad} from '../academy/common';
+import {Icon,pad} from '../academy/common';
 import {slider} from '../academy/StudyTools';
 import {recordEvidence} from '../academy/learning.js';
 import {useLearning} from '../academy/useLearning';
 import {checkAnswers,nextTicket,problem,readNumber,replay,report,tickets,workerLimit} from '../academy/missionQueue.js';
-import '../academy/Missions.css';
 
 const practice=tickets[0];
 const steps=[['diagnose','读日志'],['repair','调速度'],['verify','独立验收'],['code','改代码']];
@@ -240,19 +238,9 @@ function Code(){
 }
 
 export default function Missions(){
-  const anchors=useBrokenLinks();
-  steps.forEach(([id])=>anchors.collectAnchor(id));
-  return <Layout title="宗门任务一 · 修复训练队列积压" description="从逐秒日志读出瓶颈，试着调节答案生成速度和训练工位数。用一组新工单独立验收，再写 Python 自动找出方案。">
-    <main className="mq-page">
-      <Intro title="修复训练队列积压" eyebrow="宗门任务一 · 百工坊">AI 写答案太快，训练程序用不完。你来接班，让排队的答案在限时内全部用上。</Intro>
-      <div className="arl-wrap study-shell">
-        <nav className="study-nav" aria-label="任务步骤">
-          <strong>百工坊 · 排障</strong>
-          <ol>{steps.map(([id,name],i)=><li key={id}><a href={'#'+id}><span>{pad(i+1)}</span>{name}</a></li>)}</ol>
-          <Link className="arl-link" to="/progress/#evidence"><Icon name="book" size={17}/>实操验收</Link>
-        </nav>
-        <div><Diagnose/><Repair/><Verify/><Code/></div>
-      </div>
-    </main>
-  </Layout>;
+  return <MissionShell id="queue" steps={steps}
+    description="从逐秒日志读出瓶颈，试着调节答案生成速度和训练工位数。用一组新工单独立验收，再写 Python 自动找出方案。"
+    intro="AI 写答案太快，训练程序用不完。你来接班，让排队的答案在限时内全部用上。">
+    <Diagnose/><Repair/><Verify/><Code/>
+  </MissionShell>;
 }

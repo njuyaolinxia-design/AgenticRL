@@ -1,8 +1,9 @@
+import {missions} from './missions.js';
 import {logStudy,readClock,resetClock} from './studyClock.js';
 // Each scored activity has one bounded record. Never infer answers from a
 // page visit, a lantern or a replayable world star. Only counts and outcomes are stored locally.
 export const learningKey='arl.learning.v1';
-const evidenceIds=['python','math','memory','receipts','queue'];
+const evidenceIds=['python','math','memory','receipts',...missions.map(m=>m.id)];
 const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
 const listeners=new Set();

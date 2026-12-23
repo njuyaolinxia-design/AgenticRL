@@ -10,6 +10,7 @@ import {describe, subscribe, serverSnapshot, snapshot, visit, clearWorld, isTemp
 import {Atlas, Seal, Star, Study} from '../academy/world/Atlas';
 import Battle from '../academy/world/Battle';
 import Trial from '../academy/world/Trial';
+import {missions} from '../academy/missions.js';
 import {useLearning} from '../academy/useLearning';
 import {useToday} from '../academy/useToday';
 import {dailyStatus} from '../academy/studyClock';
@@ -93,6 +94,7 @@ export default function World() {
     query.set('move', n);
     history.replace({pathname, search:'?'+query, state});
   }
+  const mission=missions.find(m=>m.realm===region.id);
   return <Layout title="山河问道 · 八境地图" description="御剑穿行八境，靠近灵兽自动迎战。从问津渡划船、百工坊调闸，到归档塔恢复训练。与八位守关灵兽过招，边玩边学强化学习和 AI 基础设施。">
     <main className="arl-wrap wd-world">
       <header className="wd-heading">
@@ -118,8 +120,8 @@ export default function World() {
         <Atlas {...{region,progress,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
       {!playing&&!testing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
       <Study region={region}/>
-      {region.id==='mill'&&<Link className="arl-link" to="/missions/">
-        {evidence.queue?'宗门任务一已通过 · 再接一单':'宗门任务一 · 帮百工坊清掉积压的答案'} <Icon name="arrow" size={16}/>
+      {mission&&<Link className="arl-link" to={mission.path}>
+        {mission.label+' · '+mission.name+(evidence[mission.id]?'已通过，换一单':'')} <Icon name="arrow" size={16}/>
       </Link>}
       {!temp&&!temporary&&<div className="wd-foot">破招进度与出手结果保存在本浏览器。<Link to="/progress/">去修炼手记看下一步 →</Link></div>}
       {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{position.current=null;clearWorld();select('ferry');}}/>}

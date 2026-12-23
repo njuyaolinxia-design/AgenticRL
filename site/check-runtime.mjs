@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import {checkProgress} from './check-progress.mjs';
+import {checkTickets} from './check-tickets.mjs';
 
 const root=process.argv[2] || 'build';
 const site='https://njuyaolinxia-design.github.io/AgenticRL/';
@@ -253,6 +254,7 @@ for(const id of [1,4,5])await withPage('systems/'+id+'/',async(w,doc,ready)=>{
   console.log('OK system lab',id);
 });
 await checkProgress(withPage,site);
+await checkTickets(withPage);
 for (const page of pages) {
   try{await test(page,page);}
   catch(e){console.error(page,e.message);process.exitCode=1;}

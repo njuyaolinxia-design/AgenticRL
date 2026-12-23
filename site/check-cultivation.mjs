@@ -101,8 +101,11 @@ recordEvidence('receipts');
 recordEvidence('python');
 recordEvidence('queue');
 assert.deepEqual(parseLearning(readLearning()).evidence,{python:true,receipts:true,queue:true});
+for(const key of ['oom','weights','recovery'])recordEvidence(key);
 assert.equal(plan().today.count,0);
 clearWorld();
+assert.deepEqual(parseLearning(readLearning()).evidence,
+  {python:true,receipts:true,queue:true,oom:true,weights:true,recovery:true});
 assert.equal(parseLearning(readLearning()).evidence.receipts,true);
 assert.equal(parseLearning(readLearning()).evidence.queue,true);
 resetLearning('journal');
