@@ -6,13 +6,20 @@
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
 
+## 学习主线与实操验收
+
+- [工程预备课](https://njuyaolinxia-design.github.io/AgenticRL/foundations/)把 Python 逐行执行、概率比与裁剪、数组分块和带宽换算拆成三节。每节含换数练习。
+- [回执排障](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/sandbox/#receipts)要求识别重复和缺失，合并迟到结果，按应交名单核算覆盖率。配套 Python 不需要 GPU。
+- [实操验收](https://njuyaolinxia-design.github.io/AgenticRL/progress/#evidence)单独记录四次练习是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
+- `src/academy/studyPath.js` 用 49 个知识题目关联实验和八境。三课以知识任务为线索，已完成的项目显示当日实际所做。每个答对知识题的日子计一次，即使没有集齐三课也会推进学习安排。通常每三个学习日安排一次到期温习，知识题积压超过三项时改为新题与复习交替。温习日保留新课入口。快速温习每组至多三题，只推进实际作答的项目。用 `node check-path.mjs` 可模拟不同顺序的三课和每天只答一题的情况。
+
 ## 每日修炼与突破
 
 [今日三课](https://njuyaolinxia-design.github.io/AgenticRL/progress/#training)按设备本地日期计算。每天答对一道课程题或术语小测、实际完成一个实验、破一招或通过一场考核即可集一枚勤修印。同日重复不累加。近七天的达标情况、连续和累计天数可在手记查看。
 
-[间隔复习](https://njuyaolinxia-design.github.io/AgenticRL/progress/?view=review#training)使用 1、3、7、14、30 天的教学节奏。术语、课程题、招式分别排期。提前练习不延期，答错进入复练，订正后从一天重新开始。没有作答日期的旧数据等再次作答后才排期。
+[间隔复习](https://njuyaolinxia-design.github.io/AgenticRL/progress/?view=review#training)使用 1、3、7、14、30 天的教学节奏。术语、课程题、招式和答错过的考题分别排期。提前练习不延期，答错进入复练，订正后从一天重新开始。没有作答日期的旧数据等再次作答后才排期。
 
-[突破考核](https://njuyaolinxia-design.github.io/AgenticRL/progress/?view=trials#training)每境四题抽三题。首次全对授予该境道印，重考不扣印。新玩家依次为凡人、炼气、筑基、结丹、元婴、化神、返虚、问道、大师。已按旧规则晋升的用户保留原境界，补齐道印后晋升。称号只表示本站教学关卡进度。
+[突破考核](https://njuyaolinxia-design.github.io/AgenticRL/progress/?view=trials#training)每境从四道情境题中抽两道，另加一道数据变化的手算题。首次全对授予该境道印，重考不扣印。新玩家依次为凡人、炼气、筑基、结丹、元婴、化神、返虚、问道、大师。已按旧规则晋升的用户保留原境界，补齐道印后晋升。称号只表示本站教学关卡进度。
 
 ## 修炼手记
 

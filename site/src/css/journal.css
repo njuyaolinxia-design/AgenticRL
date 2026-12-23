@@ -136,3 +136,20 @@
   .jr-offer{padding-inline:14px}
   .jr-metrics button>span:first-child svg:last-child{display:none}
 }
+.jr-evidence{margin-top:22px;scroll-margin-top:88px}
+.jr-evidence h2{font:650 23px/1.5 var(--serif)}
+.jr-evidence h2 small{display:inline-block;color:var(--jade);margin-left:6px}
+.jr-evidence p{font-size:15px;line-height:1.6;color:var(--muted);margin:5px 0 12px;text-wrap:pretty}
+.jr-evidence>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jr-evidence>div a{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:13px 16px;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.jr-evidence>div a:hover{background:var(--wash);border-color:var(--jade);text-decoration:none}
+.jr-evidence b{display:block;font:600 17px/1.65 var(--serif)}
+.jr-evidence strong{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14px;color:var(--jade)}
+.jr-evidence [data-earned=true] strong{color:var(--red)}
+.jr-evidence>.arl-link{margin-top:12px}
+@media(max-width:760px){
+  .jr-evidence>div{grid-template-columns:1fr;gap:6px}
+  .jr-evidence>div a{padding:9px 12px}
+  .jr-evidence h2{font-size:20px}
+  .jr-evidence p{font-size:14px}
+}

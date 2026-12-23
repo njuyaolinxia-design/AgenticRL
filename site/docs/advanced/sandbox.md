@@ -5,6 +5,8 @@ description: 按实际占用时间估算沙箱池容量，跟踪多轮工具请�
 ---
 
 import Term from '@site/src/components/Term';
+import ReceiptChallenge from '@site/src/components/ReceiptChallenge';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 [工程进阶](/infra/)　·　第二篇　·　先读[工具请求的配对](/systems/1/#code)
 
@@ -78,16 +80,25 @@ receipts = [
     ("C", 0.0, {"acc": 0.0, "timeout": True}),
     ("D", 0.0, {"acc": 0.0, "error": "unavailable"}),
 ]
-judged, pending = {}, []
+# 派发前就记好应交名单。每份只接受一个确定的最终分数。
+scores = {key: set() for key in "ABCD"}
 for key, score, info in receipts:
+    if key not in scores:
+        raise ValueError("发现其他组的回执，先核对编号")
     if info.get("timeout") or "error" in info:
+        continue
+    scores[key].add(score)  # 相同的分数重发，集合里仍只有一个
+
+judged, pending = {}, []
+for key, values in scores.items():
+    if len(values) == 1:
+        judged[key] = next(iter(values))
+    else:  # 没收到有效分数，或同一卷有两个不同分数
         pending.append(key)
-    else:
-        judged[key] = score
 
 print("已判", judged)
 print("待核查", pending)
-print("覆盖率", len(judged) / len(receipts))
+print("覆盖率", len(judged) / len(scores))
 ```
 
 ```text
@@ -98,9 +109,32 @@ print("覆盖率", len(judged) / len(receipts))
 
 只看四个分数会得到 25% 的通过率。已判两份中通过率是 50%，全组还不能定论。保留 B 的真零分，单独核查 C、D。若[组批规则](/systems/2/#code)要求四份齐备，先暂缓这组。可把 C 的状态改成明确失败 `{"acc": 0.0}` 再跑，覆盖率应升到 75%，此时只有 D 待核查。
 
+**改一行，试试分母是否可靠。** 回到最初四条，在循环前加上 `receipts.append(receipts[0])`，让 A 的成功通知再来一次。已判仍是 A、B，覆盖率仍是 2 ÷ 4 ＝ 50%。若把五条回执当成五份卷，就会误算成 40%。再试试删除 D 的回执，看看待查名单里有没有 D。
+
+这里约定同一份原卷使用同一版评分规则，每条有效回执都已核实来源。超时后补回有效结果可以采纳。若同一份卷既报 1 又报 0，就得保留两条证据，核查评分器、原卷和测试版本。真实系统允许改判时，另按授权的修订记录选定最终结果。
+
 **扩容时再问一句**　四个评分进程各设 600 RPM，能保证整套服务每分钟只发 600 个请求吗？看[限流器初始化](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/reward_loop/reward_manager/limited.py#L274-L321)。同一进程里的实例共用限制，不同进程未必共用。若四个进程各自用足额度，长期合计可以接近每分钟 2,400 次。若上游给整个账号的额度只有 600，要拆分配额或集中调度，并核对服务端实际统计。
 
-## 6. 验收一条请求
+## 6. 回执排障 · 两批消息能还原几份答卷？
+
+把[判定覆盖率](/journey/6/)和[中断重试](/systems/6/)合起来用。第一批先找出缺失和冲突，第二批再判断哪些卷还需要核查。两步都通过，修炼手记会单独记录这次排障。
+
+<ReceiptChallenge />
+
+### 在电脑上给自己的算法出难题
+
+<a href={useBaseUrl('/labs/receipts.py')} download="receipts.py">下载 receipts.py</a>，在文件所在目录打开终端。只用 Python 3.10 及以上的标准库，Windows 可以把 `python3` 换成 `py`。
+
+```bash
+python3 receipts.py
+python3 receipts.py --check
+```
+
+第一行用四份卷做七次对照，每次先猜覆盖率再核对。第二行自动检查打乱顺序和整批重送后，结果能否保持不变。脚本把报错和超时简写成 `None`，把“完全没回信”和“回了信但没分数”分开列出。
+
+**独立验收**　让 A 重送一次，同时让 D 没有回信。按回执行数和按名单算出的百分比恰好相同。你能指出两种算法哪里不同，并写一个让它们给出不同结果的测试吗？试着改写 `summarize` 后再运行 `--check`。
+
+## 7. 验收一条请求
 
 选一条慢轨迹，把每轮的派发、工具开始、退场、判分和训练消费时间排好。对照正常、超时、迟到回执、重复提交四种注入。通过条件是每份逻辑结果至多计入一次、未知分数不混入已判组、超时后资源回到基线、任务之间无残留。
 

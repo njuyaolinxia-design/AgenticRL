@@ -140,6 +140,27 @@ function Review({data,world,view,select,heading}){
   </section>;
 }
 
+const checks=[
+  ['python','逐行读代码','找出错配的工具回信，算出掩码长度。','/foundations/#python'],
+  ['math','概率与裁剪','换一组概率，独立算出更新受到的限制。','/foundations/#math'],
+  ['memory','算力与带宽','检查数组边界，算出硬件的速度上限。','/foundations/#memory'],
+  ['receipts','回执排障','从乱序记录中找到漏判、重送和冲突。','/docs/advanced/sandbox/#receipts'],
+];
+function Evidence({evidence}){
+  const count=checks.filter(([id])=>evidence[id]).length;
+  return <section className="jr-evidence" id="evidence" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">实操验收 <small>已通过 {count} / {checks.length}</small></h2>
+    <p>先试着自己算，再交卷核对。通过后在这里留印，和实验操作、八境道印分开记录。</p>
+    <div>{checks.map(([id,label,task,path])=>
+      <Link key={id} to={path} data-evidence={id} data-earned={!!evidence[id]}>
+        <span><b>{label}</b><small>{task}</small></span>
+        <strong>{evidence[id]?'已通过':'去验收'} <Icon name={evidence[id]?'check':'arrow'} size={16}/></strong>
+      </Link>)}
+    </div>
+    {count===checks.length&&<Link className="arl-link" to="/docs/advanced/capstone/">下一步 · 用真实源码检查 verl 实验环境 <Icon name="arrow" size={16}/></Link>}
+  </section>;
+}
+
 function Storage({saved,temporary}){
   const [confirm,ask]=useState(false);
   return <details className="jr-storage">
@@ -148,14 +169,16 @@ function Storage({saved,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空所有作答明细、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){
-  useBrokenLinks().collectAnchor('training');
+  const links=useBrokenLinks();
+  links.collectAnchor('training');
+  links.collectAnchor('evidence');
   const day=useToday();
   const history=useHistory();
   const {pathname,search}=useLocation();
@@ -180,11 +203,12 @@ export default function Journal(){
   return <Layout title="修炼手记" description="看懂自己的术语小测、实验操作、答题正确率和八境修炼进度，找到下一步该练的内容。">
     <main className="arl-wrap jr-page">
       <header className="jr-header"><h1 className="arl-brush">修炼手记</h1>
-        <div><Link to="/journey/">点灯 {course.count}/6</Link><i/><Link to="/world/">{world.level} · 法印 {world.relics.length}/8</Link></div>
+        <div><Link to="/journey/">点灯 {course.count}/6</Link><i/><Link to="/world/">{world.level} · 道印 {world.passed.length}/8</Link></div>
       </header>
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
       <Offer next={data.next} weak={data.weak}/>
       <Training {...{world,plan,select}} view={requested}/>
+      <Evidence evidence={saved.evidence}/>
       <Metrics {...{data,world,view,select}}/>
       <Review {...{data,world,view,select,heading}}/>
       <Storage {...{saved,temporary}}/>

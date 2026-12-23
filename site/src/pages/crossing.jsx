@@ -65,6 +65,8 @@ export default function Crossing(){
         <li><b>把折扣调到 0.3。</b>远路的折扣回报现在只有 0.3，近路有 0.4。即使学得很准，选近路也符合新目标。换折扣其实改了评判好坏的标准。</li>
       </ol>
       <Pause item={{question:'如果把学习率调到 0，远岸六趟里仍能到三次，算学会了吗？',answer:'偶数趟是人为安排的尝试。三个格子仍为 0，评估时按平手规则选近岸。要看更新有没有改变自主选择，不能只看练习时拿过几次高分。'}}/>
+      <Pause item={{question:'试远路时，记录器刚到桥头就停了，船还可以继续走。桥上估值是 0.5，折扣是 0.9。第一桨的更新目标是多少？',answer:'第一桨得 0 分，接着用桥头的估值，目标是 0 ＋ 0.9 × 0.5 ＝ 0.45。记录暂停叫截断。要是规则规定到桥就结束，且到桥得 0 分，这时目标才是 0。'}}/>
+      <p><Link to="/journey/4/?question=2#quiz">把小船换成送信机器人，试一道截断题 →</Link></p>
       <details className="code-lab"><summary>用 Python 复现 · 无需第三方库</summary>
         <p>下载 <a href={path} download="crossing.py">crossing.py</a>，在下载目录打开终端。下面三行分别跑默认设置、只选当前最优、低折扣。</p>
         <pre><code>{'python3 crossing.py\npython3 crossing.py --greedy\npython3 crossing.py --gamma 0.3'}</code></pre>

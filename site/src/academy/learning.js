@@ -2,6 +2,7 @@ import {logStudy,readClock,resetClock} from './studyClock.js';
 // Each scored activity has one bounded record. Never infer answers from a
 // page visit, a lantern or a replayable world star. Only counts and outcomes are stored locally.
 export const learningKey='arl.learning.v1';
+const evidenceIds=['python','math','memory','receipts'];
 const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
 const listeners=new Set();
@@ -28,7 +29,7 @@ export function subscribeLearning(fn){
 }
 
 export function parseLearning(raw){
-  const state={terms:{},quizzes:{},battles:{},trials:{},labs:{},latest:null,clock:readClock()};
+  const state={terms:{},quizzes:{},battles:{},trials:{},labs:{},evidence:{},latest:null,clock:readClock()};
   let value;
   try{value=raw&&JSON.parse(raw);}catch{return state;}
   if(!value||typeof value!=='object')return state;
@@ -40,19 +41,22 @@ export function parseLearning(raw){
         typeof first!=='boolean'||typeof last!=='boolean'||(attempts===1&&first!==last))continue;
       const hits=Number(first)+(attempts>1?Number(last):0);
       if(correct<hits||correct>hits+Math.max(0,attempts-2))continue;
-      state[group][id]={attempts,correct,first,last};
+      const record={attempts,correct,first,last};
+      if(group==='trials'&&id.endsWith('.4')&&validVariant(item.variant))record.variant=item.variant;
+      state[group][id]=record;
     }
   }
   for(const [id,done] of Object.entries(value.labs||{}))if(validId(id)&&done===true)state.labs[id]=true;
+  for(const id of evidenceIds)if(value.evidence?.[id]===true)state.evidence[id]=true;
   state.clock=readClock(value.clock);
   const {group,id}=value.latest||{};
-  if(group!=='clock'&&Object.hasOwn(state,group)&&validId(id)&&state[group]?.[id])state.latest={group,id};
+  if((group==='labs'||[...groups.values()].includes(group))&&validId(id)&&state[group]?.[id])state.latest={group,id};
   return state;
 }
 function commit(state){
   const {clock}=state;
   const any=clock.days.length||clock.archive||Object.keys(clock.reviews).length||
-    ['terms','quizzes','battles','trials','labs'].some(key=>Object.keys(state[key]).length);
+    ['terms','quizzes','battles','trials','labs','evidence'].some(key=>Object.keys(state[key]).length);
   const next=any?JSON.stringify(state):'';
   if(next===memory)return;
   memory=next;
@@ -64,14 +68,24 @@ function commit(state){
   }
   notify();
 }
-export function recordAttempt(kind,id,ok){
+// Keep independent checks separate from clicks, course scores and the daily streak.
+export function recordEvidence(id){
+  if(!evidenceIds.includes(id))return;
+  const state=parseLearning(readLearning());
+  if(state.evidence[id])return;
+  state.evidence[id]=true;
+  commit(state);
+}
+const validVariant=n=>Number.isInteger(n)&&n>=0&&n<1000000;
+export function recordAttempt(kind,id,ok,variant){
   const group=groups.get(kind);
   if(!group||!validId(id)||typeof ok!=='boolean')return;
   const state=parseLearning(readLearning());
   const old=state[group][id];
   state[group][id]={attempts:(old?.attempts||0)+1,correct:(old?.correct||0)+Number(ok),first:old?.first??ok,last:ok};
+  if(kind==='trial'&&id.endsWith('.4')&&validVariant(variant))state[group][id].variant=variant;
   state.latest={group,id};
-  if(kind!=='trial')state.clock=logStudy(state.clock,group,id,ok);
+  state.clock=logStudy(state.clock,group,id,ok);
   commit(state);
 }
 export function recordLab(id){
@@ -86,8 +100,8 @@ export function recordLab(id){
 }
 // Trial questions are scored separately. A single correct choice does
 // not complete the combat objective; only a full round earns that credit.
-export function recordTrialAnswer(region,index,ok){
-  if(Number.isInteger(index)&&index>=0&&index<4)recordAttempt('trial',region+'.'+index,ok);
+export function recordTrialAnswer(region,index,ok,variant){
+  if(Number.isInteger(index)&&index>=0&&index<=4)recordAttempt('trial',region+'.'+index,ok,variant);
 }
 export function recordTrialPass(region){
   const state=parseLearning(readLearning());

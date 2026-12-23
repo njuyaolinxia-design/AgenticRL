@@ -2,29 +2,42 @@ import StudyResult from '../StudyResult';
 import React, {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
 import {Icon, numerals} from '../common';
-import {trialQuestions} from '../trialQuestions.js';
+import {calculationIndex,drawTrial,readTrialValue,trialSize as size} from '../trialCases.js';
 import {recordTrialAnswer} from '../learning.js';
+import {useLearning} from '../useLearning';
 import {finishTrial} from './progress.js';
 import {byId, route} from './regions.js';
 import {Guardian} from './Atlas';
 import './Trial.css';
 
-const size = 3;
-function shuffle(indices) {
-  for (let i=indices.length-1;i>0;i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [indices[i],indices[j]] = [indices[j],indices[i]];
+function Calculation({q,answer,choose}){
+  const [invalid,setInvalid]=useState(false);
+  const field=useRef();
+  function submit(event){
+    event.preventDefault();
+    if(answer)return;
+    const value=readTrialValue(field.current.value);
+    if(value===null){
+      setInvalid(true);
+      field.current.focus();
+      return;
+    }
+    choose(value);
   }
-  return indices;
-}
-
-// Keep source indices stable for the journal. A review link pins a question
-// first. A retry always includes the last round's misses, in a fresh order.
-function draw(bank, focus, missed=[]) {
-  const pinned = Number.isInteger(focus) && bank[focus] ? [focus] : [];
-  const pool = shuffle(bank.map((_,i)=>i).filter(i=>!pinned.includes(i)&&!missed.includes(i)));
-  const deck = pinned.concat(shuffle(missed.concat(pool).slice(0,size-pinned.length)));
-  return {deck, step:0, answers:[], result:null};
+  return <form className="wt-calculation" onSubmit={submit}>
+    <label className="wt-field">
+      <span>我的答案</span>
+      <input ref={field} className="wt-answer" type="text" inputMode="numeric" enterKeyHint="done"
+        autoComplete="off" readOnly={!!answer} placeholder="填整数"
+        aria-invalid={invalid} aria-describedby={invalid?'wt-prompt wt-error':'wt-prompt'}
+        onChange={()=>setInvalid(false)}/>
+      <span>{q.unit}</span>
+    </label>
+    <button type="submit" className="wd-btn wd-primary wt-submit" disabled={!!answer}>
+      {answer?'已提交':'提交答案'} <Icon name={answer?'check':'arrow'} size={17}/>
+    </button>
+    {invalid&&<span className="wt-error" id="wt-error" role="alert">请填 0 或正整数，最多四位，不用写单位。</span>}
+  </form>;
 }
 
 function Report({region, progress, bank, answers, result, retry, onSelect}) {
@@ -41,7 +54,7 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
       <div>
         <h3>{passed?(first?'突破成功 · '+region.place+'道印':'再战告捷 · 道印已收录'):'还差 '+failed.length+' 题，本轮未突破'}</h3>
         {passed?<p>{previous!==level?'晋入'+level+'境':'当前境界 · '+level}　道印 {count}/{route.length}</p>
-          :<p>{awarded?'已获道印和境界保留。':'已获法宝保留。'}再考时会重遇错题。</p>}
+          :<p>{awarded?'已获道印和境界保留。':'已获法宝保留。'}再考会复练错题，手算题换一组数。</p>}
       </div>
     </div>
     <StudyResult/>
@@ -52,7 +65,8 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
       const q=bank[index];
       return <div key={index} className="wt-miss">
         <b>第{numerals[i+1]}问 · {q.prompt}</b>
-        <p>你选了「{q.choices[choice]}」。应选「{q.choices[q.correct]}」。</p>
+        {q.unit?<p>你填了 {choice} {q.unit}，正确答案是 {q.correct} {q.unit}。</p>:
+          <p>你选了「{q.choices[choice]}」。应选「{q.choices[q.correct]}」。</p>}
         <p>{q.reason}</p>
         <Link className="arl-link" to={q.guide}>回看这道题的知识点 <Icon name="arrow" size={16}/></Link>
       </div>;
@@ -68,9 +82,9 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
 }
 
 export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
-  const bank = trialQuestions[region.id];
-  const [round, setRound] = useState(()=>draw(bank,focusQuestion));
-  const {deck,step,answers,result} = round;
+  const previous=useLearning().trials[region.id+'.'+calculationIndex]?.variant;
+  const [round, setRound] = useState(()=>drawTrial(region.id,{focus:focusQuestion,previous}));
+  const {bank,deck,step,answers,result,variant} = round;
   const index = deck[step];
   const q = bank[index];
   const answer = answers[step];
@@ -90,14 +104,14 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
     if (answer || result) return;
     const ok = choice===q.correct;
     const updated = answers.concat({index, choice, ok});
-    recordTrialAnswer(region.id,index,ok);
+    recordTrialAnswer(region.id,index,ok,q.unit?variant:undefined);
     // Save on the final decision, even if the player leaves the report.
     const outcome = updated.length===size ?
       finishTrial(region.id,updated.filter(a=>a.ok).length) : null;
     setRound({...round,answers:updated,result:outcome});
   }
   function retry() {
-    setRound(draw(bank,null,answers.filter(a=>!a.ok).map(a=>a.index)));
+    setRound(drawTrial(region.id,{previous:variant,missed:answers.filter(a=>!a.ok).map(a=>a.index)}));
   }
   return <section ref={arena} className="wd-arena wd-trial" aria-label={region.place+'突破考核'}>
     <aside className="wd-opponent">
@@ -122,9 +136,10 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
         <button type="button" className="wd-exit" onClick={onExit}><Icon name="map" size={15}/>返回地图</button>
       </header>
       {result?<Report {...{region,progress,bank,answers,result,retry,onSelect}}/>:
-        <div data-question={index}>
-          <p className="wt-rule">三问全对{best===size?'即过关，重考保留道印。':'得道印，每题只选一次。'}</p>
+        <div key={index} data-question={index} data-variant={q.unit?variant:undefined}>
+          <p className="wt-rule"><b>{q.unit?'换数手算':'情境选择'}</b>两道选择，一道手算。{best===size?'重考保留道印。':'三问全对得道印。'}</p>
           <p className="wd-question" id="wt-prompt">{q.prompt}</p>
+          {q.unit?<Calculation {...{q,answer,choose}}/>:
           <div className="wt-options" role="group" aria-labelledby="wt-prompt">
             {q.choices.map((text,i)=>{
               const selected=answer?.choice===i;
@@ -135,9 +150,9 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
                 {answer&&(selected||q.correct===i)&&<Icon name={q.correct===i?'check':'close'} size={18}/>}
               </button>;
             })}
-          </div>
+          </div>}
           {answer&&<div ref={feedback} className="wd-feedback" role="status" tabIndex={-1} data-ok={answer.ok}>
-            <b>{answer.ok?'破招成功':'未破招 · 应选 '+'ABC'[q.correct]}</b>
+            <b>{answer.ok?'破招成功':q.unit?'未破招 · 正确答案是 '+q.correct+' '+q.unit:'未破招 · 应选 '+'ABC'[q.correct]}</b>
             <p>{q.reason}</p>
             <button type="button" className="wd-btn wd-primary wt-next" onClick={()=>setRound({...round,step:step+1})}>
               下一问 <Icon name="arrow" size={17}/>

@@ -31,9 +31,12 @@ for(const lab of labCatalog)register('labs',lab.id,'lab');
 for(const region of regions){
   region.moves.forEach((_,i)=>register('battles',region.id+'.'+i,'battle'));
   register('trials',region.id,'battle');
+  // Only failed exam items join the queue. They never count as a battle by themselves.
+  for(let i=0;i<5;i++)reviewable.add('trials.'+region.id+'.'+i);
 }
 const validDay=value=>Number.isInteger(value)&&Math.abs(value)<1000000;
 const count=row=>new Set(row.items.map(key=>slots.get(key))).size;
+const hasKnowledge=row=>row.items.some(key=>slots.get(key)==='know');
 
 // Keep at most seven active dates. Older full dates need only a running
 // total and the length/end of their last streak. A new attempt cannot erase
@@ -59,7 +62,12 @@ export function readClock(value){
   const valid=validDay(a?.end)&&(!days.length||a.end<days[0].day)&&
     Number.isInteger(a.total)&&a.total>0&&a.total<=1000000&&
     Number.isInteger(a.streak)&&a.streak>=1&&a.streak<=a.total;
-  return {reviews,days,archive:valid?{end:a.end,total:a.total,streak:a.streak}:null};
+  // Count knowledge days separately. A learner who skips battles still
+  // alternates new lessons and recall, without receiving a daily stamp.
+  const archivedKnowledge=Number.isInteger(value?.archivedKnowledge)&&value.archivedKnowledge>=0&&
+    value.archivedKnowledge<=1000000?value.archivedKnowledge:0;
+  return {reviews,days,archive:valid?{end:a.end,total:a.total,streak:a.streak}:null,
+    archivedKnowledge:Math.max(archivedKnowledge,valid?a.total:0)};
 }
 
 function advance(previous,row){
@@ -72,29 +80,35 @@ export function logStudy(clock,group,id,ok,day=localDay()){
   const state=readClock(clock);
   if(!validDay(day)||typeof ok!=='boolean'||typeof id!=='string'||typeof group!=='string')return state;
   const key=group+'.'+id;
-  if(!slots.has(key))return state;
+  if(!slots.has(key)&&!reviewable.has(key))return state;
   if(reviewable.has(key)){
     const last=state.reviews[key];
+    if(group==='trials'&&ok&&!last)return state;
     if(!ok)state.reviews[key]={due:day,stage:0,retry:true};
     else if(!last||last.retry||day>=last.due){
       const stage=!last||last.retry?0:Math.min(last.stage+1,intervals.length-1);
       state.reviews[key]={due:day+intervals[stage],stage};
     }
   }
-  if(!ok||(state.archive&&day<=state.archive.end))return state;
+  if(!slots.has(key)||!ok||(state.archive&&day<=state.archive.end))return state;
   const row=state.days.find(d=>d.day===day);
   if(row){
     if(!row.items.includes(key))row.items.push(key);
   }else{
     state.days.push({day,items:[key]});
     state.days.sort((a,b)=>a.day-b.day);
-    if(state.days.length>7)state.archive=advance(state.archive,state.days.shift());
+    if(state.days.length>7){
+      const oldest=state.days.shift();
+      state.archivedKnowledge+=Number(hasKnowledge(oldest));
+      state.archive=advance(state.archive,oldest);
+    }
   }
   return state;
 }
 
 export function dailyStatus(clock,day=localDay()){
-  const {days,archive}=readClock(clock);
+  const {days,archive,archivedKnowledge}=readClock(clock);
+  const priorKnowledgeDays=archivedKnowledge+days.filter(row=>row.day<day&&hasKnowledge(row)).length;
   const slotsToday={know:'',lab:'',battle:''};
   const week=Array.from({length:7},(_,i)=>({day:day-6+i,count:0}));
   let tally=archive&&archive.end<=day?archive:null;
@@ -104,7 +118,7 @@ export function dailyStatus(clock,day=localDay()){
     if(row.day>=day-6)week[row.day-day+6].count=count(row);
     if(row.day===day)for(const key of row.items)slotsToday[slots.get(key)]||=key;
   }
-  return {...slotsToday,count:week[6].count,week,total:tally?.total||0,
+  return {...slotsToday,count:week[6].count,week,priorKnowledgeDays,total:tally?.total||0,
     streak:tally&&tally.end>=day-1?tally.streak:0};
 }
 
@@ -112,7 +126,7 @@ export function resetClock(clock,scope,day=localDay()){
   if(scope==='journal')return readClock();
   const state=readClock(clock);
   if(scope!=='journey'&&scope!=='world')return state;
-  const matches=key=>scope==='journey'?/^(quizzes|labs)\.j[1-6](\.|$)/.test(key):slots.get(key)==='battle';
+  const matches=key=>scope==='journey'?/^(quizzes|labs)\.j[1-6](\.|$)/.test(key):slots.get(key)==='battle'||key.startsWith('trials.');
   for(const key of Object.keys(state.reviews))if(matches(key))delete state.reviews[key];
   const today=state.days.find(row=>row.day===day);
   if(today){

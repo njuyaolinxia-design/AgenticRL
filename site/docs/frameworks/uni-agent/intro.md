@@ -137,6 +137,33 @@ total       500
 
 到这里，你已经能读懂一次验证的结果了。想先理解系统中断后怎么办，可以直接去做 [verl 恢复实验](../../labs/verl-reissue.md)。
 
+### 不开云沙箱也能练一次排障
+
+换一组记录。两份补丁都返回了结果，却都没有通过。只看前两行，能决定应该改补丁还是修判题程序吗？再往下，按 `log_id` 找证据。下面是刻意打乱顺序的教学日志，字段经过简化。
+
+```text
+id=X log_id=81 status=completed solved=false
+id=Y log_id=37 status=completed solved=false
+
+log_id=37 test=add(2,3) expected=5 actual=-1
+log_id=81 test=add(2,3) expected=5 actual=5
+log_id=37 tests=2 failed=1 parsed=true
+log_id=81 tests=2 failed=0 parsed=false
+```
+
+先在纸上列出 X 和 Y 各自的编号、测试结果和解析状态。只允许重跑一项，你会先重跑哪一步？还需要保留哪些材料？
+
+<details>
+<summary>核对证据和下一步</summary>
+
+- X 对应 81。两项测试都没有报告失败，解析却失败了。保留原补丁、测试版本和原始输出，先让解析器重读这份输出。修复后用一份已知失败的输出作反例，确认它仍然能识别失败。
+- Y 对应 37。返回值与预期不符，解析成功。先检查补丁，单纯重跑解析器解决不了算错的问题。
+- 两条汇总都写着未通过。只凭汇总无法判定具体原因。即使修好解析器，现有两项测试也无法保证补丁对所有输入都正确。
+
+</details>
+
+下一步试试[回执排障](/docs/advanced/sandbox/#receipts)，从八份答卷中查出重送和失联。
+
 ## 4. 可选实操 · 在真实沙箱里只验一道题
 
 :::caution[这一段会使用云服务]

@@ -56,9 +56,12 @@ export default function SystemLesson({id}){
           {id===5&&<PublishLab/>}
           {id===6&&<section><h2>把故障放到 verl 的补发环节</h2><p>以下用另一组四个会话单独演示。恢复后有几份能复用，取决于完成标记。切换开关，对照两次结果。</p><Recover/></section>}
         </div>
+        {id===1&&<div className="field-note"><strong>读代码前</strong><Link to="/foundations/#python">逐行看懂 pending 和掩码，试一次回信错配 →</Link></div>}
+        {id===2&&<div className="field-note"><strong>从优势到概率</strong><Link to="/foundations/#math">优势是 +0.5，选中它的概率也会加 0.5 吗？ →</Link></div>}
         <SystemCode id={id}/>
         <div className="field-note"><Link to={action[0]}>{action[1]} →</Link></div>
         <section id="diagnose" className="chapter-diagnose"><h2>你来判断</h2><p>先用自己的话说出原因，再展开核对。</p><Pause item={s.pitfall}/><Pause item={s.transfer} kind="换个条件"/></section>
+        {(id===2||id===6)&&<div className="field-note"><Link to="/docs/advanced/sandbox/#receipts">独立排障 · 回执重发后，重新核对覆盖率 →</Link></div>}
         <div className="field-note"><strong>工程进阶</strong><Link to={advancedPath(chapter[0])}>{chapter[1]} →</Link></div>
         <div id="further"><Further refs={s.refs}/></div>
         <Link className="arl-link" to={'/world/?realm='+realm}><Icon name="map" size={17}/>山河问道 · 去{place}试一招 →</Link>

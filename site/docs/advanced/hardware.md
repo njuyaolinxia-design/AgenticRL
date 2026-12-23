@@ -10,7 +10,7 @@ import InfraLab from '@site/src/components/InfraLab';
 
 [工程进阶](/infra/)　·　第一篇　·　浏览器可做，算子验证需 GPU
 
-初次接触显存，可以先翻开[00 显存账本](./memory.mdx)，分清训练和推理的开销。
+初次接触显存，可以先翻开[00 显存账本](./memory.mdx)，分清训练和推理的开销。第一次读数组下标？先到[工程预备课](/foundations/#memory)给五个数分块，再算一次带宽上限。
 
 给两个各有一百万个元素的数组逐项相加。把计算速度翻倍，程序会快一倍吗？先把提货单写出来，再回答。
 
@@ -39,7 +39,7 @@ import InfraLab from '@site/src/components/InfraLab';
 
 <InfraLab type="roof" />
 
-默认条件下分界点是 200 FLOP/B。64 时最高 102.4 TFLOP/s，受带宽限制（memory-bound）。300 时理论上先碰到计算峰值（compute-bound）。若实际点离两条上界都很远，查并发不足、访存模式、指令类型和启动间隙。不要拿矩阵 Tensor Core 的峰值给普通逐元素加法算利用率。
+默认条件下分界点是 200 FLOP/B。强度为 64 时，64 FLOP/B × 1,600 GB/s ＝ 102,400 GFLOP/s。每 1,000 个十亿是一个万亿，除以 1,000 得到 102.4 TFLOP/s，受带宽限制（memory-bound）。强度为 300 时理论上先碰到计算峰值（compute-bound）。若实际点离两条上界都很远，查并发不足、访存模式、指令类型和启动间隙。不要拿矩阵 Tensor Core 的峰值给普通逐元素加法算利用率。
 
 ## 3. 把索引写成程序
 

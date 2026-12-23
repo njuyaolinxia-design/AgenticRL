@@ -1,0 +1,79 @@
+.receipt-challenge {
+  margin: 20px 0;
+  padding: clamp(13px,2.8vw,22px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.receipt-challenge .rc-top {scroll-margin-top: 22px}
+.receipt-challenge .rc-top, .receipt-challenge .rc-finish > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.receipt-challenge .rc-top strong {font: 650 19px/1.55 var(--serif); color: var(--jade)}
+.receipt-challenge p {margin: 10px 0; font-size: 15px; line-height: 1.75; text-wrap: pretty}
+.receipt-challenge .rc-log {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  padding-block: 4px;
+}
+@container (max-width:244px) {
+  .receipt-challenge .rc-log {grid-template-columns: repeat(2,minmax(0,1fr))}
+}
+.receipt-challenge .rc-log > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px 2px;
+  background: var(--wash);
+  border-radius: 5px;
+  font-size: 15px;
+}
+.receipt-challenge small, .receipt-challenge .rc-tip {color: var(--muted); font-size: 14px}
+.receipt-challenge .rc-log small {font-size: 12px}
+.receipt-challenge .rc-log b {color: var(--jade); font-size: 17px}
+@container (max-width:320px) {
+  .receipt-challenge .rc-log > div {font-size: 14px}
+  .receipt-challenge .rc-log small {font-size: 11px}
+  .receipt-challenge .rc-log b {font-size: 15px}
+}
+.receipt-challenge .rc-fields {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(248px,100%),1fr)); gap: 10px 22px}
+.receipt-challenge label {display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px}
+.receipt-challenge input {
+  font-size: 16px;
+  width: 40%;
+  min-height: 44px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 8px;
+}
+.receipt-challenge input::placeholder {color: var(--muted)}
+.receipt-challenge input[aria-invalid=true] {border-color: var(--red)}
+.receipt-challenge #rc-hint {display: block; margin-top: 4px; color: var(--red)}
+.receipt-challenge button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--jade);
+}
+.receipt-challenge button:hover {text-decoration: underline}
+.receipt-challenge form button {margin-top: 16px}
+.receipt-challenge .rc-finish {margin-top: 18px}
+.receipt-challenge .rc-finish a {display: inline-flex; align-items: center; min-height:44px}
+.receipt-challenge :is(input,button):focus-visible {outline: 2px solid var(--jade); outline-offset:3px}

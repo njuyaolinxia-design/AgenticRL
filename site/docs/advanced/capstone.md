@@ -47,7 +47,20 @@ verl source anchors OK
 | 谁执行工具 | [agent_loop.py](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/agent_loop/agent_loop.py#L613) 和 [tool_agent_loop.py](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/agent_loop/tool_agent_loop.py#L315-L367) | 工具加载路径、调用解析、返回内容与下一轮消息 |
 | 谁消费训练批次 | [更新入口](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/trainer/ppo/v1/trainer_base.py#L1870-L1907) | 在日志里对照拟更新的批次、样本量和 update_actor 完成时间 |
 
-**尝试一次源码改动**　在独立实验分支，找到 `tool_agent_loop.py` 遍历已返回工具结果、组装 message 的位置。在追加到 messages 之前记录工具名、调用编号与返回长度。只记录元数据，保留原有异常与掩码处理。用一条轨迹对照工具日志与下一次模型调用。合并多个进程的日志时靠编号配对，不能靠行号相邻。
+**先查编号从哪里来。** 练习脚本选择 Hermes 格式。[解析器在这条路径创建调用时](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/experimental/agent_loop/tool_parser.py#L116-L124)填了工具名和参数，`tool_call_id` 可能为空。算术工具每次新建的容器名也无法单独对应到模型的哪次调用。
+
+先用下面的模拟日志演练。甲和乙各发一次同名工具调用，乙先返回。你能指出是谁用了 18 毫秒吗？
+
+```text
+dispatch request=A turn=2 tool=0 attempt=1
+dispatch request=B turn=2 tool=0 attempt=1
+returned request=B turn=2 tool=0 attempt=1 ms=18
+returned request=A turn=2 tool=0 attempt=1 ms=26
+```
+
+**尝试一次源码改动**　在独立实验分支做一次串联。先在工具派发前记录请求号、轮次、本轮工具序号和尝试号。把这组编号通过执行端的日志上下文传到工具开始与返回处，最后在追加到 messages 之前记录同一组编号和返回长度。给并发工具分别保存编号，重试时递增尝试号。不要把调试字段拼进模型输入或工具参数。保留原有异常与掩码处理。
+
+**怎样验收**　把返回日志倒序，再把一行复制两次。B 仍应只对应一次 18 毫秒的执行。去掉 A 的返回行，检查报告应标明缺失。若只能拿到空编号或容器名，记录为无法配对，先补齐传递路径。
 
 ## 3. 单独验证工具和数据
 

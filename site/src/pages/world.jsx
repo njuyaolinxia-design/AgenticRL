@@ -61,7 +61,7 @@ export default function World() {
   const asked=requested&&params.get('trial')==='1';
   const testing=asked&&progress.scores[region.id]===region.moves.length;
   const focus=params.get('focus');
-  const focusQuestion=/^[0-3]$/.test(focus)?Number(focus):undefined;
+  const focusQuestion=/^[0-4]$/.test(focus)?Number(focus):undefined;
   const playing = !asked&&requested && params.get('battle')==='1';
   const {clock:study,temporary}=useLearning();
   const daily=dailyStatus(study,useToday());

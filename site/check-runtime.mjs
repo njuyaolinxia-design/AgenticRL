@@ -352,7 +352,7 @@ await withPage('journey/1/',async(w,doc,ready)=>{
 console.log('OK journal: experimental goal → quiz → specific retry → battle recommendation → term review');
 
 // A map win opens the exam. Only an independently passed exam can promote.
-const {trialQuestions}=await import('./src/academy/trialQuestions.js');
+const {trialBank,calculationIndex}=await import('./src/academy/trialCases.js');
 await withPage('progress/',async(w,doc,ready)=>{
   const q=s=>doc.querySelector(s);
   const click=s=>{const item=q(s);assert(item&&!item.disabled,s);item.click();};
@@ -360,19 +360,31 @@ await withPage('progress/',async(w,doc,ready)=>{
   async function sit(fail){
     const seen=new Set();
     for(let i=0;i<3;i++){
-      await ready(()=>q('.wt-options button:not(:disabled)'));
+      await ready(()=>q('.wt-options button:not(:disabled),.wt-submit:not(:disabled)'));
       const index=Number(q('.wd-trial [data-question]').dataset.question);
       assert(!seen.has(index));
       seen.add(index);
-      const pick=(trialQuestions.ferry[index].correct+Number(fail&&i===0))%3;
-      click('.wt-options button:nth-child('+(pick+1)+')');
+      const block=q('.wd-trial [data-question]');
+      const task=trialBank('ferry',Number(block.dataset.variant))[index];
+      if(index===calculationIndex){
+        const input=q('input.wt-answer');
+        click('.wt-submit');
+        await ready(()=>q('.wt-answer[aria-invalid=true]'));
+        input.value=String(task.correct+Number(fail));
+        click('.wt-submit');
+      }else{
+        const pick=task.choices[task.correct];
+        const button=[...doc.querySelectorAll('.wt-options button')].find(b=>b.querySelector('span').textContent===pick);
+        assert(button);button.click();
+      }
       if(i!==2){
         await ready(()=>q('.wt-next'));
         click('.wt-next');
       }
     }
     await ready(()=>q('.wt-result[data-passed='+!fail+']'));
-    return [...seen][0];
+    assert(seen.has(calculationIndex));
+    return fail?calculationIndex:[...seen][0];
   }
   await ready(()=>q('.ct-cards')&&q('.jr-offer .arl-btn')?.href.endsWith('realm=ferry&trial=1'));
   click('[data-tab=trials]');

@@ -18,7 +18,23 @@
   border-top:1px solid var(--wd-line);padding-top:14px
 }
 .wt-rule {color:var(--wd-muted);font-size:14px;line-height:1.55}
+.wt-rule b {color:var(--wd-pine);padding-right:10px}
 .wd-trial .wd-question {margin:12px 0 14px}
+.wt-calculation {display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.wt-field {
+  display:flex;align-items:center;gap:10px;flex:1 1 216px;min-width:0;
+  color:var(--wd-ink);font-size:15px
+}
+.wt-field span {flex:none}
+.wt-field input {
+  width:100%;min-width:0;min-height:46px;background:var(--wd-paper);
+  border:1px solid var(--wd-pine);color:var(--wd-ink);border-radius:7px;
+  padding:8px;text-align:center;font:600 18px/1.4 var(--serif)
+}
+.wt-field input::placeholder {color:var(--wd-muted);opacity:1;font-size:16px;font-weight:400}
+.wt-field input[aria-invalid=true] {border-color:var(--wd-red)}
+.wt-error {color:var(--wd-red);font-size:14px;flex-basis:100%}
+.wt-submit {flex:1 0 auto}
 .wt-options {display:grid;gap:10px}
 .wt-options button {
   width:100%;min-height:54px;padding:12px 14px;text-align:left;line-height:1.55;
@@ -55,6 +71,7 @@
   .wt-best {display:none}
 }
 @media(max-width:440px) {
+  .wt-field,.wt-submit {flex-basis:100%}
   .wd-trial .wd-opponent {padding:10px 12px}
   .wd-trial .wd-foe {gap:10px}
   .wd-trial .wd-spirit {width:64px}

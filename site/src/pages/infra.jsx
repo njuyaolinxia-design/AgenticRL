@@ -10,7 +10,7 @@ export default function Infra(){
     <Intro title="工程进阶" eyebrow="AI INFRA · RL INFRA">从一张卡的<Term id="vram">显存</Term>算起，查清一轮<Term id="training">训练</Term>慢在哪里，掉线后如何恢复。</Intro>
     <div className="arl-wrap system-list infra">
       <div className="map-start"><strong>第一次算显存？</strong>　先翻开<Link to="/docs/advanced/memory/">00 显存账本</Link>，试试同一张卡为什么能写答案，却不一定能训练。会算了就从第 01 章开始。碰到生词，可悬停或点按带虚线的词，也可以查<Link to="/glossary/">术语词典</Link>。</div>
-      <p>前几节用浏览器和纸笔做预算，再用 <Link to="/systems/1/#code">Python 复算</Link>。没有显卡也可以练习跟读源码、分析计时和恢复断点。标有「多卡」的验收需要另备环境。</p>
+      <p><Link to="/foundations/">工程预备课</Link>可以先练习读 Python、算概率比、给数组分块。没有显卡也可以练习跟读源码、分析计时和恢复断点。标有「多卡」的验收需要另备环境。</p>
       <nav className="track-skip" aria-label="选择工程主题">{tracks.map((t,i)=><a key={t.title} href={'#track'+i}>{['硬件与推理','训练系统','算法与数值','生产实战'][i]}</a>)}</nav>
       {tracks.map((t,i)=><section key={t.title} id={'track'+i}>
         <h2>{t.title}</h2><p className="arl-note">学完试着{t.task}</p>

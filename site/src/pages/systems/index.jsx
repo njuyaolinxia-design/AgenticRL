@@ -10,7 +10,7 @@ export default function Systems(){
     <main className="system-page">
       <Intro title="系统实战" eyebrow="RL INFRA · 从算法到工程">同一道题交给模型做四次。跟着四份补丁，读代码、算耗时、查故障。</Intro>
       <div className="arl-wrap system-list">
-        <div className="map-start"><strong>学习建议</strong>　每节先在浏览器里做实验，再运行 Python 脚本核对结果。六个脚本只用 Python 3.10 及以上版本的标准库。第一次接触模型更新可以先做<Link to="/crossing/">小船选路实验</Link>。</div>
+        <div className="map-start"><strong>第一次读代码？</strong>　先到<Link to="/foundations/#python">工程预备课</Link>，跟着一条测试请求走三步。想看模型怎样更新，可以做<Link to="/crossing/">小船选路实验</Link>。每节先在浏览器动手，再用 Python 3.10 及以上版本的标准库复算。</div>
         <h2>跟着四份补丁学六步</h2>
         <ol className="sys-loop">{stages.map(([label],i)=><li key={label}><Link to={systemPath(i+1)}>{pad(i+1)} {label}</Link></li>)}</ol>
         <p>前三节跟踪样本如何来到训练端。第四节看哪些设备在工作、哪些在等待。第五节把新权重送回推理端，开始下一轮。第六节在这条路上插入一次中断，检查该从哪里继续。</p>
