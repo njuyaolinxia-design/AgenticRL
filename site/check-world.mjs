@@ -7,6 +7,7 @@ import {systems} from './src/academy/systems.js';
 import {advanced} from './src/academy/tracks.js';
 import {regions, route, byId, rank, totalMoves, clues, supports} from './src/academy/world/regions.js';
 import * as store from './src/academy/world/progress.js';
+import './src/academy/world/tests-navigation.mjs';
 import './src/academy/world/tests-ferry.mjs';
 import './src/academy/world/tests-mill.mjs';
 import './src/academy/world/tests-tower.mjs';

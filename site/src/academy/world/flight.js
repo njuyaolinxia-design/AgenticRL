@@ -7,7 +7,11 @@ import {
 import {riverModels} from '../riverModels.js';
 import {foliageAtlas} from '../riverFoliage.js';
 import {createWash} from '../riverInk.js';
-import {buildIslands, islands, randomSeed} from './archipelago.js';
+import {buildIslands, randomSeed} from './archipelago.js';
+import {islands, landings} from './navigation.js';
+import {createSwordsman} from './swordsman.js';
+import {createSpirits} from './spirits.js';
+import {pilot} from './pilot.js';
 import {mountainInk} from './mountainInk.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -36,12 +40,12 @@ function glowPoints(scene,lights,map,size){
 
 export async function prepareFlight(){
   const models=await riverModels();
-  return (canvas,project,failed,painted)=>createFlight(canvas,models,project,failed,painted);
+  return (canvas,project,failed,painted,events)=>createFlight(canvas,models,project,failed,painted,events);
 }
 
-// Create a private context only on request. The river tour shares the decoded
+// Each map owns a private context. The river tour shares the decoded
 // Blender buffers but never this scene's camera, textures or frame loop.
-function createFlight(canvas,models,project,failed,painted){
+function createFlight(canvas,models,project,failed,painted,events){
   const renderer=new WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
   const compact=canvas.clientWidth<640 || matchMedia('(pointer: coarse)').matches;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,6 +56,7 @@ function createFlight(canvas,models,project,failed,painted){
   shadow.depthTexture=new DepthTexture(shadowSide,shadowSide);
   const values={
     lightDepth:{value:shadow.depthTexture},sunMatrix:{value:new Matrix4()},texel:{value:1/shadowSide},
+    rider:{value:point(0,0,0)},riding:{value:0},
     time:{value:0},hour:{value:0},closeUp:{value:0},paper:{value:createWash(randomSeed(5421))},
     leaves:{value:foliageAtlas(randomSeed(624),compact)},mirror:{value:mirror.texture},
     reflected:{value:new Matrix4()},hasMirror:{value:0},
@@ -71,12 +76,21 @@ function createFlight(canvas,models,project,failed,painted){
   wisps.visible=true;
   scene.overrideMaterial.dispose();
   scene.overrideMaterial=null;
+  const hero=createSwordsman(scene), spirits=createSpirits(scene);
+  spirits.roots.forEach((root,i)=>{
+    const g=landings[i];root.position.set(g.x,g.y,g.z);
+  });
+  const controls=pilot(canvas,camera,events,wake);
+  let player,roam=false,earned=[],rank=0,paused=false;
   const sky=new Mesh(new SphereGeometry(310,32,16),materials.sky);
   sky.renderOrder=-1;
   const sea=new Mesh(new PlaneGeometry(350,350),materials.water);
   sea.rotation.x=-Math.PI/2;
   scene.add(sky,sea);
   const star=sprite(), lamps=glowPoints(scene,lights,star,1.58);
+  // A small constellation grows around the rider, one light per seal.
+  const orbit=glowPoints(scene,landings.map(()=>[0,0,0]),star,1.09);
+  const sparks=orbit.geometry.attributes.position;
   const dust=Array.from({length:compact?42:91},()=>[0,0,0]);
   const motes=glowPoints(scene,dust,star,.168);
   // Beacons trace the seven crossings just above the island terraces.
@@ -98,7 +112,15 @@ function createFlight(canvas,models,project,failed,painted){
   const dest=point(0,0,0),eye=point(0,0,0);
   let fov=37;
   function pose(){
-    if(near) {
+    if(roam){
+      const {x,y,z,yaw}=player;
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      const back=7.35, side=.62;
+      const rise=4.8;
+      dest.set(x+side*c,y+2.02,z-side*s);
+      eye.set(dest.x+back*s,y+rise,dest.z+back*c);
+      fov=camera.aspect<.98?48:43;
+    } else if(near) {
       const [x,y,z,,aim,distance]=islands[index];
       dest.set(x,y+aim,z);
       const drift=reduced.matches?0:Math.sin(elapsed*.163)*.18;
@@ -115,7 +137,7 @@ function createFlight(canvas,models,project,failed,painted){
   }
   function setCamera(dt){
     pose();
-    if(reduced.matches||initial) travel=1;
+    if(reduced.matches||initial||(roam&&player.speed>.02)) travel=1;
     travel=Math.min(1,travel+dt/1.28);
     const k=travel*travel*(3-2*travel);
     if(travel===1){
@@ -152,7 +174,7 @@ function createFlight(canvas,models,project,failed,painted){
   }
   function draw(t){
     scheduled=null;
-    if(dead||!visible||document.hidden) return;
+    if(dead||paused||!visible||document.hidden) return;
     if(!reduced.matches && previous && t-previous<1000/(compact?24:32)-1){
       wake();
       return;
@@ -160,11 +182,40 @@ function createFlight(canvas,models,project,failed,painted){
     const dt=previous?Math.min(.18,(t-previous)/1000):.033;
     previous=t;
     if(!reduced.matches)elapsed+=dt;
+    if(roam){
+      player=controls.update(dt,reduced.matches);
+      index=player.index;
+      hero.root.position.set(player.x,player.y+(reduced.matches?0:.055*Math.sin(elapsed*2.5)),player.z);
+      hero.root.rotation.y=player.face;
+      values.rider.value.copy(hero.root.position);
+    }
+    values.riding.value=Number(roam);
     setCamera(dt);
+    hero.root.visible=roam&&travel>.74;
+    orbit.visible=rank>0&&hero.root.visible;
+    if(orbit.visible){
+      orbit.geometry.setDrawRange(0,rank);
+      orbit.position.copy(hero.root.position);
+      for(let i=0;i<rank;i++){
+        const a=elapsed*.81+i*Math.PI*2/rank+.9;
+        const r=1.03+.075*Math.cos(2*a);
+        sparks.setXYZ(i,r*Math.sin(a),.7+.36*Math.sin(a+.2),r*Math.cos(a));
+      }
+      sparks.needsUpdate=true;
+    }
     const hour=values.hour;
     hour.value=initial||reduced.matches?goal:mix(hour.value,goal,Math.min(1,4*dt));
     values.time.value=elapsed;
     animate(elapsed);
+    if(roam){
+      controls.hud();
+      hero.update(elapsed,dt,player.speed,player.turn,hour.value,reduced.matches,rank);
+    }
+    spirits.roots.forEach((root,i)=>{
+      const g=landings[i];
+      root.visible=roam?Math.hypot(g.x-player.x,g.z-player.z)<15.5:!near;
+    });
+    spirits.update(elapsed,dt,hour.value,reduced.matches,player.x,player.z,earned);
     lamps.material.opacity=.82+.31*hour.value;
     const [x,y,z]=islands[index], dots=motes.geometry.attributes.position;
     for(let j=0;j<dots.count;j++){
@@ -173,7 +224,7 @@ function createFlight(canvas,models,project,failed,painted){
     }
     dots.needsUpdate=true;
     motes.visible=near;way.visible=!near;
-    const reflect=!compact&&scale>.74&&near;
+    const reflect=!compact&&scale>.74&&near&&!roam;
     values.hasMirror.value=reflect?1:0;
     if(reflect && (frames%2===0||reduced.matches||initial||travel<1)){
       // Reproject the previous half-resolution reflection on alternate frames.
@@ -199,25 +250,25 @@ function createFlight(canvas,models,project,failed,painted){
     // Avoid sustained software-renderer or thermal load on constrained GPUs.
     if(dt>.066 && !reduced.matches) busy++; else busy=Math.max(0,busy-1);
     if(busy>=9 && scale===1){ scale=.7;resize(); }
-    if(!reduced.matches) wake();
+    if(!reduced.matches||controls.moving()) wake();
   }
   function wake(){
-    if(!dead && visible && !document.hidden && scheduled==null){
+    if(!dead && !paused && visible && !document.hidden && scheduled==null){
       scheduled=requestAnimationFrame(t=>{try{draw(t);}catch{failed();}});
     }
   }
   function steer(e){
-    if(!near||e.pointerId!==originX?.id) return;
+    if(roam||!near||e.pointerId!==originX?.id) return;
     angle=clamp(originAngle-(e.clientX-originX.x)*.008,-1.49,1.05);
     wake();
   }
   function begin(e){
-    if(!near||!e.isPrimary)return;
+    if(roam||!near||!e.isPrimary)return;
     originX={id:e.pointerId,x:e.clientX};originAngle=angle;
     canvas.setPointerCapture(e.pointerId);
   }
   function end(){originX=null;}
-  function resume(){previous=0;wake();}
+  function resume(){previous=0;if(document.hidden||!visible)controls.stop();wake();}
   const observer=new ResizeObserver(resize);
   const onscreen=new IntersectionObserver(([e])=>{visible=e.isIntersecting;resume();});
   observer.observe(canvas);onscreen.observe(canvas);
@@ -227,18 +278,27 @@ function createFlight(canvas,models,project,failed,painted){
   listeners.forEach(([el,event,fn])=>el.addEventListener(event,fn));
   resize();
   return {
-    set(active,close,hour){
+    stick:controls.stick,
+    seek:controls.approach,
+    set(active,mode,hour,seals,blocked){
       goal=hour;
-      if(index!==active||near!==close) {
+      earned=seals;
+      rank=earned.filter(Boolean).length;
+      const close=mode!=='far',walking=mode==='roam';
+      if(paused!==blocked)previous=0;
+      paused=blocked;
+      player=controls.set(active,walking&&!blocked);
+      if(index!==active||near!==close||walking!==roam) {
         travel=0;
         fromEye=camera.position.clone();fromAim=focus.clone();
         fromFov=camera.fov;fromNear=values.closeUp.value;
-        angle=0;index=active;near=close;
+        angle=0;index=active;near=close;roam=walking;
       }
       wake();
     },
     dispose(){
       dead=true;
+      controls.dispose();
       cancelAnimationFrame(scheduled);
       observer.disconnect();onscreen.disconnect();
       listeners.forEach(([el,event,fn])=>el.removeEventListener(event,fn));

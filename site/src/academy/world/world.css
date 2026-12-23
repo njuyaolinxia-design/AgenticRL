@@ -180,6 +180,18 @@
 .wd-prize {margin-top:12px;border-top:1px solid var(--wd-line);padding-top:14px}
 .wd-prize>div:first-child {margin-bottom:9px}
 .wd-prize .wd-seal {animation:wd-stamp .4s ease-out}
+.wd-ascension {margin:12px 0;color:var(--wd-gold);font-size:14px}
+.wd-ascension>div {display:flex;gap:3px 9px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.wd-ascension>div+div {gap:5px;margin-top:7px}
+.wd-ascension i {height:6px;flex:1;transform:skew(-22deg);background:var(--wd-line);border-radius:2px}
+.wd-ascension i[data-lit=true] {background:linear-gradient(105deg,#926227,#e8bc65);animation:wd-light .55s ease-out both;transform-origin:left}
+.wd-foe[data-strike=hit] .wd-spirit::after {
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(127deg,transparent 35%,#fff5b27a 46%,#fffde8 50%,#ffda6d77 53%,transparent 65%) 100% 0/320% 100%;
+  animation:wd-slice .38s ease-in both
+}
+@keyframes wd-slice {from{background-position:100% 0}to{background-position:0 0;opacity:0}}
+@keyframes wd-light {from{transform:skew(-22deg) scaleX(.05)}}
 .wd-prize h3 {font-size:19px}
 .wd-prize strong {color:var(--wd-red);font-size:15px}
 @keyframes wd-stamp {from{transform:rotate(9deg) scale(1.6);opacity:.1}}
@@ -283,5 +295,6 @@
   .wd-intro b {font-size:14px}
 }
 @media(prefers-reduced-motion:reduce) {
+  .wd-world .wd-foe .wd-spirit:after {display:none}
   .wd-world *,.wd-world *:before,.wd-world *:after {animation:none!important;transition:none!important}
 }

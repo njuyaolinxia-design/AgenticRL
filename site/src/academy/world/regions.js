@@ -77,6 +77,13 @@ export const regions=[
 
 export const rank=seals=>['凡人','炼气','筑基','结丹','结丹','元婴','元婴','化神','问道'][seals];
 
+export function nextRank(count) {
+  for(let n=count+1;n<=regions.length;n++){
+    if(rank(n)!==rank(count))return {name:rank(n),need:n-count};
+  }
+  return null;
+}
+
 // All rounds remain playable out of order, even without the optional seals.
 export const clues={
   ferry:['看清深水区再动桨。绕过礁石后，还要朝渡口靠岸。','先挑出掌舵者主动做的事。剩下两条，一条描述水势，一条是分数。','谁在发消息？AI 发出的指令是动作，收到的新情况叫观察，评分才是奖励。'],

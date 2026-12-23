@@ -21,7 +21,7 @@ export function Seal({region}) {
   return <span className="wd-seal" aria-hidden="true">{region.reward.slice(0,2)}</span>;
 }
 
-export function Atlas({region, progress, select, start, sail, clock, setClock}) {
+export function Atlas({region, progress, select, start, sail, clock, setClock, travel}) {
   const {scores, relics, next, inherited, stars} = progress;
   const count = scores[region.id];
   const done = count === region.moves.length;
@@ -31,7 +31,7 @@ export function Atlas({region, progress, select, start, sail, clock, setClock}) 
   const perfect = region.moves.filter((_,i)=>hasStar(stars[region.id],i)).length;
   return <>
     <div className="wd-atlas">
-      <MountainStage {...{region, progress, select, clock, setClock}}/>
+      <MountainStage {...{region, progress, select, start, clock, setClock, travel}}/>
       <article key={region.id} className="wd-poster" aria-live="polite">
         <div className="wd-intro">
           <Guardian region={region}/>

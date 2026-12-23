@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {Icon, numerals} from '../common';
-import {byId, clues, supports} from './regions.js';
+import {byId, clues, supports, regions, nextRank} from './regions.js';
 import {defeat, hasStar} from './progress.js';
 import {Guardian, Seal} from './Atlas';
 import Ferry from './Ferry.jsx';
@@ -21,11 +21,18 @@ function Hints({region, round}) {
   </div>;
 }
 
-function Prize({region, result, next, choose, exit}) {
+function Prize({region, result, next, choose, exit, progress}) {
+  const seals=progress.relics.length;
+  const goal=nextRank(seals);
   return <div className="wd-prize">
     <div><Seal region={region}/>
       <div><h3>{result.repeat?'再战告捷 · ':result.inherited?'旧印进阶 · ':'获得法宝 · '}{region.reward}</h3>
         {result.level&&<strong>境界提升 · {result.level}</strong>}</div>
+    </div>
+    <div className="wd-ascension">
+      <div><b>{progress.level} · {seals} / {regions.length} 印</b>
+        <span>{goal?'再得 '+goal.need+' 枚新印，晋入'+goal.name:'已达最高境界'} </span></div>
+      <div aria-hidden="true">{regions.map((r,i)=><i key={r.id} data-lit={i<seals}/>)}</div>
     </div>
     <p><b>法宝用法</b>　{region.power}</p>
     <p>{region.tool}</p>
@@ -112,7 +119,7 @@ export default function Battle({region, progress, choose, exit, replay}) {
         {result.clean&&<span className="wd-star"> ✦ 一击破招</span>}
         <p>{result.message}</p>
         {solved&&(remaining===0 ?
-          <Prize {...{region, result, next, choose, exit}}/> :
+          <Prize {...{region, result, next, choose, exit, progress}}/> :
           <button type="button" className="wd-btn wd-primary wd-advance" onClick={()=>{missed.current=false;show(null);move(round+1);}}>
             下一招 · {moves[round+1]} <Icon name="arrow" size={17}/>
           </button>)}

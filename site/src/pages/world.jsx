@@ -1,10 +1,10 @@
-import React, {useEffect, useState, useSyncExternalStore} from 'react';
+import React, {useEffect, useState, useRef, useSyncExternalStore} from 'react';
 import Layout from '@theme/Layout';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useHistory, useLocation} from '@docusaurus/router';
 import {Dialog, Icon, useProgress} from '../academy/common';
 import Voyage from '../academy/BoatTour';
-import {regions, byId, rank, totalMoves} from '../academy/world/regions';
+import {regions, byId, nextRank, totalMoves} from '../academy/world/regions';
 import {describe, subscribe, serverSnapshot, snapshot, visit, clearWorld, isTemporary} from '../academy/world/progress';
 import {Atlas, Seal, Study} from '../academy/world/Atlas';
 import Battle from '../academy/world/Battle';
@@ -14,11 +14,11 @@ import '../academy/world/world.css';
 function Bag({progress, close, choose, reset}) {
   const {relics, scores, level} = progress;
   const [confirm, ask] = useState(false);
-  const until = regions.findIndex((_,i)=>i>=relics.length && rank(i+1)!==level)+1;
+  const until = nextRank(relics.length);
   return <Dialog title="法宝囊" onClose={close}>
     <div className="wd-bag">
       <h2>法宝囊 · {level}</h2>
-      <p>{until?'再收集 '+(until-relics.length)+' 枚不同的法印，晋入'+rank(until)+'。':progress.next?'八印齐聚，还有 '+(totalMoves-progress.solved)+' 招可以补练。':'八境通关，已集齐全部法印。'}
+      <p>{until?'再收集 '+until.need+' 枚不同的法印，晋入'+until.name+'。':progress.next?'八印齐聚，还有 '+(totalMoves-progress.solved)+' 招可以补练。':'八境通关，已集齐全部法印。'}
         境界记录地图探索进度，重玩保留最高进度。</p>
       <p className="wd-star">✦ 一击破招 {progress.perfect} / {totalMoves}　每招首次出手答对就能点星，重玩可补。</p>
       {progress.inherited.length>0&&<p>旧版法印已保留。点选标有「待补练」的区域，即可继续新招。</p>}
@@ -52,6 +52,9 @@ export default function World() {
   const playing = requested && params.get('battle')==='1';
   const [clock,setClock]=useState('auto');
   const [overlay, setOverlay] = useState('');
+  const [view, setView] = useState('roam');
+  const position=useRef(null);
+  const travel={view,setView,position,paused:!!overlay};
   const [temp, setTemp] = useState(false);
   useEffect(()=>setTemp(isTemporary()), [saved]);
   const close = ()=>setOverlay('');
@@ -60,6 +63,7 @@ export default function World() {
     history.replace({pathname, search:'?realm='+id});
   }
   function start(id,replay=false) {
+    if(params.get('realm')!==id)history.replace({pathname,search:'?realm='+id});
     visit(id);
     history.push({pathname, search:'?realm='+id+'&battle=1'+(replay?'&replay=1':''), state:{fromAtlas:true}});
   }
@@ -67,7 +71,7 @@ export default function World() {
     if(state?.fromAtlas) history.goBack();
     else select(region.id);
   }
-  return <Layout title="山河问道 · 八境地图" description="从问津渡划船、百工坊调闸，到归档塔恢复训练。与八位守关灵兽过招，边玩边学强化学习和 AI 基础设施。">
+  return <Layout title="山河问道 · 八境地图" description="御剑穿行八境，靠近灵兽自动迎战。从问津渡划船、百工坊调闸，到归档塔恢复训练。与八位守关灵兽过招，边玩边学强化学习和 AI 基础设施。">
     <main className="arl-wrap wd-world">
       <header className="wd-heading">
         <div><h1 className="arl-brush">山河问道</h1><span>八境</span></div>
@@ -82,11 +86,11 @@ export default function World() {
       {temp&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
       {overlay==='unavailable'&&<p role="status">当前设备无法开启 3D 行舟，仍可在山河图上挑战八境。</p>}
       {playing?<Battle key={region.id} replay={params.get('replay')==='1'} {...{region,progress}} choose={select} exit={exit}/>:
-        <Atlas {...{region,progress,select,start,clock,setClock}} sail={()=>setOverlay('voyage')}/>}
+        <Atlas {...{region,progress,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
       {!playing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
       <Study region={region}/>
       {!temp&&<div className="wd-foot">每破一招自动保存在本浏览器，与书院六关的印谱分开记录。</div>}
-      {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{clearWorld();select('ferry');}}/>}
+      {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{position.current=null;clearWorld();select('ferry');}}/>}
       {overlay==='voyage'&&<Voyage initial={1} levels={levels} onClose={close} onFailure={()=>setOverlay('unavailable')}/>}
     </main>
   </Layout>;

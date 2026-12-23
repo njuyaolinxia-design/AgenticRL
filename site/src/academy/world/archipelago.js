@@ -5,13 +5,8 @@ import {
 } from 'three';
 import {dressCrown} from '../riverFoliage.js';
 import {weatherStone} from '../riverSurface.js';
+import {islands} from './navigation.js';
 
-// x, terrace height, z, radius, camera aim above the terrace, camera distance
-export const islands = [
-  [-21,.52,16,4.4,.19,16.6], [0,.76,18.5,5,1.02,15.8], [21,3.2,16,5,1.53,14],
-  [22,5,-4,4.9,1.66,15.9], [0,.35,-2,3.1,1,12.5], [-22,2.45,-4,5.6,1.16,13.7],
-  [-20,8.4,-22,4.25,3.1,18], [9,10.4,-23,6.35,2.49,19.75],
-];
 const tau = Math.PI*2;
 export function randomSeed(seed){
   return ()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
@@ -137,7 +132,9 @@ export function buildIslands(scene,models,materials,compact){
     [-1,1].forEach(sign=>lamp(x+.99*sign,y,z+r*.475));
     if(i!==4){
       for(let j=0;j<3;j++){
-        const dx=(j-1)*3.6;
+        // Leave a channel behind the three southern landings so that
+        // sword riders can see the next guardian through the valley.
+        const dx=i<3?[-6.5,8,10][j]:(j-1)*3.6;
         const h=1.2+rng()*3.85+(summit?2:0);
         place(crag,x+dx,0,z-r-2.2-rng()*2,3.5+rng()*1.8,y+h,3.4+rng()*2,j);
       }

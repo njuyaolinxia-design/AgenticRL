@@ -53,7 +53,8 @@ export function mountainInk(uniforms) {
 `+striations+/* glsl */`
       uniform sampler2D leaves,lightDepth;
       uniform mat4 sunMatrix;
-      uniform float texel;
+      uniform float texel,riding;
+      uniform vec3 rider;
       varying float rockType;
       float shadow(vec3 p, float slope){
         vec3 projected=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
@@ -68,6 +69,18 @@ export function mountainInk(uniforms) {
       varying vec3 shade,face,leaf;
       void main(){
         if(cameraPosition.y<0.&&point.y<0.)discard;
+        // Cut away intervening roofs or ridges in the chase camera only.
+        // The character must remain visible from every heading.
+        if(riding>.5){
+          vec3 ray=rider+vec3(0.,1.,0.)-cameraPosition;
+          vec3 rel=point-cameraPosition;
+          float t=dot(rel,ray)/dot(ray,ray);
+          if(t<1.12){
+            float r=length(rel-ray*t);
+            float edge=smoothstep(1.6,3.6,r)*smoothstep(1.6,4.1,length(rel));
+            if(grain()+.5>max(edge,smoothstep(.94,1.12,t)))discard;
+          }
+        }
         vec3 c=shade;
         if(leaf.z>.1) {
           vec4 detail=texture2D(leaves,leaf.xy);
@@ -141,7 +154,8 @@ export function mountainInk(uniforms) {
     fragmentShader:palette+/* glsl */`
       uniform sampler2D mirror;
       uniform mat4 reflected;
-      uniform float hasMirror;
+      uniform float hasMirror,riding;
+      uniform vec3 rider;
       void main(){
         vec3 eye=point-cameraPosition;
         vec2 p=point.xz;
@@ -151,6 +165,16 @@ export function mountainInk(uniforms) {
         float band=smoothstep(.69,.85,b)*smoothstep(.35,.69,a);
         vec3 sea=tint(vec3(.20,.575,.565),vec3(.387,.491,.51),vec3(.075,.244,.333));
         sea+=.136*(a-.45)+.078*(b-.42);
+        if(riding>.5){
+          // The sword casts an ink wash on the water with a pair of ripples.
+          vec2 rel=point.xz-rider.xz;
+          float dist=length(rel);
+          float nearWater=1.-smoothstep(1.3,5.,rider.y);
+          float ripple=fract(dist*.88-time*.42+.04*b);
+          sea*=1.-.23*exp(-dist*dist*1.45)*nearWater;
+          sea+=vec3(.47,.85,.8)*(.28+.18*a)*nearWater*(1.-smoothstep(.34,2.,dist))*
+               smoothstep(.1,.5,dist)*(1.-smoothstep(.0,.044,abs(ripple-.5)));
+        }
         vec4 q=reflected*vec4(point,1.);
         vec2 pos=q.xy/q.w*.5+.5;
         vec3 col=texture2D(mirror,pos+vec2(.012*(b-.5),.025*(a-.5)+.031*(b-.5))).rgb;
@@ -169,21 +193,24 @@ export function mountainInk(uniforms) {
       uniform float time;
       varying vec3 point;
       varying vec2 cloud;
+      varying float altitude;
       void main(){
         point=instanceMatrix[3].xyz;
         cloud=position.xy;
         point.x+=sin(time*.121+point.z)*1.4;
         vec4 v=viewMatrix*vec4(point,1.);
         v.xy+=cloud*vec2(instanceMatrix[0].x,instanceMatrix[1].y);
+        altitude=point.y+cloud.y*instanceMatrix[1].y*viewMatrix[1].y;
         gl_Position=projectionMatrix*v;
       }`,
     fragmentShader:palette+/* glsl */`
       varying vec2 cloud;
+      varying float altitude;
       void main(){
         vec2 p=cloud*vec2(.48,.19)+point.xz*.069;
         float ink=texture2D(paper,p+vec2(time*.008,0.)).a;
         float d=dot(cloud,cloud);
-        float fade=smoothstep(6.,15.,distance(cameraPosition,point));
+        float fade=smoothstep(6.,15.,distance(cameraPosition,point))*smoothstep(.015,1.16,altitude);
         gl_FragColor=vec4(mist()*1.09,fade*(1.-smoothstep(.04,.99,d))*(.14+.72*ink));
       }`,
   });

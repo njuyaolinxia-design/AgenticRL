@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import painting from '../../../static/img/eight-realms.webp';
 import {Icon, numerals} from '../common';
 import {regions} from './regions.js';
+import {landings} from './navigation.js';
 import './mountains.css';
 
 const paths = [
@@ -34,35 +35,115 @@ function Scroll({index, relics, hour}) {
   </>;
 }
 
-export default function MountainStage({region,progress,select,clock,setClock}){
+function Stick({flight}){
+  const center=useRef(null);
+  function steer(e){
+    const start=center.current;
+    if(e.pointerId!==start?.id)return;
+    const x=e.clientX-start.x,z=e.clientY-start.y;
+    const d=Math.hypot(x,z);
+    const scale=d<4?0:1/Math.max(d,start.r);
+    const panel=e.currentTarget.closest('.wd-stage');
+    panel.style.setProperty('--stick-x',x*scale*start.r+'px');
+    panel.style.setProperty('--stick-y',z*scale*start.r+'px');
+    flight.current?.stick(x*scale,z*scale);
+  }
+  function release(e){
+    if(center.current?.id!==e.pointerId)return;
+    center.current=null;
+    const panel=e.currentTarget.closest('.wd-stage');
+    panel.style.removeProperty('--stick-x');
+    panel.style.removeProperty('--stick-y');
+    flight.current?.stick(0,0);
+  }
+  return <div className="wd-stick" aria-hidden="true"
+    onPointerDown={e=>{
+      if(center.current||e.button!==0)return;
+      const box=e.currentTarget.getBoundingClientRect();
+      center.current={x:box.left+box.width/2,y:box.top+box.height/2,r:box.width*.32,id:e.pointerId};
+      e.currentTarget.setPointerCapture(e.pointerId);
+      steer(e);
+    }}
+    onPointerMove={steer} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}>
+    <span/><i/>
+  </div>;
+}
+
+function Compass({relics,index,open}){
+  return <button type="button" className="wd-aerial wd-radar" onClick={open} aria-label="俯瞰八境，选择目的地">
+    <span className="wd-chart" aria-hidden="true">
+      {landings.map(({x,z},i)=><i key={i} className={i===index?'here':relics.includes(regions[i].id)?'won':''}
+        style={{left:(x+33)*100/66+'%',top:(z+30)*100/64+'%'}}/>)}
+      <b className="wd-compass"/>
+    </span><strong>俯瞰八境</strong>
+  </button>;
+}
+
+function Riding({region,flight,encounter,progress}){
+  const seek=()=>flight.current?.seek();
+  return <>
+    <div className="wd-target" hidden aria-hidden="true">
+      <span>{region.spirit}</span><b className="wd-distance"/>
+      <i>{region.moves.map((m,i)=><em key={m} data-beaten={i<progress.scores[region.id]}/>)}</i>
+    </div>
+    <Stick flight={flight}/>
+    <button type="button" className="wd-seek" onClick={seek} aria-label={'自动靠近'+region.spirit+'，再次点按停止'}>
+      <svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor">
+        <path d="M30 2l-3 9-13 13-2-2 12-13-13 12-1-1 12-13zM6 17l12 12-5-1-3-3-5 6-2-2 6-5-3-3zM9 4l1.5 4L15 9l-4.5 1.5L9 15l-1.5-4.5L3 9l4.5-1z"/>
+      </svg>
+      <span className="wd-seek-go">寻兽</span><span className="wd-seek-stop">停下</span><span className="wd-seek-again">迎战</span>
+    </button>
+    <div className="wd-tips" aria-hidden="true">
+      <span className="wd-desktop">WASD 移动 · 拖动转向</span><span className="wd-touch">摇杆移动 · 横划转向</span>
+      <strong>靠近灵兽自动迎战</strong>
+    </div>
+    {encounter!=null&&<div className="wd-encounter" role="status">
+      <small>{regions[encounter].place} · 灵兽现身</small><b>{regions[encounter].spirit}</b>
+    </div>}
+  </>;
+}
+
+export default function MountainStage({region,progress,select,start,clock,setClock,travel}){
   const {scores,relics,solved}=progress;
+  const {view:mode,setView:setMode,position,paused}=travel;
   const index=regions.indexOf(region);
   const stage=useRef(), canvas=useRef(), flight=useRef(), pins=useRef([]);
-  const [mode,setMode]=useState('scroll');
   const [issue,setIssue]=useState(false);
+  const explicit=useRef(false);
   const [tour,cruise]=useState(false);
   const [ready,setReady]=useState(false);
-  const active=mode!=='scroll', close=mode==='near';
+  const [encounter,meet]=useState(null);
+  const active=mode!=='scroll',roam=mode==='roam',close=mode==='near';
   const autoHour=Math.min(2,solved/13);
   const hour=clock==='auto'?autoHour:Number(clock);
   const latest=useRef();
-  latest.current={index,close,hour};
+  const earned=regions.map(r=>relics.includes(r.id));
+  const sealMask=earned.join();
+  latest.current={index,mode,hour,select,start,earned,paused};
   const step=delta=>select(regions[(index+delta+8)%8].id);
   useEffect(()=>{
-    if(!tour) return;
+    if(!tour||paused||!close)return;
     const tick=setTimeout(()=>{
       const {top,bottom}=stage.current.getBoundingClientRect();
       if(!document.hidden && bottom>0 && top<window.innerHeight) step(1);
       else cruise(false);
     },7800);
     return ()=>clearTimeout(tick);
-  },[tour,index]);
+  },[tour,index,paused,close]);
   useEffect(()=>{
-    if(!active) return;
+    if(encounter==null)return;
+    if(!roam||encounter!==index){meet(null);return;}
+    if(paused)return;
+    const id=setTimeout(()=>latest.current.start(regions[encounter].id),
+      matchMedia('(prefers-reduced-motion: reduce)').matches?75:670);
+    return ()=>clearTimeout(id);
+  },[encounter,paused,index,roam]);
+  useEffect(()=>{
+    if(!active)return;
     let disposed=false;
     function fail(){
       if(disposed)return;
-      setIssue(true);setMode('scroll');setReady(false);cruise(false);
+      setIssue(explicit.current||node.dataset.ready==='true');setMode('scroll');setReady(false);cruise(false);
     }
     const node=canvas.current;
     function project(i,x,y){
@@ -71,24 +152,33 @@ export default function MountainStage({region,progress,select,clock,setClock}){
       pin.style.setProperty('--fly-x',x+'%');
       pin.style.setProperty('--fly-y',y+'%');
     }
-    if(!window.WebGL2RenderingContext||!node.getContext('webgl2',{antialias:true,powerPreference:'low-power'})) {
-      fail();
-      return;
+    const events={save:position,select:i=>latest.current.select(regions[i].id),meet};
+    async function load(){
+      try {
+        if(!window.WebGL2RenderingContext||!node.getContext('webgl2',{antialias:true,powerPreference:'low-power'})){
+          fail();return;
+        }
+        const module=await import('./flight.js');
+        if(disposed)return;
+        const create=await module.prepareFlight();
+        if(disposed)return;
+        flight.current=create(node,project,fail,()=>{if(!disposed)setReady(true);},events);
+        const {index,mode,hour,earned,paused}=latest.current;
+        flight.current.set(index,mode,hour,earned,paused);
+      }catch{fail();}
     }
-    import('./flight.js').then(module=>module.prepareFlight()).then(create=>{
-      if(disposed)return;
-      flight.current=create(node,project,fail,()=>{if(!disposed)setReady(true);});
-      const {index,close,hour}=latest.current;
-      flight.current.set(index,close,hour);
-    }).catch(fail);
+    load();
     return ()=>{
       disposed=true;
       flight.current?.dispose();
       flight.current=null;
     };
   },[active]);
-  useEffect(()=>{flight.current?.set(index,close,hour);},[index,close,hour]);
+  useEffect(()=>{
+    flight.current?.set(index,mode,hour,earned,paused);
+  },[index,mode,hour,sealMask,paused,ready]);
   function changeMode(next){
+    explicit.current=next!=='scroll';
     cruise(false);setIssue(false);setMode(next);
     if(next==='scroll')setReady(false);
   }
@@ -98,37 +188,38 @@ export default function MountainStage({region,progress,select,clock,setClock}){
     stage.current.style.setProperty('--turn',3*((e.clientX-box.left)/box.width-.5)+'deg');
     stage.current.style.setProperty('--lean',-3*((e.clientY-box.top)/box.height-.5)+'deg');
   }
-  return <div ref={stage} className="wd-stage" data-mode={ready?mode:'scroll'} onPointerMove={tilt}
+  return <div ref={stage} className="wd-stage" data-view={mode} data-mode={ready?mode:'scroll'} onPointerMove={tilt}
       onPointerLeave={()=>{
         stage.current.style.removeProperty('--turn');
         stage.current.style.removeProperty('--lean');
-      }} role="group" aria-label="八境地图，点选任意地标查看挑战">
+      }} role="group" aria-label="八境地图">
     <div className="wd-layer">
       {!ready&&<Scroll {...{index,relics,hour}}/>}
-      {active&&<canvas ref={canvas} className="wd-fly" aria-hidden="true"/>}
-      {!(close&&ready)&&regions.map((r,i)=><button key={r.id} type="button" className="wd-pin" data-realm={r.id}
+      {active&&<canvas ref={canvas} className="wd-fly" tabIndex={ready&&roam?0:-1}
+        aria-label="御剑巡境。用 WASD 或方向键移动，拖动转向，点击地面飞行。靠近灵兽自动迎战。"/>}
+      {(!ready||mode==='far')&&regions.map((r,i)=><button key={r.id} type="button" className="wd-pin" data-realm={r.id}
         ref={el=>{pins.current[i]=el;}} style={{'--x':r.pos[0]+'%', '--y':r.pos[1]+'%'}}
-        onClick={()=>{select(r.id);if(active)changeMode('near');}} aria-pressed={r===region}
+        onClick={()=>{select(r.id);if(active)changeMode('roam');}} aria-pressed={r===region}
         aria-label={r.place+'，'+r.skill+'，已破 '+scores[r.id]+' / '+r.moves.length+' 招'}>
         <i>{relics.includes(r.id)?<Icon name="check" size={15}/>:numerals[i+1]}</i>
         <strong>{r.place}</strong><small>{r.skill}</small>
       </button>)}
     </div>
-    <div className="wd-weatherbar">
-      <button type="button" className="wd-3d" onClick={()=>changeMode(active?'scroll':'near')} aria-pressed={active}>
+    {ready&&roam&&<Compass {...{relics,index}} open={()=>changeMode('far')}/>}
+    {!issue&&<div className="wd-weatherbar">
+      <button type="button" className="wd-3d" onClick={()=>changeMode(active?'scroll':'roam')}>
         <Icon name={active?'map':'cube'} size={17}/>{active?'水墨图':'3D 巡境'}
       </button>
-      {ready&&<button type="button" className="wd-aerial" onClick={()=>changeMode(close?'far':'near')}>
-        {close?'俯瞰八境':'飞临'+region.place}
-      </button>}
+      {ready&&(roam?<button type="button" className="wd-tour" onClick={()=>{setMode('near');cruise(true);}}>自动巡游</button>:
+        <button type="button" className="wd-aerial" onClick={()=>changeMode('roam')}>返回御剑</button>)}
       <label><Icon name={hour>1.5?'moon':'sun'} size={16}/>
         <select aria-label="八境时辰" value={clock} onChange={e=>setClock(e.target.value)}>
           <option value="auto">随修炼 · {hours[Math.round(autoHour)]}</option>
           {hours.map((name,i)=><option key={i} value={i}>{name}</option>)}
         </select>
       </label>
-    </div>
-    {active&&!ready&&<span className="wd-mountain-message" role="status">正在准备三维山河，可继续选境</span>}
+    </div>}
+    {ready&&roam&&<Riding {...{region,flight,encounter,progress}}/>}
     {issue&&<button className="wd-mountain-message" type="button" onClick={()=>setIssue(false)}>
       3D 暂不可用，仍可点图选境　×</button>}
     {ready&&close&&<div className="wd-flybar">

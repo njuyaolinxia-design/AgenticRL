@@ -56,7 +56,7 @@
 .wd-flybar button:last-child {border-left:1px solid #e3c99380;border-radius:0 6px 6px 0}
 .wd-flybar b {white-space:nowrap;font:700 19px var(--wd-script);letter-spacing:.08em}
 .wd-world .wd-mountain-message {
-  position:absolute;top:32%;left:50%;z-index:2;transform:translate(-50%,-50%);
+  position:absolute;top:5px;left:50%;z-index:2;transform:translateX(-50%);
   padding:8px 10px;font-size:14px;white-space:nowrap
 }
 .wd-world .wd-star {color:var(--wd-gold);font-size:14px;font-weight:600}
@@ -85,7 +85,8 @@
 @media(max-width:570px){
   .wd-world .wd-layer {min-height:max(275px,80vw)}
   .wd-stage:not([data-mode=near]) .wd-weatherbar {left:5px;right:5px;top:4px}
-  .wd-stage[data-mode=far] .wd-pin {top:max(62px,var(--fly-y,var(--y)))}
+  .wd-stage[data-mode=far] .wd-pin {top:max(68px,var(--fly-y,var(--y)))}
+  .wd-world .wd-stage[data-mode=scroll] .wd-pin[data-realm=peak] {top:max(68px,var(--y))}
   .wd-stage .wd-weatherbar svg {width:13px}
   .wd-world .wd-lore {font-size:13px}
   .wd-weatherbar label {padding-left:6px}
@@ -95,4 +96,123 @@
   .wd-weatherbar label svg {display:none}
   .wd-weatherbar button {padding-inline:6px}
   .wd-world .wd-stage[data-mode=far] .wd-pin {min-width:71px}
+}
+
+/* In flight the parchment stays clear in the middle. The four corners are
+   reserved for the compass, view controls, thumbstick and approach button. */
+.wd-stage[data-mode=roam] .wd-fly {cursor:crosshair}
+.wd-stage[data-mode=roam] .wd-fly:active {cursor:grabbing}
+.wd-stage[data-mode=roam] .wd-weatherbar {left:auto;flex-direction:row-reverse}
+.wd-stage[data-mode=roam] .wd-weatherbar label {margin:0}
+.wd-stage[data-mode=roam] .wd-weatherbar button {background:#113732d9}
+.wd-stage .wd-radar,.wd-stick,.wd-seek,.wd-target,.wd-tips,.wd-encounter {
+  position:absolute;z-index:2;color:#ffefc9;user-select:none;-webkit-user-select:none;
+}
+.wd-stage .wd-radar {
+  top:13px;left:14px;padding:4px 4px 3px;width:100px;
+  border:1px solid #e0c08b;box-shadow:0 4px 9px #14242944,inset 0 0 0 2px #142826;
+  background:#132e2ce8;border-radius:9px 9px 16px 16px;line-height:1.3;
+}
+.wd-chart {
+  display:block;border-radius:6px;position:relative;container-type:size;
+  background:linear-gradient(#1a4a4dbc,#103932ad),url('../../../static/img/eight-realms.webp') center/100% 100%;
+  width:100%;height:88px;box-shadow:inset 0 0 8px #132929ad;
+}
+.wd-radar strong {display:block;font-weight:550;font-size:14px;padding:2px 0}
+.wd-chart i,.wd-compass {position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.wd-chart i {border-radius:50%;height:7px;width:7px;background:#ffeabd;border:1px solid #856c3e}
+.wd-chart i.won {background:#69ebe3;border-color:#1c777b}
+.wd-chart i.here {background:#ff754b;outline:1px solid #ffe6ac;outline-offset:2px}
+.wd-compass {left:0;top:0;width:11px;height:13px;background:#fff;clip-path:polygon(50% 0,99% 100%,50% 75%,0 100%)}
+.wd-stick,.wd-seek {
+  --trim:#ffe2a7dd;bottom:24px;border-radius:50%;border:1px solid var(--trim);
+  box-shadow:0 3px 12px #061d2852,inset 0 0 0 3px #12363687,inset 0 0 0 4px #edce8e7d;
+  backdrop-filter:blur(4px);-webkit-touch-callout:none;
+}
+.wd-stick {
+  width:105px;aspect-ratio:1;left:24px;touch-action:none;cursor:grab;
+  background:radial-gradient(#f3ba634a,#1038338c 51%,#0d282875 56%);
+  display:grid;place-items:center;
+}
+.wd-stick:active {cursor:grabbing}
+.wd-stick:before,.wd-stick:after {
+  content:'';position:absolute;inset:9%;clip-path:polygon(50% 0,55% 7%,45% 7%,50% 0,50% 100%,45% 93%,55% 93%,50% 100%);
+  background:#fff5cd
+}
+.wd-stick:after {transform:rotate(90deg)}
+.wd-stick span {position:absolute;inset:22%;border-radius:50%;border:1px solid #ffedbd91}
+.wd-stick i {
+  width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 26% 23%,#fffce1,#d9b579 74%,#765136);
+  box-shadow:0 4px 8px #072e32b8,inset 0 0 0 3px #fff6d755,inset 0 0 0 4px #88653a75;
+  transform:translate(var(--stick-x,0px),var(--stick-y,0px));z-index:1
+}
+.wd-world .wd-seek {
+  width:83px;height:83px;right:25px;bottom:27px;padding:0;
+  color:#fff1c4;background:radial-gradient(closest-side at 50% 0,#bc5f39,#863322eb);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font:700 18px/1.2 var(--wd-script);text-shadow:0 1px 3px #2e170d
+}
+.wd-seek svg {width:37%;height:auto}
+.wd-seek-stop,.wd-seek-again,.wd-stage[data-close=true] .wd-seek-go,.wd-stage[data-seeking] .wd-seek-go {display:none}
+.wd-stage[data-close=true] .wd-seek-again,.wd-stage[data-seeking] .wd-seek-stop {display:block}
+.wd-stage[data-seeking] .wd-seek {background:#114842}
+.wd-world :is(.wd-seek,.wd-radar):hover {filter:brightness(1.14)}
+.wd-target,.wd-tips {
+  pointer-events:none;background:#103631df;border:1px solid #ecd2a4;
+  border-radius:7px;box-shadow:0 2px 10px #0018203d;text-align:center;
+  font-size:13px;line-height:1.45;
+}
+.wd-target[hidden] {display:none}
+.wd-target {top:0;left:0;padding:5px 10px 6px;will-change:transform;white-space:nowrap}
+.wd-target span {font:700 17px/1.3 var(--wd-script)}
+.wd-target b {font-size:12px;color:#f5cf89;font-weight:500;margin-left:6px}
+.wd-target:after {content:'';position:absolute;bottom:-7px;left:calc(50% - 5px);border-top:7px solid #efcd93;border-inline:5px solid transparent}
+.wd-target i {display:flex;gap:3px;margin-top:4px}
+.wd-target em {height:3px;flex:1;background:#ff8659;border-radius:1px}
+.wd-target em[data-beaten=true] {background:#9dd3af}
+.wd-tips {
+  bottom:18px;left:64%;transform:translateX(-50%);white-space:nowrap;
+  padding:6px 14px;transition:opacity .38s ease;background:#0f2824cc;
+}
+.wd-tips strong {display:block;color:#fffdf4;font-weight:500;letter-spacing:.08em}
+.wd-touch {display:none}
+.wd-stage[data-flown] .wd-tips,.wd-stage[data-close=true] .wd-tips {opacity:0}
+.wd-encounter {
+  inset:0;z-index:6;background:linear-gradient(#15312f0d,#061b23cc 43%,#1d2b27cd 57%,#1429260f);
+  display:grid;align-content:center;justify-items:center;letter-spacing:.22em;animation:wd-reveal .35s ease-out
+}
+.wd-encounter b {font:700 clamp(30px,4vw,48px)/1.4 var(--wd-script);border-bottom:1px solid #e7b866ad}
+.wd-encounter small {font:600 17px/1.4 var(--serif)}
+@keyframes wd-reveal {from{opacity:0;transform:scale(1.16)}to{opacity:1;transform:none}}
+@media(pointer:coarse),(max-width:740px){
+  .wd-touch {display:inline}
+  .wd-desktop {display:none}
+}
+@media(max-width:740px){
+  .wd-stage .wd-radar {left:9px;top:8px;width:78px}
+  .wd-radar strong {font-size:12px}
+  .wd-chart {height:65px}
+  .wd-chart i {width:5px;height:5px}
+  .wd-radar .wd-compass {width:9px;height:10px}
+  .wd-stick {left:11px;bottom:13px;width:90px}
+  .wd-world .wd-seek {bottom:16px;right:12px;width:71px;height:71px;font-size:16px}
+  .wd-target {padding:3px 6px 4px}
+  .wd-target span {font-size:14px}
+  .wd-tips {left:50%;font-size:12px;padding:4px 7px;bottom:9px}
+}
+@media(max-width:570px){
+  .wd-world .wd-stage[data-view=roam] .wd-layer {min-height:clamp(354px,111vw,515px)}
+  .wd-stage[data-mode=roam] .wd-weatherbar {gap:3px;top:8px;right:7px}
+  .wd-stage[data-mode=roam] .wd-weatherbar button {padding-inline:6px}
+  .wd-stage[data-mode=roam] .wd-weatherbar svg {display:none}
+  .wd-stage .wd-radar {width:71px}
+  .wd-chart {height:59px}
+  .wd-stick {width:clamp(76px,22vw,94px)}
+  .wd-world .wd-seek {width:65px;height:65px}
+}
+@media(max-width:375px){
+  .wd-stage[data-mode=roam] .wd-weatherbar label {padding:0 0 0 3px}
+  .wd-stage[data-mode=roam] .wd-weatherbar button {padding-inline:5px}
+  .wd-stage .wd-radar {left:5px;width:66px}
+  .wd-tips {font-size:11px;padding:3px 5px}
 }
