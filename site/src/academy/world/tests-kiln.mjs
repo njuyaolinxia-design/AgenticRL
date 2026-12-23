@@ -26,7 +26,7 @@ for (let old=0; old<8; old++) {
     const {slots,capacity,free,invalid} = allocate(release,accept);
     const [ok,message] = allocateResult(release,accept);
     assert.ok(message.length);
-    assert.equal(Boolean(invalid), release.some(name=>name!=='乙'));
+    assert.equal(Boolean(invalid), release.some(name=>name!=='B'));
     assert.equal(capacity,2 + (old&1 ? 4:0) + (old&2 ? 3:0) + (old&4 ? 3:0));
     assert.equal(slots.length,12);
     assert.equal(slots.filter(name=>!name).length,Math.max(free,0));
@@ -41,5 +41,5 @@ for (let old=0; old<8; old++) {
     }
   }
 }
-assert.deepEqual(wins,[{release:['乙'],accept:['丁','戊']}]);
+assert.deepEqual(wins,[{release:['B'],accept:['D','E']}]);
 console.log('赤炉山通过容量、末页碎片和 64 种回收接单组合检查。');

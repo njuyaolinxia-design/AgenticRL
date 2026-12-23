@@ -29,6 +29,7 @@ export default function Recover({compact=false}){
       <span className="commit">verl · c147f56</span>
     </div>
     <div className="labQuestion">{title}</div>
+    {!compact&&<p>这里的四份答卷从 0 开始编号。点答卷切换「已交」和「未交」，再关掉「保留交卷记录」。答卷还在，程序还能确认哪几份交过吗？</p>}
     <div className="sheets">
     {done.map((d,i)=>{
       const item=<><Page done={d} identified={marks&&d}/><span style={{textWrap:'balance'}}>{i} 号 · {d?'已交':'未交'}</span></>;

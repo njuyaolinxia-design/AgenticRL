@@ -165,6 +165,39 @@ async function test(start,dest){
   });
 }
 await test('','journey/4/');
+await withPage('journey/2/',async(w,doc,ready)=>{
+  const find=s=>doc.querySelector(s);
+  const click=(s,i=0)=>doc.querySelectorAll(s)[i].click();
+  const done=()=>JSON.parse(w.localStorage.getItem('arl.learning.v1')||'{}').labs?.j2;
+  for(const [i,right] of [1,0].entries()){
+    await ready(()=>find('[data-round="'+(i+1)+'"] .log-pair'));
+    click('.log-pair',1-right);
+    await ready(()=>find('.log-help[data-retry=true]'));
+    assert(!done());
+    click('.log-pair',right);
+    await ready(()=>find('.log-task .exp-action'));
+    click('.log-task .exp-action');
+  }
+  await ready(()=>find('[data-round="3"] .exp-choice'));
+  click('.log-task .exp-choice',2);
+  await ready(()=>find('.log-help[data-retry=true]'));
+  assert(!done());
+  click('.log-task .exp-choice',1);
+  await ready(()=>done()&&find('.log-paired'));
+  const pairs=()=>doc.querySelectorAll('[data-arrived=true]').length;
+  assert.equal(pairs(),1);
+  for(const count of [2,3]){
+    click('.log-task .exp-action');
+    await ready(()=>pairs()===count);
+  }
+  click('.exp-reset');
+  await ready(()=>find('[data-round="1"]'));
+  assert(done());
+  click('#quiz .lesson-hint summary');
+  assert(find('#quiz .lesson-hint[open]'));
+  assert(!JSON.parse(w.localStorage.getItem('arl.learning.v1')).quizzes['j2.0']);
+  console.log('OK ferry messages, wrong matches, receipt order, hints and practice credit');
+});
 await withPage('journey/3/',async(w,doc,ready)=>{
   const fills=()=>[...doc.querySelectorAll('.exp-track i')].map(el=>el.style.width);
   assert.deepEqual(fills(),['0%','0%']);

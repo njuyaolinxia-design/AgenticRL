@@ -5,6 +5,7 @@ import {Icon, numerals} from '../common';
 import {recordAttempt} from '../learning.js';
 import {useLearning} from '../useLearning.js';
 import {byId, clues, supports, regions, nextRank, openingRound, trialPath} from './regions.js';
+import {examples} from './examples.js';
 import {defeat, hasStar} from './progress.js';
 import {Guardian, Seal, Star} from './Atlas';
 import Ferry from './Ferry.jsx';
@@ -20,8 +21,14 @@ import Peak, {PeakReport} from './Peak.jsx';
 const trials = {ferry:Ferry, mill:Mill, kiln:Kiln, gate:Gate, lake:Lake, bamboo:Bamboo, tower:Tower, peak:Peak};
 
 function Hints({region, round}) {
+  const [open, reveal] = useState(null);
+  const items = [['看个例子', examples[region.id][round]], ['看提示', clues[region.id][round]]];
   return <div className="wd-hints">
-    <details><summary>看提示</summary><p>{clues[region.id][round]}</p></details>
+    {items.map(([label], i) => <button type="button" key={label} aria-expanded={open===i}
+      onClick={() => reveal(open===i ? null : i)}>
+      <Icon name={i?'chevron':'book'} size={16}/>{label}
+    </button>)}
+    {open!==null && <p role="status">{items[open][1]}</p>}
   </div>;
 }
 
@@ -51,7 +58,7 @@ function Prize({region, result, next, choose, exit, progress}) {
     <p><b>法宝用法</b>　{region.power}</p>
     <p>{region.tool}</p>
     {region.id==='peak'&&<PeakReport/>}
-    {!next&&<p>八印齐聚，山河尽览！去问道峰的随行课，用一次可复验的工程实验检验所学。</p>}
+    {!next&&<p>已集齐八件法宝。想晋级，去参加各境的突破考核。想动手做项目，去问道峰的随行课。</p>}
     <div className="wd-actions">
       <Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>
       <button type="button" className="wd-btn" onClick={exit}>返回地图</button>
@@ -134,6 +141,7 @@ export default function Battle({region, progress, choose, exit, replay, requeste
       <header><h2 tabIndex={-1} ref={title}>第{numerals[round+1]}招 · {moves[round]}</h2>
         <button type="button" className="wd-exit" onClick={exit}><Icon name="map" size={16}/>返回地图</button>
       </header>
+      {!solved&&<Hints key={round} {...{region, round}}/>}
       <div inert={solved || undefined}>
         <Trial key={round+'-'+reset} region={region} round={round} relics={relics} onAttempt={attempt} resetFeedback={()=>show(null)}/>
       </div>
@@ -148,7 +156,6 @@ export default function Battle({region, progress, choose, exit, replay, requeste
           </button>)}
         <MoveRecord moveId={moveId}/>
       </div>}
-      {!solved&&<Hints key={round} {...{region, round}}/>}
     </div>
   </section>;
 }

@@ -8,9 +8,11 @@
 
 ## 学习主线与实操验收
 
+- [宗门任务一 · 修复训练队列积压](https://njuyaolinxia-design.github.io/AgenticRL/missions/)先读三行日志，在浏览器里调整生成速度和训练工位。通过换数据的独立验收后可下载排障报告。可选的 `static/labs/queue_mission.py` 故意保留旧调度方案，让学习者在电脑上改好 `my_plan` 再执行 `python3 queue_mission.py --check`。项目页末尾附有参考解法。
+
 - [工程预备课](https://njuyaolinxia-design.github.io/AgenticRL/foundations/)把 Python 逐行执行、概率比与裁剪、数组分块和带宽换算拆成三节。每节含换数练习。
 - [回执排障](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/sandbox/#receipts)要求识别重复和缺失，合并迟到结果，按应交名单核算覆盖率。配套 Python 不需要 GPU。
-- [实操验收](https://njuyaolinxia-design.github.io/AgenticRL/progress/#evidence)单独记录四次练习是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
+- [实操验收](https://njuyaolinxia-design.github.io/AgenticRL/progress/#evidence)单独记录五项练习是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
 - `src/academy/studyPath.js` 用 49 个知识题目关联实验和八境。三课以知识任务为线索，已完成的项目显示当日实际所做。每个答对知识题的日子计一次，即使没有集齐三课也会推进学习安排。通常每三个学习日安排一次到期温习，知识题积压超过三项时改为新题与复习交替。温习日保留新课入口。快速温习每组至多三题，只推进实际作答的项目。用 `node check-path.mjs` 可模拟不同顺序的三课和每天只答一题的情况。
 
 ## 每日修炼与突破
@@ -89,7 +91,7 @@ npm run check:labs
 | 关卡 | 可以动手试什么 | 看懂什么才算学会 |
 | --- | --- | --- |
 | [问津渡](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/) | 在直行与绕行之间切换，翻开三张记录 | 把观察、动作和奖励分别说出来 |
-| [回澜溪](https://njuyaolinxia-design.github.io/AgenticRL/journey/2/) | 整理两艘船的交错日志，只收前四条 | 知道一批记录可能只有半趟航程 |
+| [回澜溪](https://njuyaolinxia-design.github.io/AgenticRL/journey/2/) | 认船号，认第几趟，给出发和到岸消息配对 | 知道一批记录可能只有半趟航程 |
 | [听雨亭](https://njuyaolinxia-design.github.io/AgenticRL/journey/3/) | 比较只记分和更新估值 | 指出哪一次操作改变了选路依据 |
 | [照影桥](https://njuyaolinxia-design.github.io/AgenticRL/journey/4/) | 走两趟，拖动折扣滑块 | 解释第一步得零分时怎样学到未来收益 |
 | [藏卷阁](https://njuyaolinxia-design.github.io/AgenticRL/journey/5/) | 切换四份答卷中一份缺分时的处理规则 | 解释一份答卷如何影响另外三份 |

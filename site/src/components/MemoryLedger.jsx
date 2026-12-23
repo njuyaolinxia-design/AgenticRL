@@ -40,6 +40,7 @@ export default function MemoryLedger() {
     </div>
     <Options label="选择工作" value={mode} set={change('mode')}
       values={[['inference', '推理'], ['training', '训练']]}/>
+    <div className="ml-note">推理是让模型答题，训练是用答案改进模型。先在推理时增加同时答题的数量，再切到训练，对比两种工作分别要占多少显存。</div>
     {training ? <>
       {slider('预留给激活值的空间', activations, change('activations'), 1, 12, ' GB')}
       <div className="ml-note">这里为全部梯度留好空间。只改激活值，另外三笔会变吗？</div>

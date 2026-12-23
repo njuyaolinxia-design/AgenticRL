@@ -73,7 +73,7 @@ function Audit({onAttempt, resetFeedback, aided}) {
     mark(marked.includes(i) ? marked.filter(j=>j!==i) : [...marked, i]);
   }
   return <>
-    <p className="wd-question">灵狐把超时的答卷填成了 0 分。对照回执，点掉没有凭据的分数。</p>
+    <p className="wd-question">灵狐把没收到的成绩也写成了 0 分。点选还不知道得分的卷，先让分数留空。</p>
     <div className="wd-diagram wl-board">
       <LakeView values={scores}/>
       <div className="wl-papers">{scripts.map((name, i)=>
@@ -85,12 +85,12 @@ function Audit({onAttempt, resetFeedback, aided}) {
         </button>)}</div>
       <div className="wl-audit" role="status">{marked.length
         ? '已留空 '+marked.length+' 份 · 等待补判后再算均值'
-        : '按灵狐的记录，均值 0.75 · 甲比均分高 0.25'}</div>
+        : '按灵狐的记录，平均分 0.75 · 甲比均分高 0.25'}</div>
     </div>
-    <p className="wd-note">四朵莲灯对应四份答案。点一次把分数留空，再点恢复。已判错的 0 分也应保留。</p>
+    <p className="wd-note">评分结果叫回执。有回执的 0 分要保留，超时说明还没收到成绩。再点一次能恢复。</p>
     {aided && <p className="wl-help">丁卷的判分回执缺失。验令印已在卷上标红。</p>}
     <button type="button" className="wd-btn wd-primary" disabled={!marked.length}
-      onClick={()=>onAttempt(...inspect(marked))}>封存原卷</button>
+      onClick={()=>onAttempt(...inspect(marked))}>核对留空的卷</button>
   </>;
 }
 
@@ -105,7 +105,7 @@ function Restore({onAttempt, resetFeedback, aided}) {
     onAttempt(...result);
   }
   return <>
-    <p className="wd-question">丁卷只缺一个分数。配好答卷和判题器，让第四盏灯重新亮起。</p>
+    <p className="wd-question">丁卷只缺成绩。先选要重判的答卷，再选评分程序（判题器）的版本。</p>
     <div className="wd-diagram wl-board">
       <LakeView values={passed?[1,1,1,1]:receipts}/>
       <div className="wl-summary" role="status">
@@ -113,7 +113,7 @@ function Restore({onAttempt, resetFeedback, aided}) {
         <span>回执 <b>{passed?'4 / 4':'3 / 4'}</b></span>
       </div>
     </div>
-    <p className="wd-note">这里判题结果固定，可以安全重判。改写会生成另一份答案，换版本也可能改变判题规则。</p>
+    <p className="wd-note">「丁 04」是原答卷的编号，v2 表示第 2 版。相同程序给同一份卷打分，结果固定。换答案或规则，分数就可能变。</p>
     <div className="wl-pair wl-copy" role="group" aria-label="选择答卷">
       <b>答卷</b>{['丁 05', original].map((id,i)=>
         <button type="button" key={id} className="wd-btn" aria-pressed={paper===id}
@@ -134,7 +134,7 @@ function Align({onAttempt, resetFeedback, aided}) {
   const deltas = deviations(center);
   function adjust(n) {resetFeedback(); set(n);}
   return <>
-    <p className="wd-question">灵狐换来四份已判完的卷。调节镜线，让四份差值加起来正好是 0。</p>
+    <p className="wd-question">又来 4 份卷。拖动滑块找出平均分，让高出的分数和低的分数正好抵消。</p>
     <div className="wd-diagram wl-board">
       <LakeView values={finalScores} center={center}/>
       <div className="wl-deltas">{scripts.map((s,i)=><div key={s}>
@@ -142,16 +142,16 @@ function Align({onAttempt, resetFeedback, aided}) {
         <b data-sign={Math.sign(deltas[i])}>{signed(deltas[i])}</b>
       </div>)}</div>
     </div>
-    <p className="wd-note">镜线表示你估计的平均分。每份差值 = 原始分 − 镜线值。乙卷判错，0 分真实有效。</p>
+    <p className="wd-note">虚线是你猜的平均分。下方数字是每份得分减去你猜的数，正数表示高出，负数表示低于。这次乙卷的 0 分是真的。</p>
     <div className="wl-center">
-      <b>镜线 {center}</b>
-      <button type="button" className="wd-btn" aria-label="降低镜线" disabled={center===0} onClick={()=>adjust(center-.25)}>−</button>
-      <input type="range" aria-label="调节镜线" value={center} min="0" max="1" step="0.25"
+      <b>猜 {center}</b>
+      <button type="button" className="wd-btn" aria-label="调低平均分" disabled={center===0} onClick={()=>adjust(center-.25)}>−</button>
+      <input type="range" aria-label="调整猜测的平均分" value={center} min="0" max="1" step="0.25"
         onChange={e=>adjust(Number(e.target.value))}/>
-      <button type="button" className="wd-btn" aria-label="升高镜线" disabled={center===1} onClick={()=>adjust(center+.25)}>+</button>
+      <button type="button" className="wd-btn" aria-label="调高平均分" disabled={center===1} onClick={()=>adjust(center+.25)}>+</button>
     </div>
     {aided && <output className="wl-help">验令印 · 四份差值合计 {signed(deltas.reduce((a,b)=>a+b,0))}</output>}
-    <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...balance(center))}>定住镜面</button>
+    <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...balance(center))}>核对平均分</button>
   </>;
 }
 

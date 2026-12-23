@@ -19,7 +19,8 @@
 }
 .wt-rule {color:var(--wd-muted);font-size:14px;line-height:1.55}
 .wt-rule b {color:var(--wd-pine);padding-right:10px}
-.wd-trial .wd-question {margin:12px 0 14px}
+.wd-trial .wd-question {margin:12px 0 14px;text-wrap:pretty}
+.wd-trial .wd-question strong {color:var(--wd-pine)}
 .wt-calculation {display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
 .wt-field {
   display:flex;align-items:center;gap:10px;flex:1 1 216px;min-width:0;

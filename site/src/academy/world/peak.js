@@ -20,8 +20,8 @@ export function compare(kept, faster) {
   if (validLots.some((good,i) => good && !kept[i])) {
     return [false, '你还移走了可用的 v8。再点一次就能放回去。'];
   }
-  if (faster !== 'old') return [false, '新版每秒生成 7.5 份，其中 48 份已过期。用剩下的 72 份除以 16 秒，再比一次。'];
-  return [true, '旧版每秒可用 5 份，新版只有 4.5 份。有效吞吐用训练实际能收下的份数除以耗时。'];
+  if (faster !== 'old') return [false, '新版在 16 秒里生成 120 份，其中 48 份已过期。用剩下的 72 份除以 16 秒，再比一次。'];
+  return [true, '旧版每秒可用 100 ÷ 20 = 5 份。新版只有 72 ÷ 16 = 4.5 份。每秒能用于训练的份数，就是这里说的有效吞吐。'];
 }
 
 export const limit = 0.1;
@@ -67,8 +67,8 @@ const totals = column => pairs.reduce((sum,pair) => sum + pair[column].used, 0);
 const gain = (Math.round((totals(1) - totals(0)) * 10000 / totals(0)) / 100).toFixed(2);
 export const conclusion = '每秒可用份数从 ' + before.toFixed(2) + ' 增到 ' + after.toFixed(2) + '，提高约 ' + gain + '%。';
 export function compareRuns(choice) {
-  if (choice !== variant) return [false, '并发 2 只在第二组占优。每次都是 20 秒，把三组的可用份数加起来，再除以 60 秒。'];
-  return [true, conclusion + '第二组却慢了，三组模拟数据还不足以保证真机提速。'];
+  if (choice !== variant) return [false, '并发 2 只在第二组更快。每次用时相同，可以把每列的三次速度相加再除以 3。'];
+  return [true, conclusion + '第二组新方案却慢了，三组模拟数据还不足以保证真机提速。'];
 }
 export function checkReport(selected, rollback) {
   if (!allRuns.every(i => selected.includes(i))) {

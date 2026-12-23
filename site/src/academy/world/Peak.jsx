@@ -89,9 +89,9 @@ function Filter({relics, onAttempt, resetFeedback}) {
   const fresh = tally(kept);
   const update = next => { resetFeedback(); set(next); };
   return <>
-    <p className="wd-question">点掉过期的 v7 卷，只留 v8。谁每秒送入训练的份数更多？</p>
+    <p className="wd-question">新版系统只收第 8 版模型（v8）的答案。先点掉过期的 v7，再选出每秒可用答案更多的系统。</p>
     <div className="wp-board">
-      <p className="wd-note">新版共 120 份。每卷 {lotSize} 份，再点可放回。</p>
+      <p className="wd-note">旧版 100 份都能用。新版 120 份，每格 {lotSize} 份。再次点选就能放回。</p>
       <div className="wp-lots">
         {scrolls.map((v,i)=><button type="button" key={i} className="wp-lot" aria-pressed={kept[i]}
           aria-label={'第'+(i+1)+'卷 v'+v} onClick={()=>update(kept.map((on,j)=>i===j?!on:on))}>
@@ -125,7 +125,7 @@ function Tune({relics, onAttempt, resetFeedback}) {
   }
   const reading = selected && gears[selected-1];
   return <>
-    <p className="wd-question">每档试跑 20 秒。在过期率不超过 10% 的档位里，选每秒可用份数最多的。</p>
+    <p className="wd-question">四个档位都点一次。排除过期率超过 10% 的档，再点剩下每秒可用份数最多的那一档。</p>
     <div className="wp-board">
       <div className="wp-gears">
         {gears.map((row,i)=>{
@@ -141,11 +141,11 @@ function Tune({relics, onAttempt, resetFeedback}) {
       </div>
       <p className="wd-note" aria-live="polite">{reading ?
         '生成 '+reading.made+' 份，过期 '+reading.rejected+' 份，过期率 '+(reading.loss*100).toFixed(1)+'%。剩 '+reading.used+' 份可用。':
-        '并发数就是同时处理的任务数。图中百分比是过期份数占生成总数的比例。'}</p>
+        '并发 2 表示同时做 2 份。每档模拟 20 秒。百分比是过期份数占总数的比例。'}</p>
     </div>
     <div className="wd-actions">
       {relics.includes('mill')&&<button type="button" className="wd-btn" aria-pressed={assist} onClick={()=>mark(!assist)}>疏流印 · 标超限</button>}
-      <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...lockGear(seen,selected))}>锁定并发</button>
+      <button type="button" className="wd-btn wd-primary" disabled={seen.length<gears.length} onClick={()=>onAttempt(...lockGear(seen,selected))}>确认档位 · 已试 {seen.length}/4</button>
     </div>
   </>;
 }
@@ -163,7 +163,7 @@ function Ledger({selected, toggle}) {
         <span>{show?b.speed.toFixed(2):'—'}</span>
       </Row>;
     })}
-    <div aria-live="polite"><b>所选均值</b>{[0,1].map(column=><strong key={column}>
+    <div aria-live="polite"><b>平均速度</b>{[0,1].map(column=><strong key={column}>
       {average(selected,column)?.toFixed(2)??'—'}
     </strong>)}</div>
   </div>;
@@ -180,7 +180,7 @@ function Repeat({relics, onAttempt, resetFeedback}) {
     replay(count+1);
   }
   return <>
-    <p className="wd-question">原方案在一号机上跑甲题集，并发 2。给并发 3 配好相同条件，复验三组后比均值。</p>
+    <p className="wd-question">原方案用一号机做甲题集，同时做 2 份。新方案同时做 3 份。选好机器和题集，测三次再比平均速度。</p>
     {!count?<div className="wp-setup">
       <div role="group" aria-label="新方案机器">
         {[1,2].map(n=><button key={n} type="button" aria-pressed={machine===n}
@@ -191,11 +191,11 @@ function Repeat({relics, onAttempt, resetFeedback}) {
           onClick={()=>{resetFeedback();choose(label);}}>{label}题集</button>)}
       </div>
     </div>:<Ledger selected={allRuns.slice(0,count)}/>}
-    <p className="wd-note">每组两档都跑 20 秒，按同样顺序发题。原方案与新方案只改变并发数。</p>
+    <p className="wd-note">每组两种方案各测 20 秒。除同时做的份数（并发数）外，其他条件保持一致。</p>
     <div className="wd-actions">
       {relics.includes('bamboo') && !count && <button type="button" className="wd-btn wp-sync"
         onClick={()=>{resetFeedback();select(1);choose('甲');}}>查账印 · 对齐设置</button>}
-      {count<pairs.length?<button type="button" className="wd-btn wd-primary wp-run" onClick={run}>对跑第 {count+1} 组</button>:
+      {count<pairs.length?<button type="button" className="wd-btn wd-primary wp-run" onClick={run}>测试第 {count+1} 组</button>:
         [2,3].map(n=><button key={n} type="button" className="wd-btn" onClick={()=>onAttempt(...compareRuns(n))}>并发 {n} 均值更高</button>)}
     </div>
   </>;
@@ -206,7 +206,7 @@ function Record({relics, onAttempt, resetFeedback}) {
   const [rollback, choose] = useState(null);
   function update(next) { resetFeedback(); include(next); }
   return <>
-    <p className="wd-question">点选要交给白龙复查的记录。若过期率超标，回退时要把并发数调回多少？</p>
+    <p className="wd-question">每行是一次对比。点选要交给白龙复查的记录。新方案出问题时，要调回原来同时做几份？</p>
     <Ledger selected={selected} toggle={i=>update(selected.includes(i)?selected.filter(j=>j!==i):[...selected,i])}/>
     <div className="wp-rollback" role="group" aria-label="回退到原并发数">
       <b>回退到</b>{[1,2,3,4].map(n=><button type="button" key={n} aria-pressed={rollback===n}
@@ -214,7 +214,7 @@ function Record({relics, onAttempt, resetFeedback}) {
     </div>
     <div className="wd-actions">
       {relics.includes('bamboo')&&<button type="button" className="wd-btn wp-restore" onClick={()=>update(allRuns)}>查账印 · 收齐记录</button>}
-      <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...checkReport(selected,rollback))}>提交复验卷</button>
+      <button type="button" className="wd-btn wd-primary" disabled={!selected.length || rollback===null} onClick={()=>onAttempt(...checkReport(selected,rollback))}>提交报告</button>
     </div>
   </>;
 }

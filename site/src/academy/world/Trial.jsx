@@ -59,7 +59,8 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
     </div>
     <StudyResult/>
     {passed&&count===route.length&&<p className="wt-master">八枚道印齐聚，已达大师境。试着独立完成一次 <Link to="/docs/advanced/capstone/">verl 综合实验</Link>。</p>}
-    {last.ok&&<div className="wt-explain"><b>第三问 · 破招</b><p>{bank[last.index].reason}</p></div>}
+    {last.ok&&<div className="wt-explain"><b>第三问答对了 · {bank[last.index].unit
+      ?last.choice+' '+bank[last.index].unit:bank[last.index].choices[last.choice]}</b><p>{bank[last.index].reason}</p></div>}
     {answers.map(({index,choice,ok},i)=>{
       if(ok)return null;
       const q=bank[index];
@@ -87,6 +88,7 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
   const {bank,deck,step,answers,result,variant} = round;
   const index = deck[step];
   const q = bank[index];
+  const split=q.prompt.lastIndexOf('。')+1;
   const answer = answers[step];
   const arena = useRef();
   const heading = useRef();
@@ -124,7 +126,7 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
             {deck.map((id,i)=><i key={id} aria-hidden="true" data-hit={answers[i]?.ok}>
               {answers[i]?<Icon name={answers[i].ok?'check':'close'} size={15}/>:numerals[i+1]}
             </i>)}
-            <span>击破 {answers.filter(a=>a.ok).length}/{size}</span>
+            <span>答对 {answers.filter(a=>a.ok).length}/{size}</span>
           </div>
         </div>
       </div>
@@ -137,8 +139,8 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
       </header>
       {result?<Report {...{region,progress,bank,answers,result,retry,onSelect}}/>:
         <div key={index} data-question={index} data-variant={q.unit?variant:undefined}>
-          <p className="wt-rule"><b>{q.unit?'换数手算':'情境选择'}</b>两道选择，一道手算。{best===size?'重考保留道印。':'三问全对得道印。'}</p>
-          <p className="wd-question" id="wt-prompt">{q.prompt}</p>
+          <p className="wt-rule"><b>{q.unit?'手算题':'单选题'}</b>{q.unit?'只填数字，不用写单位。':'点选一个答案即提交。'}{best===size?'重考保留道印。':'三题全对得道印。'}</p>
+          <p className="wd-question" id="wt-prompt">{q.prompt.slice(0,split)}<strong>{q.prompt.slice(split)}</strong></p>
           {q.unit?<Calculation {...{q,answer,choose}}/>:
           <div className="wt-options" role="group" aria-labelledby="wt-prompt">
             {q.choices.map((text,i)=>{
@@ -152,7 +154,7 @@ export default function Trial({region,progress,onExit,onSelect,focusQuestion}) {
             })}
           </div>}
           {answer&&<div ref={feedback} className="wd-feedback" role="status" tabIndex={-1} data-ok={answer.ok}>
-            <b>{answer.ok?'破招成功':q.unit?'未破招 · 正确答案是 '+q.correct+' '+q.unit:'未破招 · 应选 '+'ABC'[q.correct]}</b>
+            <b>{answer.ok?'答对了 · 破招成功':q.unit?'未破招 · 正确答案是 '+q.correct+' '+q.unit:'未破招 · 应选 '+'ABC'[q.correct]}</b>
             <p>{q.reason}</p>
             <button type="button" className="wd-btn wd-primary wt-next" onClick={()=>setRound({...round,step:step+1})}>
               下一问 <Icon name="arrow" size={17}/>

@@ -93,9 +93,9 @@ function Cache({round, boosted, onAttempt, resetFeedback}) {
   }
   return <>
     <p className="wd-question">{round ?
-      '狻猊给原来 8 条请求各添 1 个词元。点选要暂缓的请求，让炉中尽量多留几条。' :
-      '狻猊只许用 2048 MiB 显存存放推理缓存。调节入炉数量，最多能同时放下几条请求？'}</p>
-    <p className="wd-note">{round?'每条现有 2049 个词元。':'每条请求缓存 2048 个词元（模型读写的文字片段）。'}每页装 16 个词元，占 2 MiB。各条独占整页。</p>
+      '原来 8 条请求都能放下。每条多存 1 个词元后，空间超了。点选要暂停的请求，尽量多留几条。' :
+      '把显卡的存储空间想成一个炉子。拖动滑块，试试 2048 MiB 最多能装几条请求的数据。'}</p>
+    <p className="wd-note">{round?'每条现有 2049 个词元。点一次暂停，再点恢复。':'每条请求要存 2048 个文字片段，叫词元。MiB 是容量单位。'}每页最多放 16 个词元，占 2 MiB。每条单独算，没装满也占一页。</p>
     <Furnace ratio={used/budgetMiB} reading={<>
       <span>{used} / {budgetMiB} MiB</span>
       <b>{free<0?'超出 ':'剩余 '}{Math.abs(free)} MiB</b></>}/>
@@ -108,12 +108,12 @@ function Cache({round, boosted, onAttempt, resetFeedback}) {
       {Array.from({length:8},(_,i)=>i+1).map(n=>
         <button type="button" key={n} className="wd-btn wk-order" aria-pressed={hold.includes(n)}
           aria-label={'暂缓第 '+n+' 条'} onClick={()=>{resetFeedback(); setHold(toggle(hold,n));}}>
-          <b>{n}</b>{hold.includes(n)?'暂缓':'在炉'}
+          <b>{n}</b>{hold.includes(n)?'暂缓':'保留'}
         </button>)}
     </div>}
     {boosted&&<div className="wk-reckon"><span>每条 {pages} 页 × 2 MiB = {unit} MiB</span><span>末页空 {spareSlots} 格</span><span>{active} 条共 {used} MiB</span><span>加一条需 {used+unit} MiB</span></div>}
     <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...loadResult(length,active))}>
-      {round?'重排炉位 · 保留 '+active+' 条':'点火试炉'}</button>
+      {round?'确认保留 '+active+' 条':'检查容量'}</button>
   </>;
 }
 
@@ -126,17 +126,17 @@ function Recycle({release, setRelease, onAttempt, resetFeedback}) {
   const {slots, free, capacity} = allocate(release, accept);
   const used = pool.length-free;
   return <>
-    <p className="wd-question">狻猊换了 12 页的小炉。只回收已结束的单，再接尽量多的新单，每单必须装全。</p>
+    <p className="wd-question">现在总共只有 12 页。把已结束的请求占的页收回来，尽量多接几单。每单都得有足够的页。</p>
     <Furnace ratio={used/pool.length} reading={<>
-      <span>可调度 {capacity} 页</span><b>{free<0?'还缺 ':'余下 '}{Math.abs(free)} 页</b></>}/>
+      <span>可分配 {capacity} 页</span><b>{free<0?'还缺 ':'余下 '}{Math.abs(free)} 页</b></>}/>
     <div className="wk-pool" aria-label="小炉分页预览">
       {slots.map((name,i)=><span key={i} data-status={!name?'blank':pool[i]===name?'old':'new'}>{name||'空'}</span>)}
     </div>
-    <p className="wd-note">先点要回收的旧单。上方每格代表 1 页。</p>
+    <p className="wd-note">先点要回收的旧单。上面每格是 1 页，字母表示哪一单占着这一页。</p>
     <div className="wk-tree">
       {residents.map(r=><button key={r.name} type="button" className="wd-btn wk-old" aria-pressed={release.includes(r.name)}
         onClick={()=>{resetFeedback(); setRelease(toggle(release,r.name));}}>
-        <b>{r.name} · {r.pages} 页</b>{release.includes(r.name)?'拟回收':r.done?'已结束':'生成中'}
+        <b>{r.name} · {r.pages} 页</b>{release.includes(r.name)?'要回收':r.done?'已结束':'生成中'}
       </button>)}
     </div>
     <p className="wd-note">再点要接的新单，预览这些页怎么用。</p>
@@ -146,7 +146,7 @@ function Recycle({release, setRelease, onAttempt, resetFeedback}) {
         {r.name} · {r.pages} 页
       </button>)}
     </div>
-    <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...allocateResult(release,accept))}>封炉接单 · {accept.length} 单</button>
+    <button type="button" className="wd-btn wd-primary" onClick={()=>onAttempt(...allocateResult(release,accept))}>检查接单 · {accept.length} 单</button>
   </>;
 }
 

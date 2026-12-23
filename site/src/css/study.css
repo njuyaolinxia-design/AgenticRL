@@ -97,6 +97,7 @@
 .course-paths a{display:flex;flex-direction:column;justify-content:center;background:var(--wash);padding:18px 22px;border-top:1px solid var(--line);gap:4px}
 .course-paths b{font-family:var(--serif);font-size:20px}
 .home-paths{margin-block:4px 48px}
+.home-paths .first-mission{grid-column:1/-1;border-left:3px solid var(--jade)}
 .course-guide{margin:0 0 26px}
 .course-guide p{margin:0 0 4px}
 .book-entry{border-top:1px solid var(--line);padding:24px 0 28px}
@@ -254,3 +255,8 @@ pre.language-diff .token.inserted{color:var(--diff-add)!important;font-style:nor
 pre.language-diff .token.prefix{font-weight:700}
 pre.language-diff .token-line:has(.deleted){background:var(--diff-remove-bg)}
 pre.language-diff .token-line:has(.inserted){background:var(--diff-add-bg)}
+
+/* Let beginners reveal the next clue without leaving the exercise. */
+.study-page .lesson-hint {margin:0 0 14px;border-block:1px solid var(--line)}
+.lesson-hint summary {padding:9px 2px;cursor:pointer;color:var(--jade);font-size:15px;line-height:1.75;min-height:44px}
+.study-page .lesson-hint :is(p,ol) {font-size:15px;line-height:1.75;margin-block:0 12px}

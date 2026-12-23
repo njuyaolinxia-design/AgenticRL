@@ -3,7 +3,7 @@
 export const crossings = [
   {
     position: [320, 226],
-    clue: '左边水浅，前方有礁石，右边水深。第一桨往哪划？',
+    clue: '左边水浅，前方有礁石，右边水深。要绕过礁石，第一桨往哪划？',
     choices: [
       {text: '向左划', target: [180, 160], miss: '左边是浅滩，船搁浅了。找水深的航道。'},
       {text: '直行', target: [320, 166], miss: '船头撞上礁石了。看看哪边能绕过去。'},
@@ -33,7 +33,7 @@ export function checkLogbook(labels) {
   const wrong = logbook.findIndex(({tag}, i) => labels[i] !== tag);
   return wrong === -1
     ? {ok: true, feedback: '看到礁石（观察），决定绕行（动作），得了 0 分（奖励）。你刚记下了强化学习的一步。'}
-    : {ok: false, feedback: logbook[wrong].hint};
+    : {ok: false, retry: wrong, feedback: '看第 ' + (wrong+1) + ' 行。' + logbook[wrong].hint + ' 其他行的选择已保留。'};
 }
 
 export const testLog = [

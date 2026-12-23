@@ -145,6 +145,7 @@ const checks=[
   ['math','概率与裁剪','换一组概率，独立算出更新受到的限制。','/foundations/#math'],
   ['memory','算力与带宽','检查数组边界，算出硬件的速度上限。','/foundations/#memory'],
   ['receipts','回执排障','从乱序记录中找到漏判、重送和冲突。','/docs/advanced/sandbox/#receipts'],
+  ['queue','宗门任务一 · 修复训练队列','从日志找出积压原因，调整速度，用新数据检验方案。','/missions/'],
 ];
 function Evidence({evidence}){
   const count=checks.filter(([id])=>evidence[id]).length;

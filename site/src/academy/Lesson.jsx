@@ -82,6 +82,10 @@ function Quiz({lesson:l}){
      ?<div className="quiz-known"><Icon name="check" size={17}/>这关的灯已点亮。重新练习会保留朱印。</div>
      :<p className="quiz-light-tip">{saved===1&&i===1?'再答对一题，':'答对两题，'}点亮{l.scene}的灯，收下一枚朱印。</p>)}
    <h3>{q.prompt}</h3>
+   {!passed&&<details className="lesson-hint" key={key}>
+     <summary>没想好？看一条提示</summary>
+     <p>{q.hint}</p>
+   </details>}
    <div className="quiz-answers">{q.choices.map((o,n)=>
      <button key={n} type="button" disabled={passed||n===selected} aria-pressed={n===selected} onClick={()=>answer(n)} className={n===selected?(passed?'right':'wrong'):''}>
        <b>{'ABC'[n]}</b><span>{o.text}</span>{n===selected&&<Icon name={passed?'check':'close'}/>}
@@ -158,8 +162,10 @@ export default function Lesson({id}){
        </section>
        <section className="learn-block lab-block" id="lab">
          <div className="learn-heading"><h2><Icon name="experiment"/>互动实验</h2></div>
-         <p className="lab-predict"><strong>先猜一猜</strong>{g.predict}</p>
-         <ol className="lab-instructions">{g.steps.map(s=><li key={s}>{s}</li>)}</ol>
+         {id!==2&&<><p className="lab-predict"><strong>先猜一猜</strong>{g.predict}</p>
+         <details className="lesson-hint"><summary>查看操作步骤</summary>
+           <ol className="lab-instructions">{g.steps.map(s=><li key={s}>{s}</li>)}</ol>
+         </details></>}
          <Experiment id={id}/>
          <Pause kind="做完再看" item={{question:'怎么解释实验结果？',answer:g.reveal}}/>
        </section>
@@ -182,8 +188,8 @@ export default function Lesson({id}){
        <section id="further">
          <Pause kind="换题复习" item={g.transfer}/>
          <Further refs={g.refs}/>
-         <Link className="arl-link" to={id===5?'/world/?realm=lake':'/world/?realm=ferry'}>
-           <Icon name="map" size={17}/>山河问道 · {id===5?'到明镜湖重评原卷':'回问津渡挑战引路锦鲤'} →
+         <Link className="arl-link" to={id===5?'/world/?realm=lake':id===6?'/world/?realm=peak':'/world/?realm=ferry'}>
+           <Icon name="map" size={17}/>山河问道 · {id===5?'到明镜湖重评原卷':id===6?'去问道峰核对成功率':'回问津渡挑战引路锦鲤'} →
          </Link>
        </section>
        <div className="lesson-refs"><b>在知识地图中继续读</b>{l.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>

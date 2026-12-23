@@ -151,38 +151,41 @@ function Sail({onAttempt, resetFeedback, seal}) {
         <span aria-hidden="true">{['↖', '↑', '↗'][i]}</span>{choice.text}
       </button>)}
     </div>}
-    <div className="wd-note">你来当掌舵的 AI。碰壁 −1 分，绕过礁石 0 分，靠岸 +1 分。</div>
+    <div className="wd-note">点方向，带船去对岸的亭子。撞上障碍 −1 分，绕过礁石 0 分，靠岸 +1 分。</div>
   </div>;
 }
 
 function Logbook({onAttempt, resetFeedback, seal}) {
   const [labels, setLabels] = useState(() => logbook.map(() => ''));
+  const [retry, setRetry] = useState(null);
   function label(row, tag) {
+    setRetry(null);
     setLabels(labels.map((old, i) => i === row ? tag : old));
     resetFeedback?.();
   }
   function check() {
     const result = checkLogbook(labels);
+    setRetry(result.retry);
     onAttempt(result.ok, result.feedback);
   }
   const count = labels.filter(Boolean).length;
   return <div className="wd-ferry">
-    <div className="wd-question">锦鲤打乱了第一桨的航簿。给每条记录贴一枚签。</div>
-    <div className="wd-note">观察是你看到的情况，动作是你做的选择，奖励是这一桨的得分。</div>
-    <Proof seal={seal} label="验一条航簿">
-      掌舵者发出了「向右绕行」的指令。印记已圈出它对应的签，试着给另外两条分类。
+    <div className="wd-question">回看绕过礁石的那一桨。下面三行记录，每行选一类。</div>
+    <div className="wd-note">看到什么叫观察，决定怎么划叫动作，这一桨得几分叫奖励。选错可以改。</div>
+    <Proof seal={seal} label="看一条记录">
+      你选了「向右绕行」，这是你做的动作。试着给剩下两条分类。
     </Proof>
     <div className="wd-ferry-book">
-      {logbook.map(({text}, i) => <div key={text} role="group" aria-label={text} className="wd-ferry-row">
-        <strong>{text}</strong>
+      {logbook.map(({text}, i) => <div key={text} role="group" aria-label={text} data-retry={retry===i} className="wd-ferry-row">
+        <strong>{text}{retry===i&&<small>改这一行</small>}</strong>
         {tags.map(tag => <button key={tag} className="wd-btn" type="button"
           data-proof={seal?.active && tag === '动作' && logbook[i].tag === tag}
           aria-pressed={labels[i] === tag} onClick={() => label(i, tag)}>{tag}</button>)}
       </div>)}
     </div>
     <div className="wd-actions">
-      <button className="wd-btn wd-primary" type="button" disabled={count !== logbook.length} onClick={check}>核对航簿</button>
-      <span className="wd-note" aria-live="polite">已贴 {count} / {logbook.length}</span>
+      <button className="wd-btn wd-primary" type="button" disabled={count !== logbook.length} onClick={check}>核对分类</button>
+      <span className="wd-note" aria-live="polite">已选 {count} / {logbook.length}</span>
     </div>
   </div>;
 }
@@ -190,8 +193,8 @@ function Logbook({onAttempt, resetFeedback, seal}) {
 function TestRun({onAttempt, seal}) {
   const [selected, select] = useState(null);
   return <div className="wd-ferry">
-    <div className="wd-question">换成写代码的 AI，哪条记录是它从测试工具收到的新观察？</div>
-    <div className="wd-note">AI 要写一个加法函数，却把加号写成了减号。它先跑两道测试题，交卷后才评分。</div>
+    <div className="wd-question">AI 写完加法程序，请工具试算。哪条是工具告诉 AI 的新情况？</div>
+    <div className="wd-note">add(2, 3) 表示算 2 + 3。AI 把加号写成了减号。先试两道题，交卷后才打分。</div>
     <div className="wd-ferry-console">
       <code>add(2, 3)</code><span>应得 5</span><b>实际 −1</b>
       <code>add(1, 1)</code><span>应得 2</span><b>实际 0</b>

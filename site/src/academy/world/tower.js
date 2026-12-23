@@ -12,9 +12,9 @@ export function requests(seals, {finished = false, pinned = false} = {}) {
 
 export function inspect(selected, count) {
   if (selected.some(id => !firstSeals.includes(id)))
-    return [false, '你选到了只有笔迹的卷。笔迹说明轨迹已保存，只有朱印能确认交卷。点一下多选的卷取消。'];
+    return [false, '你选到了只有笔迹的卷。笔迹说明保存了答题过程（轨迹），只有「交」字印能确认交卷。再点一下多选的卷就能取消。'];
   if (!firstSeals.every(id => selected.includes(id)))
-    return [false, '还有朱印没找到。把盖了「交」字的卷都点亮，再算补发量。'];
+    return [false, '还有交卷印没找到。把盖了「交」字的卷都点亮，再算补发量。'];
   const missing = requests(firstSeals);
   if (count !== missing)
     return [false, '你找全了完成印！整组还在进行，用总卷数减去有效印数，算还缺多少。'];
@@ -25,7 +25,7 @@ export function thunder(count) {
   const missing = requests([]);
   if (count !== missing)
     return [false, '你预测补 ' + count + ' 份。雷击后读不到完成印，四卷虽有笔迹，却都无法确认交卷。再试一次。'];
-  return [true, '雷击后两版都补 4 份。印还在时，c147f56 能少发 2 份。Uni-Agent 固定的 verl 769b3e6 仍按整组补发。'];
+  return [true, '雷击后两版都补 4 份。有两个印时，新版只补 2 份，旧版仍补 4 份。这是两版 verl 训练程序恢复答卷的区别。'];
 }
 
 export function checkGroup(running, finished) {
@@ -39,8 +39,8 @@ export function checkGroup(running, finished) {
 // The ledger is a separate example. No real external writes are performed.
 export function resolveWrite(action) {
   if (action === 'reuse')
-    return [true, '竹 17 已成功入账，复用原回执，账上仍只有一笔。工作区重建不会撤销外部写入。若原账查不清，先暂停重试并核实。'];
+    return [true, '竹 17 已成功入账，复用原回执，账上仍只有一笔。工作区重建不会撤销外部写入。查不清时要先暂停，核实后再行动。'];
   if (action === 'retry')
-    return [false, '模拟重写后多了一笔！外部工具没做去重，回信丢失也可能早已入账。模拟已复原，请按原编号查证。'];
+    return [false, '模拟重写后多了一笔！外部账本不会自动去掉重复的记录。回信丢失也可能早已入账。模拟已复原，请按原编号查证。'];
   return [false, '暂缓能避免重复写。此处已有同一操作的可信成功记录，可以取回结果，让任务继续。'];
 }

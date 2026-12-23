@@ -48,16 +48,16 @@ function Submit({children, disabled, run}) {
   </div>;
 }
 
-function Identify({onAttempt, relics}) {
+function Identify({onAttempt, relics, resetFeedback}) {
   const [selected, select] = useState([]);
   const [count, predict] = useState(null);
   const [help, reveal] = useState(false);
   const toggle = id => select(ids => ids.includes(id) ? ids.filter(n => n !== id) : [...ids, id]);
   return <>
-    <p className="wd-question">同一题试答四次，训练中断时整组还在进行。点亮所有能确认交卷的卷轴，再预测要补发几份。</p>
-    <Manuscripts seals={firstSeals} selected={selected} onSelect={toggle} />
-    <p className="wd-note">笔迹是保存的轨迹，朱印是完成标记。verl c147f56 只补缺的份数。</p>
-    <Count label="预计补发" value={count} set={predict} />
+    <p className="wd-question">同一道题要交 4 份答案，中途断电了。先点选确认交过的卷，再选重启后还要补几份。</p>
+    <Manuscripts seals={firstSeals} selected={selected} onSelect={n=>{resetFeedback();toggle(n);}} />
+    <p className="wd-note">卷号从 0 开始。笔迹说明有草稿，盖了「交」才算已提交。还缺几份，系统就再发几次答题请求。</p>
+    <Count label="预计补发" value={count} set={n=>{resetFeedback();predict(n);}} />
     <div className="wd-actions">
       {(relics.includes('bamboo') || relics.includes('mill')) &&
         <button type="button" className="wd-btn" aria-pressed={help} onClick={() => reveal(!help)}>
@@ -69,7 +69,7 @@ function Identify({onAttempt, relics}) {
   </>;
 }
 
-function Storm({onAttempt}) {
+function Storm({onAttempt, resetFeedback}) {
   const [count, predict] = useState(null);
   const [struck, strike] = useState(false);
   const check = () => {
@@ -78,15 +78,15 @@ function Storm({onAttempt}) {
     onAttempt(...result);
   };
   return <>
-    <p className="wd-question">雷鸦将夺走全部交卷印，笔迹还在。整组仍在进行，预测雷击后 c147f56 要补几份？</p>
+    <p className="wd-question">雷鸦会偷走所有「交」字印，草稿还在。按上一招的规则，丢印后要补几份？</p>
     <Manuscripts seals={struck ? [] : firstSeals} struck={struck} />
     {struck ? <div className="wt-comparison" role="status">
       <b>你预测补 {count} 份</b><b>雷击前</b><b>雷击后</b>
       <span>新版 c147f56</span><span>补 {requests(firstSeals)} 份</span><span>补 {requests([])} 份</span>
       <span>旧版 769b3e6</span><span>补 {requests(firstSeals, {pinned:true})} 份</span><span>补 {requests([], {pinned:true})} 份</span>
     </div> : <>
-      <p className="wd-note">先预测，再引雷。两版 verl 会用同一组卷轴模拟重启。</p>
-      <Count label="雷击后" value={count} set={predict} />
+      <p className="wd-note">先选份数，再点「引雷」对比。新版只补缺的份数，旧版要重做整组。表中字母和数字是两版训练程序的编号。</p>
+      <Count label="雷击后" value={count} set={n=>{resetFeedback();predict(n);}} />
     </>}
     <Submit disabled={count === null} run={struck ? check : () => strike(true)}>
       {struck ? '核对预测' : '引雷 · 对比两版'}
@@ -94,20 +94,20 @@ function Storm({onAttempt}) {
   </>;
 }
 
-function Group({onAttempt}) {
+function Group({onAttempt, resetFeedback}) {
   const [a, first] = useState(null);
   const [b, second] = useState(null);
   return <>
-    <p className="wd-question">换一组卷，读回三枚印。若整组状态从「进行中」变成「已完成」，两次查验各补几份？</p>
+    <p className="wd-question">这组有 3 份带印。如果整组还在进行，要补几份？如果系统说整组已完成呢？每行选一个数。</p>
     <Manuscripts seals={lastSeals} />
-    <p className="wd-note">沿用 c147f56。恢复入口先看整组是否还在进行，再查交卷印。</p>
-    <Count label="进行中" value={a} set={first} />
-    <Count label="已完成" value={b} set={second} />
+    <p className="wd-note">新版先检查整组。已完成就跳过，仍在进行才根据「交」字印补齐。</p>
+    <Count label="进行中" value={a} set={n=>{resetFeedback();first(n);}} />
+    <Count label="已完成" value={b} set={n=>{resetFeedback();second(n);}} />
     <Submit disabled={a === null || b === null} run={() => onAttempt(...checkGroup(a, b))}>核对两次查验</Submit>
   </>;
 }
 
-function Ledger({onAttempt, relics}) {
+function Ledger({onAttempt, relics, resetFeedback}) {
   const [local, look] = useState(false);
   const [remote, search] = useState(false);
   const found = local && remote;
@@ -117,12 +117,12 @@ function Ledger({onAttempt, relics}) {
     onAttempt(...resolveWrite(action));
   };
   return <>
-    <p className="wd-question">工具写账时断线，没收到回执。查两处记录，怎样让「竹 17」只入账一次，任务还能继续？</p>
+    <p className="wd-question">程序记账时断线了。这笔账的编号是「竹 17」。点开两处记录，选一个既能继续又不会多记一笔的办法。</p>
     <div className="wd-diagram wt-ledger">
-      <button type="button" aria-expanded={local} onClick={() => look(!local)}>
-        <b>本地工作区</b><span>{local ? '沙箱已重建，没有回执' : '翻开记录 →'}</span>
+      <button type="button" aria-expanded={local} onClick={() => {resetFeedback();show(false);look(!local);}}>
+        <b>本地工作区</b><span>{local ? '换过工作间，没有回执' : '翻开记录 →'}</span>
       </button>
-      <button type="button" aria-expanded={remote} onClick={() => search(!remote)}>
+      <button type="button" aria-expanded={remote} onClick={() => {resetFeedback();show(false);search(!remote);}}>
         <b>外部原账</b><span>{remote ? '竹 17 · 入账成功 · 回执 08' : '查竹 17 →'}</span>
       </button>
       {duplicate && <span className="wt-duplicate" role="status">试写预览　竹 17 又入一笔！已撤销模拟。</span>}
@@ -133,12 +133,12 @@ function Ledger({onAttempt, relics}) {
       <button type="button" className="wd-btn" onClick={() => act('wait')}>一直挂起</button>
     </div> : relics.includes('bamboo') &&
       <button type="button" className="wd-btn" onClick={() => { look(true); search(true); }}>查账印 · 同查两处</button>}
-    <p className="wd-note">独立模拟外部写入。操作编号唯一，原账可信，工具不会自动去重。</p>
+    <p className="wd-note">这次模拟记账，外部账本的凭据叫回执。重复提交会记两笔。</p>
   </>;
 }
 
 const rounds = [Identify, Storm, Group, Ledger];
-export default function Tower({round, onAttempt, relics = []}) {
+export default function Tower({round, onAttempt, resetFeedback, relics = []}) {
   const Trial = rounds[round];
-  return <div className="wt-trial"><Trial onAttempt={onAttempt} relics={relics} /></div>;
+  return <div className="wt-trial"><Trial {...{onAttempt,resetFeedback,relics}} /></div>;
 }

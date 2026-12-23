@@ -146,7 +146,7 @@ function exercise(id,i){
     const [before,now]=[[25,35],[40,32],[30,33],[10,18],[50,45]][i];
     const ratio=now/before, score=Math.min(1.2,ratio)*0.5;
     return {
-      prompt:'旧策略的概率是 '+before+'%，新策略是 '+now+'%，优势仍是 +0.5，裁剪上界 1.2。请填小数。',
+      prompt:'对于同一个词元，旧模型选它的概率是 '+before+'%，新模型是 '+now+'%。优势为 +0.5，裁剪上界是 1.2。先算新概率是旧概率的几倍，再算裁剪后的收益。请填小数。',
       fields:[['实际的新旧概率比是多少？',ratio,'先用新概率除以旧概率。'],['裁剪后的本项收益是多少？',score,'正优势时，取比值与上界中较小的数，再乘优势。']],
       reason:now+' ÷ '+before+' ＝ '+ratio+'。计入的比值是 '+Math.min(1.2,ratio)+'，乘 0.5 得 '+score+'。',
     };

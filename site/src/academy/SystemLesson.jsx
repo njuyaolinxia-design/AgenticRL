@@ -21,7 +21,7 @@ const trials=[['mill','百工坊'],['lake','明镜湖'],['mill','百工坊'],['k
 const nextActions=[
   ['/docs/start/intro/','跟着一次计算器调用拆轨迹'],
   ['/docs/frameworks/uni-agent/intro/','用 Uni-Agent 的正负对照检查这道题的评分器'],
-  ['/map/#m15','换一组版本号，判断样本能不能用'],
+  ['/missions/','宗门任务一 · 清掉积压的答案，交一份排障报告'],
   ['/docs/frameworks/verl/intro/','换个统计范围，比较同一份日志中的三项小计'],
   ['/map/#m14','拿两个副本练习版本路由'],
   ['/docs/labs/verl-reissue/','对照两个版本的恢复源码'],

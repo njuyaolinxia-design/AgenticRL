@@ -30,6 +30,6 @@ for (const tick of [5,6,7]) {
     if (ok) accepted.push([tick,batch]);
   }
 }
-assert.deepEqual(accepted,[[6,['青','白']]]);
-assert.equal(batchResult(6,['白','青'])[0],true);
+assert.deepEqual(accepted,[[6,[1,2]]]);
+assert.equal(batchResult(6,[2,1])[0],true);
 console.log('云枢关通过开关时序、64 种回执分流及 24 种取卷方案检查。');

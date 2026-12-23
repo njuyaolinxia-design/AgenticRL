@@ -77,7 +77,7 @@ function Search({aided, onAttempt, resetFeedback}) {
     onAttempt(...locate(entry.id, rewrite));
   }
   return <>
-    <p className="wd-question">竹 17 写账后回信超时。翻开外部原账，找回这次写入的凭据。</p>
+    <p className="wd-question">你让程序记一笔账，编号是「竹 17」。一直没收到回信。先点编号查原账，再决定下一步。</p>
     <div className="wd-diagram wb-board">
       <Grove lights={ledger.map(r=>r===entry)}/>
       <div className="wb-ledger">{ledger.map(record=>
@@ -86,11 +86,11 @@ function Search({aided, onAttempt, resetFeedback}) {
           竹 {record.id}
         </button>)}</div>
       <div className="wb-readout" role="status">
-        {entry ? '竹 '+entry.id+(entry.receipt?' · 已入账 · 回执 '+entry.receipt:' · 原账暂时无法查证') : '点一枚竹简查账'}
+        {entry ? '竹 '+entry.id+(entry.receipt?' · 已入账 · 回执 '+entry.receipt:' · 原账暂时无法查证') : '点编号查账'}
         {copy && <b>预演 · 竹 17 多出一笔！</b>}
       </div>
     </div>
-    <p className="wd-note">每次操作有自己的编号。原账可信，却不会自动去重。写入成功后可直接取回回执。</p>
+    <p className="wd-note">原账在另一台机器上。记账成功会留下凭据，叫回执。重复提交会记两笔。</p>
     <div className="wd-actions">
       <button type="button" className="wd-btn" disabled={!entry} onClick={()=>retrieve(true)}>重写一行</button>
       <button type="button" className="wd-btn wd-primary" disabled={!entry} onClick={()=>retrieve(false)}>取回回执</button>
@@ -111,7 +111,7 @@ function Reset({aided, onAttempt, resetFeedback}) {
     onAttempt(...result);
   }
   return <>
-    <p className="wd-question">竹 18 的回信也丢了。现在要重建沙箱，点选所有会一起清掉的东西。</p>
+    <p className="wd-question">这次，编号 18 的操作没收到回信。要把临时工作间整个换掉，哪些东西会被清掉？全部点出来。</p>
     <div className="wd-diagram wb-board">
       <Grove lights={assets.map((asset,i)=>!cleared.includes(i))}/>
       <div className="wb-assets">{assets.map((asset,i)=>
@@ -122,7 +122,7 @@ function Reset({aided, onAttempt, resetFeedback}) {
           <span>{cleared.includes(i)?(done?'已清理':'将清理'):'保留'}</span>
         </button>)}</div>
     </div>
-    <p className="wd-note">沙箱是临时工作间。这里销毁整间工作间，里面跑着的程序和临时文件会一起消失。</p>
+    <p className="wd-note">这种临时工作间叫沙箱。重建时，里面的文件会被删除，运行的程序会停止。再点一次能取消。</p>
     <button type="button" className="wd-btn wd-primary" disabled={!cleared.length} onClick={run}>模拟重建</button>
   </>;
 }
@@ -136,7 +136,7 @@ function Send({aided, onAttempt, resetFeedback}) {
     set(next);
   }
   return <>
-    <p className="wd-question">竹叶青打乱了三封急令。看清每笔的结果，给它安排下一步。</p>
+    <p className="wd-question">有三笔记账任务。看清每笔的状态，每行选一个处理办法。</p>
     <div className="wd-diagram wb-board">
       <Grove lights={orders.map((_,i)=>Boolean(routes[i]))}/>
       {orders.map(({id,status},i)=>
@@ -147,10 +147,10 @@ function Send({aided, onAttempt, resetFeedback}) {
               onClick={()=>pick(i,action)}>{action}</button>)}</div>
         </div>)}
     </div>
-    <p className="wd-note">复用已有回执，隔离待查的操作。只有竹 19 已确认没执行，且工具支持按原编号去重重试。</p>
+    <p className="wd-note">复用是拿回已有凭据，隔离是先暂停查证，重试是按原编号再发。竹 19 的工具能防止同一编号重复入账。</p>
     {aided && <p className="wb-help">明辨印标出证据不足的急令。隔离后先查清原账。</p>}
     <button type="button" className="wd-btn wd-primary" disabled={!orders.every((_,i)=>routes[i])}
-      onClick={()=>onAttempt(...dispatch(routes))}>送出急令</button>
+      onClick={()=>onAttempt(...dispatch(routes))}>核对三笔</button>
   </>;
 }
 

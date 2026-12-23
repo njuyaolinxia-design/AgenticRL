@@ -88,6 +88,8 @@
 }
 .wd-ferry-row + .wd-ferry-row { border-top: 1px dashed var(--wd-line); }
 .wd-ferry-row button.wd-btn { padding: 4px 0; }
+.wd-ferry-row[data-retry=true] strong { color: var(--wd-red); }
+.wd-ferry-row small { display: block; }
 .wd-ferry .wd-btn[aria-pressed='true'] {
   color: var(--wd-card);
   border-color: var(--wd-pine);

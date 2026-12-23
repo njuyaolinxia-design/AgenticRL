@@ -146,6 +146,8 @@
 .jr-evidence b{display:block;font:600 17px/1.65 var(--serif)}
 .jr-evidence strong{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14px;color:var(--jade)}
 .jr-evidence [data-earned=true] strong{color:var(--red)}
+.jr-evidence a[data-evidence=queue]{grid-column:1/-1;background:var(--wash);border-inline-start:3px solid var(--jade)}
+.jr-evidence a[data-evidence=queue]:hover{border-color:var(--jade)}
 .jr-evidence>.arl-link{margin-top:12px}
 @media(max-width:760px){
   .jr-evidence>div{grid-template-columns:1fr;gap:6px}

@@ -63,7 +63,7 @@ export default function World() {
   const focus=params.get('focus');
   const focusQuestion=/^[0-4]$/.test(focus)?Number(focus):undefined;
   const playing = !asked&&requested && params.get('battle')==='1';
-  const {clock:study,temporary}=useLearning();
+  const {clock:study,temporary,evidence}=useLearning();
   const daily=dailyStatus(study,useToday());
   const requestedMove = params.get('move');
   const [clock,setClock]=useState('auto');
@@ -118,6 +118,9 @@ export default function World() {
         <Atlas {...{region,progress,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
       {!playing&&!testing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
       <Study region={region}/>
+      {region.id==='mill'&&<Link className="arl-link" to="/missions/">
+        {evidence.queue?'宗门任务一已通过 · 再接一单':'宗门任务一 · 帮百工坊清掉积压的答案'} <Icon name="arrow" size={16}/>
+      </Link>}
       {!temp&&!temporary&&<div className="wd-foot">破招进度与出手结果保存在本浏览器。<Link to="/progress/">去修炼手记看下一步 →</Link></div>}
       {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{position.current=null;clearWorld();select('ferry');}}/>}
       {overlay==='voyage'&&<Voyage initial={1} levels={levels} onClose={close} onFailure={()=>setOverlay('unavailable')}/>}

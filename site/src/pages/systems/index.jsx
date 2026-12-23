@@ -16,6 +16,7 @@ export default function Systems(){
         <p>前三节跟踪样本如何来到训练端。第四节看哪些设备在工作、哪些在等待。第五节把新权重送回推理端，开始下一轮。第六节在这条路上插入一次中断，检查该从哪里继续。</p>
         <div className="course-paths"><Link to="/systems/2/#code"><small>第二节 · 组批</small><b>检查一批数据能否交给训练端 →</b></Link><Link to="/systems/4/#code"><small>第四节 · 上游真实日志</small><b>读两步 verl 计时，找出耗时大头 →</b></Link></div>
         <p className="arl-note">算例使用教学数据。第四节代码直接解析 verl 文档的两条日志，原文与复算步骤都在课内。</p>
+        <div className="map-start"><strong>学完第三节</strong>　<Link to="/missions/">接宗门任务一 · 修复训练队列</Link>。读日志、改配置，再用另一批数据检验能否按时清空队伍。</div>
         <div className="sys-index">{systems.map((s,i)=><div className="system-entry" key={s.id}>
           <Link to={systemPath(s.id)}>
             <span className="sys-count">{pad(s.id)}</span>

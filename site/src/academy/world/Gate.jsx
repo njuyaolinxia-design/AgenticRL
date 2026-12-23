@@ -74,7 +74,7 @@ function Pass({tick, round, boosted}) {
     </svg>
     <output>{round===0 ? doors.map(d=><span key={d.name}>
       {d.name}关 · <b>{tick>=d.at?'v8 就绪':'装载中'}</b>{boosted&&tick<d.at&&' · 还差 '+(d.at-tick)+' 秒'}</span>) :
-      round===1 ? '本批准入要求 · 仅 v8' : '第 '+tick+' 秒取卷 · 训练版本 v'+currentVersion(tick)}</output>
+      round===1 ? '训练只收用 v8 写的答案' : '第 '+tick+' 秒取卷 · 训练版本 v'+currentVersion(tick)}</output>
   </div>;
 }
 
@@ -104,8 +104,8 @@ function Batch({tick, picked, toggle, boosted}) {
       const gap = age(parcel,tick);
       return <button type="button" key={parcel.id} className="wd-btn wg-parcel" aria-pressed={picked.includes(parcel.id)}
         onClick={()=>toggle(parcel.id)}>
-        <b>{parcel.id}卷 · v{parcel.version}</b>
-        <span>{gap===null?'在途':'已到'} · {parcel.ready} 秒</span>
+        <b>{parcel.id} 号 · v{parcel.version}</b>
+        <span>{parcel.ready} 秒{gap===null?'才到':'已到'}</span>
         {boosted&&<em>{gap===null?'待送达':'落后 '+gap+' 版'}</em>}
       </button>;
     })}
@@ -113,12 +113,12 @@ function Batch({tick, picked, toggle, boosted}) {
 }
 
 const missions = [
-  ['仙鹤在第 3 秒送来一单，要求两关都装好 v8 才能交付。拨动时钟，找出最早放行时刻。',
-    '甲、乙各跑一份相同的模型，叫作副本。甲在第 2 秒装好新版本，乙在第 5 秒装好。'],
-  ['两关都已放行。三单都要求用 v8，给每一单盖印，决定它能否进入训练。',
-    '查生成端回执。版本符合就收下，用错版本要隔离，证据不全先待查。'],
-  ['换一批，训练每秒升一版。选好取卷时刻与两份答卷，要求都已送达，且各自最多落后 1 版。',
-    '以取卷时的训练版本为准。青卷在第 5 秒到，白卷和赤卷要到第 6 秒。'],
+  ['第 3 秒来了一个任务。甲、乙两台机器都装好新模型才能接。点选最早能接单的时间。',
+    '两座关口代表两台机器。新模型叫 v8（第 8 版）。甲在第 2 秒装好，乙在第 5 秒装好。'],
+  ['云 17、18、19 是三个单号，都要求用第 8 版模型（v8）。看实际使用的版本，每行选一种处理办法。',
+    '机器发回的记录叫回执。用对版本就收下，用错就隔离，不让它参加训练。没拿到回执先待查。'],
+  ['换个规则。先选取卷时间，再点两份已送达的卷。两份都要跟训练用同一版，或只落后 1 版。',
+    '训练每秒升一版。用取卷时的版本号减去答卷上的版本号，就知道落后几版。再点一次可取消。'],
 ];
 
 export default function Gate({round, relics=[], onAttempt, resetFeedback}) {
@@ -146,8 +146,9 @@ export default function Gate({round, relics=[], onAttempt, resetFeedback}) {
       <Clock ticks={round===0?[3,4,5,6,7]:[5,6,7]} tick={tick} highlight={round===0&&boosted?opening:null}
         change={t=>{resetFeedback();setTick(t);}}/>}
     {round===2&&<Batch {...{tick,picked,toggle,boosted}}/>}
-    <button type="button" className="wd-btn wd-primary" onClick={resolve}>
-      {round===0?'第 '+tick+' 秒放行':round===1?'核验三单':'送入训练 · '+picked.length+' 份'}
+    <button type="button" className="wd-btn wd-primary" onClick={resolve}
+      disabled={round===1?receipts.some(r=>!decisions[r.id]):round===2&&picked.length!==2}>
+      {round===0?'第 '+tick+' 秒放行':round===1?'核验三单 · '+Object.keys(decisions).length+'/3':picked.length>2?'多选了，请取消一份':'送入训练 · '+picked.length+'/2 份'}
     </button>
     {relics.includes('kiln')&&<button type="button" className="wg-seal" aria-pressed={boosted} onClick={()=>setBoosted(!boosted)}>
       量炉印 · {boosted?'收起标记':round===0?'标出双关就绪时刻':'标出版本差'}

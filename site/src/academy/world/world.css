@@ -171,9 +171,12 @@
 .wd-exit {white-space:nowrap;font-size:14px;gap:5px}
 .wd-question {font-size:clamp(16px,3.25cqi,19px);font-weight:550;line-height:1.7}
 .wd-actions,.wd-hints {flex-wrap:wrap;gap:8px}
-.wd-hints {display:flex;gap:0 20px;margin-top:4px}
-.wd-hints details[open] {width:100%}
-.wd-hints p {font-size:15px;color:var(--wd-muted)}
+.wd-hints {display:flex;gap:0 20px;margin:-5px 0 7px}
+.wd-hints button {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--wd-pine);font-weight:600;font-size:15px}
+.wd-hints button[aria-expanded=true] {color:var(--wd-red)}
+.wd-hints button[aria-expanded=true]:nth-child(2) svg {transform:rotate(180deg)}
+.wd-hints p {width:100%;border-left:3px solid var(--wd-gold);padding:8px 12px;background:var(--wd-wash);font-size:15px;line-height:1.7}
+.wd-ring h2 {scroll-margin-top:calc(var(--ifm-navbar-height) + 12px)}
 .wd-feedback {
   margin-top:12px;padding:14px 17px;border-left:3px solid var(--wd-red);
   background:color-mix(in srgb,var(--wd-red) 7%,var(--wd-card));border-radius:5px;scroll-margin-bottom:18px

@@ -63,6 +63,9 @@ export default function ReceiptChallenge(){
       {evidence?.receipts && step<2 && <small>曾通过 · 再练一组</small>}
     </div>
     <p>同一道题应交 8 份，编号 <b>{roster.join(' ')}</b>。收到的每条消息叫回执。左侧数字是收件顺序，字母是答卷编号。</p>
+    <details className="recall"><summary>第一次读回执？看一个小例子</summary>
+      <div>假设只要收两份作业。第一份的 0 分发来两次，第二份只报超时。虽然收到了三条消息，有明确分数的只有第一份，覆盖率是 1 ÷ 2 ＝ 50%。要是第一份又传来 1 分，两次分数冲突，得先查清楚。</div>
+    </details>
     <Log items={rows} label="原始回执"/>
     {step===0?<p>相同分数重送只计一次。明确的 0 分也算已判。同一份卷既报 0 又报 1，先隔离查证。超时和异常都没给出有效分数。</p>:<>
       <p>第一步已判 {ids(before.judged)}，覆盖率 {before.coverage}%。又收到下面几条回执，确认都属于原卷和同一版评分器。请合并两批再核对。</p>

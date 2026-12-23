@@ -62,8 +62,9 @@ for (const lesson of lessons) {
   }
   assert(lesson.modules.length && lesson.modules.every(id => byId.has(id)), where + ' has invalid module links');
   assert.equal(lesson.questions.length, 2, where + ' needs two questions');
-  for (const {prompt, choices, correct} of lesson.questions) {
+  for (const {prompt, choices, correct, hint} of lesson.questions) {
     requireText(prompt, where);
+    requireText(hint, where+' hint');
     assert(!prompts.has(prompt), 'Duplicate prompt ' + prompt);
     prompts.add(prompt);
     assert.equal(choices.length, 3, prompt);
@@ -326,7 +327,7 @@ for (const [page, marker] of Object.entries({
   'index.html': '问道书院',
   'docs/start/intro/index.html': '算',
   'docs/frameworks/verl/intro/index.html': '自动批卷',
-  'docs/frameworks/uni-agent/intro/index.html': '模型考了几分',
+  'docs/frameworks/uni-agent/intro/index.html': '这是模型的成绩吗？',
   'docs/labs/verl-reissue/index.html': '模拟一次程序重启',
   'blog/why-rollouts-repeat/index.html': '交卷记录',
   'blog/rss.xml': '/AgenticRL/blog/why-rollouts-repeat/',
@@ -350,6 +351,10 @@ for (const lesson of lessons) {
     guide.example.title, '换题复习', '课后选读']);
 }
 const systemIndex=checkPage('systems/', ['系统实战', ...systems.map(s=>s.title)]);
+checkPage('journey/2/', ['1号船','2号船','先认船号']);
+checkPage('missions/', ['读日志','调速度','独立验收','queue_mission.py']);
+assert.equal(read('labs/queue_mission.py'),readFileSync('static/labs/queue_mission.py','utf8'));
+for(const page of ['','progress/','systems/3/'])assert(read(page+'index.html').includes('href="'+base.pathname+'missions/"'),page+' missing queue project');
 for(const s of systems) checkPage('systems/'+s.id+'/', [s.title,s.example.title,'你来判断','课后选读']);
 checkPage('systems/2/', ['判卷人把对错颠倒了','56.2']);
 checkPage('systems/3/', ['让采样器快一倍','仍在排队']);

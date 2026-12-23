@@ -33,7 +33,7 @@ export function MaskLab(){
   const correct=segments.filter((s,i)=>marks[i]===s.mark).length;
   const count=segments.reduce((n,s,i)=>n+(marks[i]===1?s.ids.length:0),0);
   return <Experiment title="给九个词元标来源" reset={()=>{mark([]);setCall('A-1');}}>
-    <p>只看 A 收到题目后的三段记录。逐段选出谁写了这段话，观察下面的掩码。模型写的标 1，工具返回的标 0。</p>
+    <p>AI 正在修加法程序。它请测试工具算 2 加 3，看结果，再改代码。请给三段文字各选一个作者。模型写的标 1，工具返回的标 0。这排标记就叫掩码。</p>
     {segments.map(({text,ids,hint,mark:expected},i)=>{
       const picked=marks[i],wrong=picked!==expected;
       return <div key={text} className="source-segment">
@@ -47,7 +47,7 @@ export function MaskLab(){
       </div>;
     })}
     <figure className="mask-strip">
-      <figcaption>上排是示意词元编号，下排是你标出的掩码。</figcaption>
+      <figcaption>每格代表一小段文字（词元）。上排是编号，下排是你的标记。</figcaption>
       <div>{segments.map(({ids},i)=><div key={i} style={{flex:ids.length}}>
         {ids.map(id=><span key={id}><small>{id}</small><b data-bit={marks[i]}>{marks[i]??'?'}</b></span>)}
       </div>)}</div>
@@ -92,7 +92,7 @@ export function TimelineLab(){
   return <Experiment title="把新卡放上时间线" reset={()=>{
     setTesting('barrier');setSlots(4);setCard('none');setTail(8);
   }}>
-    <p>先切到「交卷即测」，看看哪几份提前了，整轮省了几秒？再只留 1 个测试位，试着把新卡分别给生成和训练。</p>
+    <p>A 到 D 是四份答案。每个测试位一次只能测一份。切到「交卷即测」，先看哪几份提前测完。再只留 1 个测试位，把新显卡分别给写答案（生成）和用答案学习（训练）。哪种更省时间？</p>
     <Setting label="开测方式" value={testing} set={setTesting}
       values={[['barrier','等齐再测'],['immediate','交卷即测']]}/>
     <Setting label="测试位" value={slots} set={setSlots}
@@ -137,7 +137,7 @@ export function PublishLab(){
   return <Experiment title="谁能接这笔 v8 请求？" reset={()=>{
     setSecond(3);setRule('rolling');setRoute(null);setReceipt('ok');
   }}>
-    <p>第 0 秒训练结束。甲在第 2 秒装好 v8，乙在第 5 秒装好。先在第 3 秒派给甲，再改成「两台一起开放」。同一个请求还能发出去吗？</p>
+    <p>甲、乙是两台回答问题的机器，都要从旧版 v7 升到新版 v8。甲在第 2 秒装好，乙在第 5 秒装好。先在第 3 秒派给甲，再改成「两台一起开放」。同一个请求还能发出去吗？</p>
     <Setting label="发布规则" value={rule} set={setRule}
       values={[['rolling','就绪即开放'],['together','两台一起开放']]}/>
     {slider('新请求到达时刻',second,setSecond,0,6,' 秒')}
@@ -154,7 +154,7 @@ export function PublishLab(){
       values={[['ok','实报 v8'],['old','实报 v7'],['missing','漏记版本']]}/>}
     <div className="system-reading" role="status">
       <strong>{auditDispatch(snapshot,route,receipt)}</strong>
-      <p>{dispatched?'试着改一份执行端回执。调度器放行后，还要核对生成时真正使用的权重。':
+      <p>{dispatched?'回执就是机器用完模型后发回的记录。试着改一下回执，看看实际用的版本和要求的版本是否一致。':
         rule==='together'?'第 5 秒才一次性开放两台。这里的原子切换指新请求同时看到两台可用，两个副本可以先后装好。':
         '假设两台都有空位。只有已经装好 v8 并回报就绪的副本可以接单。'}</p>
     </div>

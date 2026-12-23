@@ -47,14 +47,14 @@ function Test({id,next,start,close,temporary}){
   return <Dialog title={t.label+'小测'} onClose={close}>
     <div className="lex-test">
       <h2 tabIndex={-1} ref={heading}>术语小测 · {t.label}</h2>
-      <p>{q.prompt}</p>
-      <div className="lex-options">{q.choices.map((text,i)=>
+      <p id="lex-prompt">{q.prompt}</p>
+      <div className="lex-options" role="group" aria-labelledby="lex-prompt">{q.choices.map((text,i)=>
         <button type="button" key={i} disabled={answered} aria-pressed={picked===i}
-          data-ok={picked===i?ok:undefined} onClick={()=>answer(i)}>
-          <b>{'ABC'[i]}</b><span>{text}</span>
+          data-ok={answered&&(picked===i||q.correct===i)?q.correct===i:undefined} onClick={()=>answer(i)}>
+          <b>{'ABC'[i]}</b><span>{answered&&q.correct===i?'正确 · ':picked===i?'你选了 · ':''}{text}</span>
         </button>)}</div>
       <div role="status">{answered&&<p data-ok={ok}>
-        <strong>{ok?'答对了。':'再想想。'}</strong>{q.reason}
+        <strong>{ok?'答对了。':'应选 '+'ABC'[q.correct]+'。'}</strong>{q.reason}
       </p>}</div>
       {answered&&<StudyResult item={'terms.'+id}/>}
       {answered&&<div className="lex-actions">

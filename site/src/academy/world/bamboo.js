@@ -7,7 +7,7 @@ export const ledger = [
 ];
 
 export function locate(id, rewrite) {
-  if (rewrite) return [false, '重写预演出现第二笔竹 17。已撤销这次模拟。回信可能丢在写入之后，先核对原账。'];
+  if (rewrite) return [false, '重写会多记一笔竹 17。已撤销模拟。回信丢失时，账可能已经记好了。先按这笔操作的编号查账。'];
   if (id !== 17) return [false, id === 18
     ? '竹 18 的外部结果仍未知。找回这次操作的编号，别拿别人的回信。'
     : '回执 07 属于竹 16。每次写入都有自己的编号，先对上这次的竹 17。'];
@@ -17,7 +17,7 @@ export function locate(id, rewrite) {
 export const assets = [
   {name:'临时文件', local:true},
   {name:'外部原账', local:false},
-  {name:'测试进程', local:true},
+  {name:'测试程序', local:true},
 ];
 
 export function rebuild(cleared) {
@@ -26,7 +26,7 @@ export function rebuild(cleared) {
     return [false, '外部原账在另一台服务上。重建只能清理本地，再点一下原账，把它留在箱外。'];
   const missed = assets.find((asset, i) => asset.local && !cleared.includes(i));
   if (missed) return [false, '沙箱里的' + missed.name + '也会随着旧沙箱一起清理。'];
-  return [true, '旧文件和进程消失了。外部账簿独立保存，竹 18 是否已经写入仍未知，先挂起这笔操作。'];
+  return [true, '文件被删除，测试程序停止了。外部账本还在。现在仍不确定 18 号有没有记上，先暂停这笔任务，查清再做决定。'];
 }
 
 export const actions = ['复用', '隔离', '重试'];

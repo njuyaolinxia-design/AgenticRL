@@ -47,8 +47,8 @@ export function millResult(round, value) {
     const frames = millFrames(round, value);
     const {pending} = frames.at(-1);
     if (pending) return [false, value === capacity
-      ? '新卷刚好占满每秒 8 个位置，积压仍是 40 份。每秒要给旧卷腾几个位置？'
-      : `还剩 ${pending} 份。把 40 份分到 20 秒里，每秒要比新送来的多批 2 份。再关小一点。`];
+      ? '每秒送来 8 份，也批完 8 份，队里仍有 40 份。把送来的数量调小，再看等候的份数怎么变。'
+      : `还剩 ${pending} 份。把 40 份分到 20 秒里，每秒要比新送来的多批 2 份。把每秒送来的份数再调小一点。`];
     if (value < capacity - backlog / gateSeconds) {
       const clearAt = frames.find(frame => !frame.pending).tick;
       return [false, `第 ${clearAt} 秒就清空了。20 秒内只收了 ${value * gateSeconds} 份新卷，还能再调大一点。`];
@@ -56,8 +56,8 @@ export function millResult(round, value) {
     return [true, '每秒进 6 份、批 8 份，积压每秒少 2 份。20 秒刚好清空，还接了 120 份新卷。'];
   }
   const {generatedTo, trainedFrom, trainedTo} = batchAt(value);
-  if (generatedTo < patch) return [false, `第 ${value} 秒才生成到第 ${generatedTo} 份。往后找，先看第 24 份何时入队。`];
-  if (trainedTo < patch) return [false, `第 24 份已判分，训练只用到第 ${trainedTo} 份。再往后看一批。`];
+  if (generatedTo < patch) return [false, `第 ${value} 秒才生成到第 ${generatedTo} 份。往后找，先看第 24 份何时送到。`];
+  if (trainedTo < patch) return [false, `第 24 份已经收到，训练只用到第 ${trainedTo} 份。再往后看一批。`];
   if (trainedFrom > patch) return [false, `这一批从第 ${trainedFrom} 份开始。第 24 份已经用过了，往前找一批。`];
-  return [true, '第 24 份在第 2 秒判分入队，第 3 秒才随第 17～24 份一起更新模型。看训练用量，要数实际取走的样本。'];
+  return [true, '第 2 秒收到第 13～24 份，却只用到第 16 份。第 3 秒取走第 17～24 份，第 24 份这时才参加训练。'];
 }

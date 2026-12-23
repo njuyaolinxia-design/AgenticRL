@@ -3,9 +3,9 @@ import {batchAt, guesses, millFrames, millResult, patch} from './mill.js';
 import './mill.css';
 
 const questions = [
-  '卷架空着。灵獭每秒送来 12 份答卷，水车每秒能批 8 份。10 秒后，架上会剩几份？',
-  '架上还剩 40 份，水车每秒能批 8 份。调一次闸，让 20 秒后架上清空，同时尽量多接新卷。',
-  '换成训练队列。每秒生成并判好 12 份补丁，训练取最早的 8 份更新模型。拖动时间，找出用上第 24 份补丁的那一秒。',
+  '开始时没有答卷。每秒先送来 12 份，再批完 8 份。10 秒后还有几份没批？',
+  '还剩 40 份没批，每秒能批 8 份。要在 20 秒内全部批完，每秒最多还能接几份新卷？',
+  '现在用代码答卷训练 AI。每秒先收到 12 份，再按顺序取走 8 份训练。第几秒取走第 24 份？',
 ];
 
 function WaterMill({gate, pending, running, highlight}) {
@@ -88,7 +88,7 @@ function Ledger({round, frame, assisted}) {
   );
   return (
     <div className="wd-mill-ledger">
-      <span>判分入队 <b data-found={assisted && batch.generatedFrom <= patch && batch.generatedTo >= patch}>{batch.generatedFrom}–{batch.generatedTo}</b></span>
+      <span>新收到 <b data-found={assisted && batch.generatedFrom <= patch && batch.generatedTo >= patch}>{batch.generatedFrom}–{batch.generatedTo}</b></span>
       <span>训练取走 <b data-found={assisted && batch.trainedFrom <= patch && batch.trainedTo >= patch}>{batch.trainedFrom}–{batch.trainedTo}</b></span>
       <span>待用 <b>{pending}</b></span>
     </div>
@@ -144,6 +144,11 @@ function MillRound({round, relics = [], onAttempt, resetFeedback}) {
   return (
     <div className="wd-mill">
       <p className="wd-question">{questions[round]}</p>
+      <p className="wd-note">{[
+        '点一个答案，看水车演示。下方「待批」是还在排队的份数。',
+        '拖动滑块或按加减号，设置每秒送来的新卷数。每次开闸都从积压 40 份开始。',
+        '按加减号切换时间。数字范围是答卷编号，如 1–8 表示第 1 到第 8 份。看「训练取走」一栏。',
+      ][round]}</p>
       <div className="wd-diagram wd-mill-board">
         <WaterMill gate={gate} pending={frame.pending} running={running} highlight={highlight} />
         <Ledger round={round} frame={frame} assisted={assisted} />
@@ -166,11 +171,11 @@ function MillRound({round, relics = [], onAttempt, resetFeedback}) {
               aria-label={round === 1 ? '开大一格' : '后一秒'}>+</button>
           </div>
           <button type="button" className="wd-btn wd-primary wd-mill-run" disabled={running}
-            onClick={() => attempt(value)}>{round === 2 ? '锁定这批' : running ? '放卷中…' : '开闸 20 秒'}</button>
+            onClick={() => attempt(value)}>{round === 2 ? '选第 ' + value + ' 秒' : running ? '放卷中…' : '开闸 20 秒'}</button>
         </>
       )}
       {relics.includes('ferry') && <button type="button" className="wd-mill-guide" aria-expanded={help} onClick={() => setHelp(!help)}>
-        观水印 · 查水账 {help ? '−' : '+'}
+        观水印 · 看排队情况 {help ? '−' : '+'}
       </button>}
       {assisted && <p className="wd-note">
         {[

@@ -48,20 +48,22 @@ export default function QuickReview({due}){
     {!row?<div className="ct-start">
       <div><strong ref={title} tabIndex={-1}>{round?'本组答对 '+round.correct+' / '+round.tasks.length+' 题':'快速温习'}</strong>
         <p>{round&&round.correct<round.tasks.length?'答错的题已保留，点下方原题回顾。':
-          available.length?'每组最多三题。只记录实际作答的题目。':'本轮已完成。'}</p>
+          available.length?'每组最多三题。点选答案就能看解释，只记录答过的题。':'本轮已完成。'}</p>
       </div>
       {available.length>0&&<button type="button" className="arl-btn" onClick={start}>
         {round?'再练一组':'开始温习'} · {Math.min(3,available.length)} 题</button>}
     </div>:<>
       <div className="ct-start"><b>温习 {round.index+1} / {round.tasks.length}</b>
         <button type="button" className="arl-link" onClick={()=>advance(null)}>收起</button></div>
+      <small>{row.task.title}</small>
       <h4 ref={title} tabIndex={-1}>{row.q.prompt}</h4>
       {row.order.map(i=><button className="ct-answer" type="button" key={i}
         onClick={()=>answer(i)} disabled={picked} data-hit={picked?(row.q.correct===i?'yes':round.pick===i?'no':undefined):undefined}>
         {picked&&row.q.correct===i?'正确 · ':picked&&round.pick===i?'你选了 · ':''}{label(row.q.choices[i])}
       </button>)}
       {picked&&<div role="status">
-        <p><b>{ok?'答对了。':'还要复练。'}</b>{row.q.reason||row.q.choices[round.pick].reason}</p>
+        <p><b>{ok?'答对了。':'再看一下。'}</b>{row.q.reason||row.q.choices[round.pick].reason}</p>
+        {!ok&&!row.q.reason&&<p>{row.q.choices[row.q.correct].reason}</p>}
         <div className="ct-start"><Link to={row.task.guide}>回看知识点 →</Link>
           <button type="button" className="arl-btn" onClick={()=>advance({...round,index:round.index+1,pick:null})}>
             {round.index+1<round.tasks.length?'下一题':'查看本组结果'}</button></div>

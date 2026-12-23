@@ -52,7 +52,7 @@
   padding: 10px 14px;
   font-size: 14.5px;
 }
-.exp-logs, .exp-board, .exp-counts {
+.exp-board, .exp-counts {
   border-block: 1px solid var(--line);
   padding: 14px 0;
   display: grid;
@@ -128,26 +128,43 @@
 }
 
 /* Logbook and learning table */
-.exp-row { display: grid; grid-template-columns: 7em 1fr; align-items: center; gap: 6px; }
-.exp-row b { font: 600 15px/1.5 var(--serif); }
-.exp-events { display: flex; gap: 6px; flex-wrap: wrap; }
-.exp-blue { color: var(--jade); }
-.exp-rust { color: var(--red); }
-.exp-events > span {
-  font-size: 14px;
-  padding: 4px 8px;
-  background: var(--wash);
-  border-radius: 3px;
-  border-block-end: 1px solid currentColor;
+.log-task {display:grid;gap:12px;min-width:0}
+.log-title,.log-depart,.log-count,.log-vessel,.log-list>div {display:flex;align-items:center}
+.log-title {justify-content:space-between;gap:10px}
+.log-title strong {font:600 20px/1.5 var(--serif)}
+.log-title>span,.log-list small {font-size:14px;color:var(--muted)}
+.log-depart,.log-count {justify-content:center;padding:14px 6px;background:var(--exp-tint);border-radius:7px;gap:12px}
+.log-depart,.log-pair {font-size:17px}
+.log-depart b {color:var(--ink)}
+.log-vessel {gap:6px;white-space:nowrap;color:var(--jade)}
+.log-vessel[data-boat="2"] {color:var(--red)}
+.log-picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.log-ask {font-weight:600;text-wrap:pretty;line-height:1.65}
+.exp-lab .log-pair {background:var(--paper);border-color:var(--exp-edge);display:grid;justify-items:center;gap:4px;padding:12px 3px;font-size:16px}
+.log-pair .log-vessel {font-size:17px}
+.log-pair[aria-disabled=true] {cursor:default}
+.log-pair[data-hit=true],.log-pair:not([aria-disabled=true]):hover {border-color:var(--jade);background:var(--exp-tint)}
+.log-pair[data-hit=false] {border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--paper))}
+.log-help {border-left:3px solid var(--jade);padding:8px 12px;background:var(--wash);text-wrap:pretty}
+.log-help[data-retry=true] {border-color:var(--red)}
+.log-list {border-block-start:1px solid var(--line)}
+.log-list>div {justify-content:space-between;gap:5px;padding:9px 4px;border-block-end:1px solid var(--line)}
+.log-list .log-vessel svg {width:39px}
+.log-count {gap:3px;flex-wrap:wrap}
+.log-list [data-arrived=false] {color:var(--red);font-weight:400}
+.log-list [data-arrived=true] {color:var(--jade)}
+[data-theme=dark] .log-vessel svg {filter:brightness(1.65)}
+@container experiment (max-width: 400px) {
+  .log-list {font-size:14px}
+  .log-list .log-vessel svg {width:32px}
+  .log-paired .log-vessel svg {display:none}
 }
-.exp-events small {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.5em;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  line-height: 1.35;
-  font-size: 12px;
+@container experiment (max-width: 295px) {
+  .log-list .log-vessel svg {display:none}
+  .log-list>div {padding-inline:1px}
+  .log-list.log-paired {font-size:13px}
+  .log-pair .log-vessel {font-size:16px}
+  .log-vessel svg {width:36px}
 }
 .exp-tools { flex-wrap: wrap; }
 .exp-tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; justify-self: start; }
@@ -216,8 +233,6 @@
   .exp-slider { display: grid; gap: 0; width: 100%; }
   .exp-slider input { width: 100%; }
   .exp-tools { display: grid; grid-template-columns: 1fr; gap: 7px; }
-  .exp-row { grid-template-columns: 1fr; }
-  .exp-events > span { font-size: 13px; padding-inline: 5px; }
   .exp-hundred { gap: 2px; }
   .exp-hundred i { height: 13px; }
   .exp-key span { gap: 4px; font-size: 13px; }

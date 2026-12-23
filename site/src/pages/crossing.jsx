@@ -42,7 +42,7 @@ export default function Crossing(){
       <h1>练六趟，小船会换一条路吗？</h1>
       <p>上一关只有一条路。现在给它一个新选择。近岸只走一步，立刻得 0.4 分。远岸要先上石桥得 0 分，再从桥到岸得 1 分。走哪条更好？</p>
       <p>按默认的九折计算，远路从出发看值 0 ＋ 0.9 × 1 ＝ 0.9 分。你已经看见地图，小船却只有三个初始值为 0 的格子。每步都把刚走的那格往新目标移动一半。平手时选近岸。</p>
-      <div className="field-note"><strong>先猜</strong>如果小船每次都选眼下估值更高的路，它会知道桥那头有什么吗？先关掉探索，再试着打开。</div>
+      <div className="field-note"><strong>先猜</strong>小船总走眼下看起来更好的路，能发现远路的好处吗？先点「只走估值高的路」，再点「偶数趟试远路」。主动试试不熟的路，叫探索。</div>
       <section className="lab-block learn-block" id="lab">
         <div className="learn-heading"><h2>选路实验</h2><button type="button" className="arl-link" onClick={()=>{setAlpha(.5);setGamma(.9);setN(6);setExplore(true);}}>重置实验</button></div>
         <Options label="练习规则" value={explore} set={setExplore} values={[[false,'只走估值高的路'],[true,'偶数趟试远路']]}/>

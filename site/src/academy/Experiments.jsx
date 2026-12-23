@@ -87,7 +87,7 @@ function Lookout() {
   const [open, setOpen] = useState([]);
   const avoided = move === 1;
   const texts = ['前方有礁石', avoided ? '向右绕行' : '直行', avoided ? '得 0 分' : '得 −1 分'];
-  return <Bench hint="选一次航向，再翻开三张记录，给这一步里的三件事起名字。"
+  return <Bench hint="先选怎么划，再点开三张卡。"
     onReset={() => {setMove(null); setOpen([]);}}>
     <River position={move == null ? 'start' : avoided ? 'bypass' : 'straight'}/>
     <Options label="选择航向" items={['直行', '向右绕行']} value={move} onChange={setMove}/>
@@ -108,43 +108,97 @@ function Lookout() {
   </Bench>;
 }
 
-// 2. Entries retain their original arrival numbers even when re-grouped.
-const logbook = [
-  ['青', '一', '启程'], ['朱', '一', '启程'], ['青', '一', '到岸'],
-  ['青', '二', '启程'], ['朱', '一', '到岸'], ['青', '二', '到岸'],
+// Each card is a message from a boat. Only the last round adds arrival order.
+const trips = [
+  {boat:1, trip:1, start:1, end:3},
+  {boat:2, trip:1, start:2, end:5},
+  {boat:1, trip:2, start:4, end:6},
 ];
+const arrivals = trips.flatMap(row=>[row.start,row.end].map(n=>({...row,n}))).sort((a,b)=>a.n-b.n);
+
+function Vessel({number}) {
+  return <span className="log-vessel" data-boat={number}>
+    <svg viewBox="-48 -36 96 50" width="48" height="25" aria-hidden="true"><Boat/></svg>
+    <strong>{number}号船</strong>
+  </span>;
+}
 
 function Logbook() {
-  const [mode, setMode] = useState(0);
-  const [cut, setCut] = useState(false);
-  const groups = new Map();
-  logbook.slice(0, cut ? 4 : 6).forEach(([boat, round, action], i) => {
-    const key = ['收件顺序', boat + '舟', boat + '舟 · 第' + round + '趟'][mode];
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push({i, boat, round, action});
-  });
-  return <Bench hint="两艘船共跑了三趟，航簿只摘录启程和到岸。换种整理方式，把同一趟的记录排到一起。"
-    onReset={() => {setMode(0); setCut(false);}}>
-    <Options label="整理记录" items={['按时间', '按船', '按船和趟']} value={mode} onChange={setMode}/>
-    <div className="exp-logs">
-      {Array.from(groups, ([key, entries]) => <div key={key} className="exp-row">
-        <b>{key}</b>
-        <div className="exp-events">
-          {entries.map(({i, boat, round, action}) => <span key={i} className={boat === '青' ? 'exp-blue' : 'exp-rust'}>
-            <small>{i + 1}</small> {mode === 0 && boat + '舟 '}{mode !== 2 && '第' + round + '趟 '}{action}
-          </span>)}
+  const [step, setStep] = useState(0);
+  const [pick, setPick] = useState(null);
+  const [received, receive] = useState(4);
+  const head = React.useRef(null);
+  const counting = step===2;
+  const complete = trips.filter(t=>t.end<=received).length;
+  const target = trips[step===0?1:2];
+  const answer = counting ? trips.filter(t=>t.end<=4).length : step===0 ? target.boat : target.trip;
+  const solved = pick===answer;
+  const next = n=>{
+    setPick(null); setStep(n); receive(4);
+    requestAnimationFrame(()=>head.current?.focus({preventScroll:true}));
+  };
+  const feedback = [
+    ['船上的数字就是船号。每艘船只报自己的消息。',
+     '1号船到岸，只能说明1号船到了。再找一找，出发的那艘船是几号？',
+     '对上了！2号船出发，2号船到岸。要是同一艘船又跑了一趟呢？'],
+    ['船号相同，再看是第几趟。每次重新出发都算新的一趟。',
+     '第1趟已经结束了。我们要找的是这艘船再次出发后的到岸消息。',
+     '配对成功。先看船号，再看第几趟。两个都相同，才是同一次过河。'],
+    ['同一艘船、同一趟的出发和到岸都收到了，才算一对。',
+     pick===0?'看看1号船的第1趟。能找到它出发和到岸的两条消息吗？':'只有一条到岸消息。找一找它跟哪条出发消息是一对。',
+     '只有1号船的第1趟配齐了。再收两条，看看另外两趟。'],
+  ][step];
+  return <Bench hint="试着给出发和到岸消息配对。" onReset={()=>next(0)}>
+    <div className="log-task" data-round={step+1}>
+      <div className="log-title" ref={head} tabIndex={-1}>
+        <strong>{['先认船号','再看第几趟','把消息配成对'][step]}</strong>
+        <span>第 {step+1} / 3 步</span>
+      </div>
+      {!counting ? <>
+        <div className="log-depart"><Vessel number={target.boat}/>
+          <b>{step===1?'第2趟出发':'出发了'}</b>
         </div>
-      </div>)}
+        <div className="log-ask">{step===0?'这艘船到岸了。点它发来的消息。':'1号船跑了两趟。哪条消息属于第2趟？'}</div>
+        <div className="log-picks">
+          {(step===0?[1,2]:[2,1]).map(n=>
+            <button type="button" className="log-pair" key={step+'-'+n} aria-pressed={pick===n}
+              data-hit={pick===n?solved:undefined} aria-disabled={solved}
+              onClick={()=>{if(!solved)setPick(n);}}>
+              <Vessel number={step===0?n:target.boat}/>
+              <span>{step===1?'第'+n+'趟':''}到岸</span>
+            </button>)}
+        </div>
+      </> : !solved ? <>
+        <div className="log-ask">两艘船一共跑了三趟。先看收到的前四条消息。</div>
+        <div className="log-list" role="list" aria-label="按收到消息的顺序排列">
+          {arrivals.slice(0,4).map(({boat,trip,start,n})=>
+            <div key={n} role="listitem"><small>第{n}条</small><Vessel number={boat}/>
+              <span>第{trip}趟</span><strong>{n===start?'出发':'到岸'}</strong>
+            </div>)}
+        </div>
+        <div className="log-ask">能配出几趟完整的出发和到岸记录？</div>
+        <Options label="已配对的趟数" items={['0 趟','1 趟','2 趟']} value={pick} onChange={setPick}/>
+      </> : <>
+        <div className="log-count" role="status">已收到 {received} 条消息，配齐 <b>{complete} / 3</b> 趟</div>
+        <div className="log-list log-paired">
+          {trips.map(({boat,trip,start,end})=>
+            <div key={start}><Vessel number={boat}/><span>第{trip}趟</span>
+              <span>第{start}条出发</span><strong data-arrived={received>=end}>{received>=end?'第'+end+'条到岸':'等消息'}</strong>
+            </div>)}
+        </div>
+      </>}
+      <div className="log-help" role="status" data-retry={pick!==null&&!solved}>
+        {counting && received>4 ?
+          (received===5?'第5条是2号船第1趟到岸，配上了第2条。只差1号船的第2趟了。':
+            '第6条和第4条也配上了。晚收到消息，不能算这趟失败。'):
+          feedback[pick===null?0:solved?2:1]}
+      </div>
+      {solved&&(!counting?<button type="button" className="exp-action" onClick={()=>next(step+1)}>
+        {step===0?'下一步 · 同一艘船跑两趟':'下一步 · 两艘船一起报信'}
+      </button>:received<6?<button type="button" className="exp-action" onClick={()=>receive(received+1)}>接收第{received+1}条消息</button>:
+        <button type="button" className="exp-choice" onClick={()=>receive(4)}>回到只收到前四条时</button>)}
     </div>
-    <label className="exp-tick">
-      <input type="checkbox" checked={cut} onChange={e => setCut(e.target.checked)}/>
-      只收前 4 条记录
-    </label>
-    <Note>{mode === 0 ? '数字代表收到的先后。第 2 条和第 3 条挨着，却来自两艘船。'
-      : mode === 1 ? '青舟第 3 条到岸后，第 4 条已经从起点重新出发。只按船分，两趟会接到一起。'
-      : cut ? '只有青舟第一趟完整。另外两趟还没收到到岸记录。收到一批数据，并不保证每趟都结束了。'
-      : '分出了三趟，每趟都有头有尾。试着只收前 4 条，观察哪一趟还能从头读到尾。'}</Note>
-    <LabMark id="j2" checks={[mode === 2 && cut]}/>
+    <LabMark id="j2" checks={[step===0&&solved,step===1&&solved,counting&&solved]}/>
   </Bench>;
 }
 
@@ -163,7 +217,7 @@ function Learn() {
   const updates = runs.filter(Boolean).length;
   const value = 1 - 0.5 ** updates;
   const last = runs[runs.length - 1];
-  return <Bench hint="每趟得 1 分。开启更新前后，选路表有什么变化？"
+  return <Bench hint="每次到岸得 1 分。先划一次，再勾选更新，看看估计能得几分。"
     onReset={() => {setEnabled(false); setRuns([]);}}>
     <div className="exp-tools">
       <label className="exp-tick"><input type="checkbox" checked={enabled}
@@ -184,9 +238,9 @@ function Learn() {
       <Meter label="划到对岸" value={value}/>
       <Meter label="原地停船" value={0}/>
     </div>
-    <Note>{last === undefined ? '两种选择的估值都是 0。勾选只会改变下一趟的处理方式。'
+    <Note>{last === undefined ? '总分记下已经拿到的分。估值是对下一次的预测，现在都从 0 开始。'
       : last ? <>上一趟，划到对岸的估值从 <b>{1 - 0.5 ** (updates - 1)}</b> 向 1 走了一半，变成 <b>{value}</b>。原地停船没有被试过，仍是 0。</>
-      : <>上一趟得了 1 分，只记在总分里，划到对岸的估值仍为 <b>{value}</b>。</>}
+      : <>这一趟只给总分加了 1，估值仍是 <b>{value}</b>。勾选「到岸后更新估值」再划一次试试。</>}
       {runs.length === 6 && ' 重置后可以换一种次序试试。'}</Note>
     <LabMark id="j3" checks={[runs.includes(false), updates > 0]}/>
   </Bench>;
@@ -198,7 +252,7 @@ function Bridge() {
   const [discount, setDiscount] = useState(9);
   const target = discount / 20;
   const estimate = discount / 40;
-  return <Bench hint="沿同一条路走两趟。每走一步，就把刚才那个动作的估值向目标移动一半。"
+  return <Bench hint="点按钮划三桨。第二次到桥时，再拖动滑块试试。"
     onReset={() => {setStep(0); setDiscount(9);}}>
     <River bridge position={['dock', 'bridge', 'bank', 'second-bridge'][step]}/>
     <div className="exp-banks">
@@ -213,14 +267,14 @@ function Bridge() {
           onChange={e => setDiscount(Number(e.target.value))}/>
       </label>
       <button type="button" className="exp-action" onClick={() => setStep((step + 1) % 4)}>
-        {['第一趟 · 到桥', '第一趟 · 到岸', '第二趟 · 再到桥', '重新走两趟'][step]}
+        {['第一趟 · 到桥', '第一趟 · 到岸', '第二趟 · 再到桥', '回到渡口'][step]}
       </button>
     </div>
     <Note>{[
       '从渡口出发。走到桥边得 0 分，继续走到对岸得 1 分。现在两步的估值都是 0。',
       '到桥得 0 分。还不知道从桥到岸能得多少分，未来这部分也按 0 算。第一步的估值保持 0。',
       '到岸得 1 分，这一趟结束。第二步的估值从 0 向 1 走一半，变成 0.5。第一步还没有再次更新。',
-      <>再次到桥仍得 0 分。这次目标是 0 ＋ {discount / 10} × 0.5 ＝ {target}。从 0 走一半，第一步的估值变成 <b>{estimate}</b>。拖动滑块重算这一步。</>,
+      <>第二次到桥。<br/>先算目标，眼前得分 ＋ 打折后的桥上估值。<br/>0 ＋ {discount / 10} × 0.5 ＝ <b>{target}</b>。<br/>再改估值，从 0 往目标走一半。<br/>{target} ÷ 2 ＝ <b>{estimate}</b>。试试把滑块拖到 100%。</>,
     ][step]}</Note>
     <LabMark id="j4" checks={[step === 3 && discount !== 9]}/>
   </Bench>;
@@ -228,11 +282,11 @@ function Bridge() {
 
 // 5. null means no score. Ignoring a loss after computing the mean cannot undo a bad mean.
 const grading = [
-  {label: '正常', score: 1, stamp: '原分', note: '四份卷都判完了。模拟一次 B 卷超时，留意 A 卷的差值。'},
+  {label: '正常', score: 1, stamp: '原分', note: '四份卷都判完了。点「超时计零」，看看 A 和平均分的差。'},
   {label: '超时计零', score: 0, stamp: '填零', note: 'B 的分数丢了。填入 0 会拉低平均分，A 的原分没变，差值却变大了。'},
-  {label: '事后跳过', score: 0, stamp: '填零', note: '先给 B 填 0 算平均分，之后才跳过 B。这个 0 已经进了平均分，仍会影响 A。'},
-  {label: '提前排除', score: null, stamp: '缺分', note: '只算 A、C、D，A 的差值变成 2/3。排除 B 也改变了比较对象。'},
-  {label: '原卷重评', score: 1, stamp: '重评', note: '这次重评拿回了原分，A 的差值回到 0.5。换一份新答案就不能做这种对照了。'},
+  {label: '算完才跳过 B', score: 0, stamp: '填零', note: '先给 B 填 0 算平均分，之后才跳过 B。这个 0 已经进了平均分，仍会影响 A。'},
+  {label: '先去掉 B 再算', score: null, stamp: '缺分', note: '只算 A、C、D，A 的差值变成 2/3。排除 B 也改变了比较对象。'},
+  {label: '重判 B 原卷', score: 1, stamp: '重评', note: '这次重评拿回了原分，A 的差值回到 0.5。换一份新答案就不能做这种对照了。'},
 ];
 function Grading() {
   const [mode, setMode] = useState(0);
@@ -242,7 +296,7 @@ function Grading() {
   const sum = valid.reduce((a, b) => a + b, 0);
   const mean = sum / valid.length;
   const gap = 1 - mean;
-  return <Bench hint="换一种判卷规则，A 高出平均分多少？"
+  return <Bench hint="A、B、C、D 是四份答卷。只改 B 的处理方式，看看 A 比平均分高多少。"
     onReset={() => setMode(0)}>
     <div className="exp-papers">
       {papers.map((n, i) => <div key={i} className={'exp-paper' + (i === 1 ? ' exp-rust' : '')}>
@@ -274,7 +328,7 @@ function Evaluation() {
   const [failures, setFailures] = useState(20);
   const known = successes + failures;
   const missing = 100 - known;
-  return <Bench hint="这 100 趟航行里，有 20 条结果没送到。每次找回 5 条，比较三种百分比。"
+  return <Bench hint="每格代表一趟船。点下面的按钮，模拟找回 5 条成功或失败的记录。"
     onReset={() => {setSuccesses(60); setFailures(20);}}>
     <div className="exp-counts">
       <div className="exp-hundred" aria-hidden="true">
@@ -293,13 +347,13 @@ function Evaluation() {
       <button type="button" className="exp-choice" disabled={!missing} onClick={() => setFailures(failures + 5)}>补回 5 条失败</button>
     </div>
     <div className="exp-board">
-      <Ratio label="全部中确认成功" n={successes} total={100}/>
-      <Ratio label="已判定中成功" n={successes} total={known}/>
+      <Ratio label="全部里已成功" n={successes} total={100}/>
+      <Ratio label="有结果的成功率" n={successes} total={known}/>
       <Ratio label="判定覆盖率" n={known} total={100}/>
     </div>
     <Note>{missing
-      ? <>还有 {missing} 趟不确定。即使同一批船没有再出发，补齐后成功率也可能在 <b>{successes}% 到 {successes + missing}%</b> 之间。</>
-      : <>100 趟都有了结果，两种成功率都为 <b>{successes}%</b>。重置后换种组合，看看最初的 75% 能变成多少。</>}
+      ? <>还有 {missing} 趟没消息。假设它们全部失败或全部成功，最终成功率就会在 <b>{successes}% 到 {successes + missing}%</b> 之间。</>
+      : <>100 趟都有了结果，覆盖率达到 100%。不管用哪一行算成功率，结果都是 <b>{successes}%</b>。重置后换种组合，看看最初的 75% 能变成多少。</>}
     </Note>
     <LabMark id="j6" checks={[missing === 0]}/>
   </Bench>;
