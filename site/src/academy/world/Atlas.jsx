@@ -10,6 +10,12 @@ import {stages, systemPath} from '../path';
 import {advanced, advancedPath} from '../tracks';
 import {regions, byId, route, supports} from './regions.js';
 
+export function Star(){
+  return <svg className="wd-spark" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M12 0C13.9 8.8 15.2 10.1 24 12C15.2 13.9 13.9 15.2 12 24C10.1 15.2 8.8 13.9 0 12C8.8 10.1 10.1 8.8 12 0Z"/>
+  </svg>;
+}
+
 export function Guardian({region}) {
   const i = regions.indexOf(region);
   return <div className="wd-spirit" aria-hidden="true">
@@ -45,7 +51,7 @@ export function Atlas({region, progress, select, start, sail, clock, setClock, t
         </div>
         {(equipped.length>0||count>0)&&<div className="wd-lore">
           {equipped.length>0&&<>可用 · {equipped.map(id=>byId(id).reward).join('、')}　</>}
-          {count>0&&<span>✦ 一击破招 {perfect}/{region.moves.length}</span>}
+          {count>0&&<span className="wd-star"><Star/> 一击破招 {perfect}/{region.moves.length}</span>}
         </div>}
         <button type="button" className="wd-btn wd-primary wd-start" onClick={()=>start(region.id)}>
           {done?'再战':count?'继续第'+numerals[count+1]+'招':'挑战'+region.spirit}<Icon name="arrow"/>

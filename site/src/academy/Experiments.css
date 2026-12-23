@@ -100,9 +100,9 @@
 }
 .exp-slips, .exp-papers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
+.exp-slips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .exp-lab .exp-slip {
   display: grid;
   justify-items: center;
@@ -180,7 +180,8 @@
 .exp-slider span { min-width: 10em; }
 .exp-slider input { min-width: 110px; flex: 1; height: 36px; }
 
-/* Hand-in slips and evaluation grid */
+/* Keep the four papers independent of the three slips in the first lab.
+   The production optimizer can reorder selectors with shared declarations. */
 .exp-papers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .exp-paper {
   display: grid;
@@ -209,6 +210,7 @@
 .exp-ratio :nth-child(2) { color: var(--muted); text-align: center; white-space: nowrap; }
 .exp-ratio b { text-align: end; }
 @container experiment (max-width: 440px) {
+  .exp-lab .exp-papers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .exp-head { gap: 5px; }
   .exp-banks, .exp-options, .exp-papers, .exp-slips, .exp-key, .exp-meter, .exp-ratio { gap: 6px; font-size: 14px; }
   .exp-slider { display: grid; gap: 0; width: 100%; }

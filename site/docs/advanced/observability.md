@@ -4,9 +4,11 @@ sidebar_label: 09 · 性能剖析
 description: 从一段有长尾的时间线出发，用 Ray Dashboard、Nsight Systems 与 PyTorch Profiler 交叉定位空等，手算有效吞吐与 MFU。
 ---
 
+import Term from '@site/src/components/Term';
+
 [工程进阶](/infra/)　·　第四篇　·　先读日志，采集实验需相应软硬件
 
-有人说生成占了一轮训练的八成，应该给推理服务加卡。你打开[两步真实的 verl 示例日志](/systems/4/#code)，生成却只占所选六项计时小计的 31.7% 和 33.1%。这两条记录能决定你的集群该买什么吗？
+有人说生成占了一轮训练的八成，应该给<Term id="inference">推理</Term>服务加卡。你打开[两步真实的 verl 示例日志](/systems/4/#code)，生成却只占所选六项计时小计的 31.7% 和 33.1%。这两条记录能决定你的集群该买什么吗？
 
 **先确定计时边界。** 六项耗时可能漏掉了等待，也可能彼此重叠。同一个模型，换题目、回答长度、并发度或部署方式，占比也会变。性能剖析（Profiling）要找出哪一段工作让下一次有效更新迟迟不能完成。
 

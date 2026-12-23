@@ -32,11 +32,11 @@ function Trail({levels,next,count}){
 }
 
 export default function Home(){
-  const {levels,next,count,berth,started}=useProgress();
+  const {levels,next,count,berth,started,recent}=useProgress();
   return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
-      <Panorama {...{river,levels,next,count,berth,started}}/>
+      <Panorama {...{river,levels,next,count,berth,started,recent}}/>
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>

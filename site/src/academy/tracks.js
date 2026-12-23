@@ -1,5 +1,6 @@
 export const tracks=[
   {title:'GPU、分布式训练与推理',task:'给一台机器做容量预算，解释增加并发会先撞到哪条限制。',chapters:[
+    ['memory','显存账本 · 训练和推理各要装下什么？','参数 · 梯度 · 优化器状态 · 激活值 · KV Cache · 显存不足（OOM）',[1,10,11,12]],
     ['hardware','一行加法在 GPU 上怎样执行？','Roofline · SM · Warp · HBM · SRAM · Triton · CUDA · BF16 · FP8 · FlashAttention · 算子融合 · 量化',[1,10]],
     ['parallel','一张卡放不下，怎么分到八张？','DP · ZeRO · FSDP · TP · PP · CP · SP · EP · MoE · NCCL 集合通信 · NVLink · InfiniBand · RoCE',[10,11,13]],
     ['inference','同一张卡能同时接多少个请求？','vLLM · SGLang · KV Cache · PagedAttention · RadixAttention · 连续组批 · Chunked Prefill · PD 分离 · 长尾',[5,10,12]],

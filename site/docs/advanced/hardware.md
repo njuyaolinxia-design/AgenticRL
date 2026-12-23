@@ -4,15 +4,19 @@ sidebar_label: 01 · GPU 与 Roofline
 description: 追踪两次读和一次写，估算 GPU 带宽上限，读懂 Triton 向量加法的边界条件。
 ---
 
+import Term from '@site/src/components/Term';
+
 import InfraLab from '@site/src/components/InfraLab';
 
 [工程进阶](/infra/)　·　第一篇　·　浏览器可做，算子验证需 GPU
+
+初次接触显存，可以先翻开[00 显存账本](./memory.mdx)，分清训练和推理的开销。
 
 给两个各有一百万个元素的数组逐项相加。把计算速度翻倍，程序会快一倍吗？先把提货单写出来，再回答。
 
 ## 1. 谁在搬，谁在算
 
-用 `y[i] = a[i] + b[i]` 为例，三组数组放在 GPU 的显存里。一种高带宽显存叫 HBM。CPU 发起一次核函数（kernel）调用，告诉 GPU 该做哪种工作。接下来是三层分工。
+用 `y[i] = a[i] + b[i]` 为例，三组数组放在 <Term id="gpu">GPU</Term> 的<Term id="vram">显存</Term>里。一种高带宽显存叫 HBM。CPU 发起一次核函数（kernel）调用，告诉 GPU 该做哪种工作。接下来是三层分工。
 
 - 一个线程计算一个或几个位置。CUDA 把线程分成块，在 NVIDIA GPU 上，一个线程块会被安排到一个流式多处理器（SM）上执行。
 - SM 以 32 个线程组成的 Warp 为调度单位。相邻线程访问连续、对齐的地址时，硬件更容易把访问合并成少量事务。若同一 Warp 内的线程走到不同分支，部分线程可能要等待。

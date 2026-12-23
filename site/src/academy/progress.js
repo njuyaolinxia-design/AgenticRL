@@ -49,14 +49,11 @@ export function describeProgress(snapshot){
   const levels=[...grades].map(Number);
   const count=levels.filter(n=>n===2).length;
   const last=Number(snapshot[6])||0;
-  // Old records have no bookmark. Prefer an unfinished quiz, then the first gap.
-  const start=last||grades.indexOf('1')+1||1;
-  let next=0;
-  for(let offset=0;offset<6;offset++){
-    const i=(start-1+offset)%6;
-    if(levels[i]!==2){next=i+1;break;}
-  }
-  return {levels,count,next,berth:next||6,started:!!last||grades!==blank};
+  // The main route always starts at the first unlit lantern. A detour
+  // can have its own resume link without changing the order of the six.
+  const next=levels.findIndex(n=>n!==2)+1;
+  const recent=last!==next&&levels[last-1]<2?last:0;
+  return {levels,count,next,berth:next||6,recent,started:!!last||grades!==blank};
 }
 
 function visit(id){

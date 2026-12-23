@@ -22,7 +22,7 @@ const docs=readdirSync(join(root,'docs'),{recursive:true})
   .filter(path=>path.endsWith('index.html')).map(path=>'docs/'+path.replaceAll('\\','/').slice(0,-10));
 const blogs=['blog/why-rollouts-repeat/','blog/areal-publish/','blog/timing-denominator/'];
 const pages=[...docs,...blogs];
-assert.equal(docs.length,25,'expected 25 docs including 11 framework and 11 advanced lessons');
+assert.equal(docs.length,26,'expected 26 docs including 11 framework and 12 advanced lessons');
 const rootLinks=['docs/frameworks/verl/intro/','docs/frameworks/uni-agent/intro/',
   'docs/labs/verl-reissue/','blog/why-rollouts-repeat/'];
 assert(rootLinks.every(p=>pages.includes(p)));
@@ -129,6 +129,15 @@ async function test(start,dest){
       for(const token of ['deleted','inserted'])assert(doc.querySelector('pre.language-diff .token.'+token));
       assert.equal(doc.querySelectorAll('article h1 .guide-title').length,2);
     }
+    if(dest==='docs/advanced/memory/'){
+      const ledger=doc.querySelector('.memory-ledger');
+      const result=()=>ledger.querySelector('.ml-result b').textContent;
+      assert.equal(result(),'17.15 GB');
+      for(const [choice,total] of [['试 33 条','23.86'],['试 34 条','24.13'],['训练','118'],['恢复初值','17.15']]){
+        [...ledger.querySelectorAll('button')].find(b=>b.textContent.trim()===choice).click();
+        await ready(()=>result()===total+' GB','memory budget '+choice);
+      }
+    }
     if(dest.startsWith('docs/advanced/') && doc.querySelector('.infra-lab')) {
       const lab=doc.querySelector('.infra-lab');
       const before=lab.querySelector('[role=status]').textContent;
@@ -223,6 +232,24 @@ if(!process.exitCode) {
   }
 }
 
+await withPage('glossary/',async(w,doc,ready)=>{
+  const field=doc.querySelector('.lex-search input');
+  assert(doc.querySelectorAll('.lex-entry').length>=30);
+  Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(field,'KV Cache');
+  field.dispatchEvent(new w.Event('input',{bubbles:true}));
+  await ready(()=>doc.querySelector('#kv')&&!doc.querySelector('#observation'));
+});
+await withPage('journey/5/',async(w,doc,ready)=>{
+  assert(doc.querySelector('#worked .arl-term[data-term=grpo]'));
+  const term=doc.querySelector('.arl-term[data-term=mean]');
+  term.focus();
+  await ready(()=>doc.querySelector('[role=tooltip]'));
+  assert.equal(doc.querySelector('[role=tooltip]').id,term.getAttribute('aria-describedby'));
+  doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  await ready(()=>!doc.querySelector('[role=tooltip]'));
+});
+console.log('OK glossary search, keyboard tooltip and Escape');
+
 // Run the built game, including activation of a saved move after hydration.
 const worldKey='arl.world.v1';
 const earned=await withPage('world/', async(w,doc,ready)=>{
@@ -238,6 +265,7 @@ const earned=await withPage('world/', async(w,doc,ready)=>{
   await ready(()=>helm()[0].textContent.includes('靠岸'));
   helm()[0].click();
   await ready(()=>find('.wd-advance'));
+  assert(!find('.wd-feedback .wd-spark'),'no first-try star after a wrong answer');
   assert.equal(w.localStorage.getItem('arl.academy.v1'),'120000');
   return w.localStorage.getItem(worldKey);
 },{'arl.academy.v1':'120000'});
@@ -258,4 +286,20 @@ await withPage('world/', async(w,doc,ready)=>{
   }
   assert.equal(JSON.parse(w.localStorage.getItem(worldKey)).scores.ferry,1);
 },{[worldKey]:earned});
+await withPage('world/',async(w,doc,ready)=>{
+  const find=q=>doc.querySelector(q);
+  await ready(()=>find('.wd-lore .wd-spark'));
+  const dialog=w.HTMLDialogElement.prototype;
+  dialog.showModal??=function(){this.open=true;};
+  dialog.close??=function(){this.open=false;};
+  find('.wd-record .wd-btn').click();
+  await ready(()=>find('.wd-bag .wd-spark'));
+  find('dialog .dismiss').click();
+  await ready(()=>!find('.wd-bag'));
+  find('.wd-pin[data-realm=lake]').click();
+  await ready(()=>find('.wd-pin[data-realm=lake][aria-pressed=true]'));
+  find('.wd-start').click();
+  await ready(()=>find('.wl-audit')?.textContent.includes('甲比均分高 0.25'));
+  assert(!doc.body.textContent.includes('\u2726'));
+},{[worldKey]:JSON.stringify({edition:2,scores:{ferry:1},stars:{ferry:1}})});
 console.log('OK world: eight locations, wrong answers, first crossing and resume');

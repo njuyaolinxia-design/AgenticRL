@@ -82,7 +82,7 @@ function InkLines({active,pin,select,levels,berth,count,next}){
   </svg>;
 }
 
-export default function Panorama({river,levels,next,count,berth,started}){
+export default function Panorama({river,levels,next,count,berth,started,recent}){
   const art=useRef();
   const [active,select]=useState(0);
   const [fixed,fix]=useState(0);
@@ -136,14 +136,17 @@ export default function Panorama({river,levels,next,count,berth,started}){
       <div className="scroll-heading">
         <div className="arl-kicker">RL INFRA <em/> 强化学习基础设施</div>
         <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
-        <p className={started?'book-progress':''} aria-live="polite">
-          {!started?'读懂 AI 怎样学习，每关答对两题点亮一盏灯。':
-            !next?<><strong>六灯齐明</strong><em/>下一程，走进训练系统。</>:
-            <><strong>点灯 {count} / 6</strong><em/><span>舟停{lessons[berth-1].scene}{levels[berth-1]===1?'，还差一题':''}</span></>}
-        </p>
+        <p className="path-choice">入门六关学基础，八境历练边玩边测。</p>
+        {started&&<p className="book-progress" aria-live="polite">
+          {!next?<><strong>六灯齐明</strong><em/>下一程，走进训练系统。</>:
+            <><strong>点灯 {count} / 6</strong><em/>
+              {recent?<Link className="last-course" to={resumeCourse(recent,levels)}>上次看到 · {lessons[recent-1].scene}</Link>:
+                <span>下一关 · {lessons[berth-1].scene}{levels[berth-1]===1?'，还差一题':''}</span>}
+            </>}
+        </p>}
         <div className="hero-actions">
           <Link className="arl-btn" to={resumeCourse(next,levels)}>
-            {!next?'进入系统实战':levels[berth-1]===1?'继续答题':started?'继续闯关':'开始闯关'}<Icon name="arrow" size={20}/>
+            {!next?'进入系统实战':levels[next-1]===1?'继续答题':next===1?'从第一关开始':'前往第'+numerals[next]+'关'}<Icon name="arrow" size={20}/>
           </Link>
           <Link to="/world/" className="catalog-link atlas-link"><Icon name="map" size={18}/>八境历练</Link>
         </div>

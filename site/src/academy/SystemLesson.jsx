@@ -1,5 +1,6 @@
 import React from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import explainSections from '../components/explainSections';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {Scene,pad,Icon} from './common';
@@ -25,6 +26,10 @@ const nextActions=[
   ['/map/#m14','拿两个副本练习版本路由'],
   ['/docs/labs/verl-reissue/','对照两个版本的恢复源码'],
 ];
+const vocabulary=[
+  ['token','rollout','mask'], ['mean','advantage','gradient'], ['async','rollout'],
+  ['inference','gpu','sandbox'], ['vram','policy'], ['checkpoint','batch'],
+];
 export default function SystemLesson({id}){
   const anchors=useBrokenLinks();
   for(const part of ['case','lab','code','diagnose','further']) anchors.collectAnchor(part);
@@ -41,7 +46,7 @@ export default function SystemLesson({id}){
         <header className="lesson-head"><div><div className="arl-kicker">系统实战 · {pad(id)} / 06</div><h1>{s.title}</h1><p>{s.summary}</p></div><Scene id={id}/></header>
         <nav className="chapter-nav" aria-label="本课导航"><a href="#case">拆例子</a><a href="#lab">做实验</a><a href="#code">跑代码</a><a href="#diagnose">自测</a><a href="#further">选读</a></nav>
         <section className="study-copy">
-          {s.sections.map((v,i)=><React.Fragment key={v.title}><h2>{v.title}</h2><p>{v.body}</p>{i===1&&<div id="case"><Worked example={s.example}/></div>}</React.Fragment>)}
+          {explainSections(s.sections,vocabulary[id-1]).map((v,i)=><React.Fragment key={v.title}><h2>{v.title}</h2><p>{v.body}</p>{i===1&&<div id="case"><Worked example={s.example}/></div>}</React.Fragment>)}
         </section>
         <div id="lab">
           {id===1&&<MaskLab/>}

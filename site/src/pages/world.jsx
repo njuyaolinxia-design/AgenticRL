@@ -6,7 +6,7 @@ import {Dialog, Icon, useProgress} from '../academy/common';
 import Voyage from '../academy/BoatTour';
 import {regions, byId, nextRank, totalMoves} from '../academy/world/regions';
 import {describe, subscribe, serverSnapshot, snapshot, visit, clearWorld, isTemporary} from '../academy/world/progress';
-import {Atlas, Seal, Study} from '../academy/world/Atlas';
+import {Atlas, Seal, Star, Study} from '../academy/world/Atlas';
 import Battle from '../academy/world/Battle';
 import {PeakReport} from '../academy/world/Peak.jsx';
 import '../academy/world/world.css';
@@ -20,7 +20,7 @@ function Bag({progress, close, choose, reset}) {
       <h2>法宝囊 · {level}</h2>
       <p>{until?'再收集 '+until.need+' 枚不同的法印，晋入'+until.name+'。':progress.next?'八印齐聚，还有 '+(totalMoves-progress.solved)+' 招可以补练。':'八境通关，已集齐全部法印。'}
         境界记录地图探索进度，重玩保留最高进度。</p>
-      <p className="wd-star">✦ 一击破招 {progress.perfect} / {totalMoves}　每招首次出手答对就能点星，重玩可补。</p>
+      <p className="wd-star"><Star/> 一击破招 {progress.perfect} / {totalMoves}　每招首次出手答对就能点星，重玩可补。</p>
       {progress.inherited.length>0&&<p>旧版法印已保留。点选标有「待补练」的区域，即可继续新招。</p>}
       {regions.map(r=>{
         const earned = relics.includes(r.id);

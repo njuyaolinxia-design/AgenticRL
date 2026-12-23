@@ -4,12 +4,14 @@ sidebar_label: 02 · 并行、显存与通信
 description: 用纯 Python 比较 7B 模型的常驻显存、训练峰值和每卡通信量，判断加卡与减少激活分别能解决什么问题。
 ---
 
+import Term from '@site/src/components/Term';
+
 import InfraLab from '@site/src/components/InfraLab';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
 [工程进阶](/infra/)　·　第一篇　·　浏览器估算与 Python 实验，无需 GPU
 
-一台机器有 8 张卡，每张 24 GB。模型有 70 亿个参数，BF16 权重只占 14 GB。为什么训练还没跑完第一步就可能耗尽显存？
+一台机器有 8 张卡，每张 24 GB。模型有 70 亿个<Term id="parameter">参数</Term>，BF16 权重只占 14 GB。为什么训练还没跑完第一步就可能耗尽<Term id="vram">显存</Term>？
 
 今天你要给这台机器选方案。手边有两个选择，**再加一台同样的机器**，或**让每张卡一次少处理几条样本**。先问每张卡最挤的时候要放多少东西，再问每次更新要和邻居交换多少数据。
 

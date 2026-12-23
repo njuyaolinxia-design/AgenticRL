@@ -1,5 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import explainSections from '../components/explainSections';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {Scene,Progress,Icon,useProgress,numerals,course,resumeCourse,Stamps,pad} from './common';
@@ -110,9 +111,14 @@ function StudyNav({id}){
      <Link to={course(l.id)} aria-current={l.id===id?'page':undefined}><span>{levels[l.id-1]===2?<Icon name="check" size={16}/>:numerals[l.id]}</span>{l.scene}</Link>
    </li>)}</ol>
    <Link to="/map/" className="arl-link"><Icon name="map" size={16}/>知识地图</Link>
+   <Link to="/glossary/" className="arl-link desk-ref"><Icon name="search" size={16}/>术语词典</Link>
    <Link to="/library/" className="arl-link desk-ref"><Icon name="book" size={16}/>视频与教材</Link>
  </aside>;
 }
+const vocabulary=[
+  ['agent','env','observation','action','reward'], ['trajectory','rollout'], ['action'],
+  ['reward','return','discount'], ['token','mean'], ['policy'],
+];
 export default function Lesson({id}){
  const anchors=useBrokenLinks();
  for (const part of ['story','lab','worked','quiz','further']) anchors.collectAnchor(part);
@@ -130,7 +136,7 @@ export default function Lesson({id}){
          <div className="field-note"><strong>学完这关</strong>{g.goal}</div>
          <p className="story-intro">{l.intro}</p>
          <p>{g.lead}</p>
-         {g.sections.map(section=><React.Fragment key={section.title}><h2>{section.title}</h2><p>{section.body}</p></React.Fragment>)}
+         {explainSections(g.sections,vocabulary[id-1]).map(section=><React.Fragment key={section.title}><h2>{section.title}</h2><p>{section.body}</p></React.Fragment>)}
        </section>
        <section className="learn-block lab-block" id="lab">
          <div className="learn-heading"><h2><Icon name="experiment"/>互动实验</h2></div>
@@ -148,6 +154,13 @@ export default function Lesson({id}){
          <Link className="arl-link" to={systemPath(sys)}>对应实战 · {stages[sys-1][0]} →</Link>
        </section>
        <Quiz lesson={l}/>
+       {l.transition&&<section className="bridge-note lesson-transition" aria-labelledby="transition-heading">
+         <h3 id="transition-heading">{l.transition.title}</h3>
+         <p>{l.transition.recap}</p>
+         <p>{l.transition.setup}</p>
+         <Pause kind="先算一算" item={l.transition}/>
+         <Link className="arl-link" to={course(id+1)}>下一关 · 到藏卷阁查一查 B 卷的分数 →</Link>
+       </section>}
        <section id="further">
          <Pause kind="换题复习" item={g.transfer}/>
          <Further refs={g.refs}/>

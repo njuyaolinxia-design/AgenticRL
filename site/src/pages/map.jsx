@@ -2,6 +2,7 @@ import React,{useState,useEffect} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import Term from '../components/Term';
 import {domains} from '../academy/domains';
 import {stages,systemPath} from '../academy/path';
 import {forModule,advancedPath} from '../academy/tracks';
@@ -59,16 +60,16 @@ export default function MapPage(){
   const all=ids.every(n=>opened.includes(n));
   return <Layout title="RL Infra 知识地图" description="七个知识域和一篇框架实践，22 个知识模块。查找先修知识、术语解释、练习和入门课。">
     <main>
-      <Intro title="知识地图" eyebrow="RL INFRA · 8 篇 / 22 个模块">跟着一条经验，从智能体第一次行动，走到训练、部署与故障恢复。 <Link to="/world/">去山河问道挑战八境 <Icon name="arrow" size={16}/></Link></Intro>
+      <Intro title="知识地图" eyebrow="RL INFRA · 8 篇 / 22 个模块">跟着一条经验，从<Term id="agent">智能体</Term>第一次行动，走到训练、部署与故障恢复。 <Link to="/world/">去山河问道挑战八境 <Icon name="arrow" size={16}/></Link></Intro>
       <div className="arl-wrap map-shell">
         <aside className="map-nav">
           <div className="map-head">全篇索引</div>
           {domains.map((d,i)=><a key={i} href={'#d'+(i+1)} aria-current={i===current?'location':undefined} onClick={()=>{search('');highlight(i);requestAnimationFrame(()=>document.getElementById('d'+(i+1))?.scrollIntoView());}}><span>{numerals[i+1]}</span>{d.title}</a>)}
-          <Link to="/infra/">工程进阶 · 11 课 →</Link>
+          <Link to="/infra/">工程进阶 · 预备课与 11 章 →</Link>
           <a className="map-source" href={repo+'/blob/main/RL_INFRA_ROADMAP.md'}>原始资料与论文 ↗</a>
         </aside>
         <div className="map-content">
-          <div className="map-start"><strong>第一次来？</strong>先玩 <Link to="/journey/1/">第一关</Link>，或从 <a href="#m2" onClick={()=>visit(2)}>02 强化学习的语言</a> 开始。遇到陌生概念再补前置知识。想把各模块连起来，跟一遍 <Link to="/systems/">四份补丁的训练过程</Link>，进阶去看 <Link to="/infra/">GPU、训推与性能分析</Link>。</div>
+          <div className="map-start"><strong>第一次来？</strong>先玩 <Link to="/journey/1/">第一关</Link>，或从 <a href="#m2" onClick={()=>visit(2)}>02 强化学习的语言</a> 开始。遇到生词可以查<Link to="/glossary/">术语词典</Link>。想把各模块连起来，跟一遍 <Link to="/systems/">四份补丁的训练过程</Link>，算硬件开销从<Link to="/docs/advanced/memory/">00 显存账本</Link>开始。</div>
           <div className="map-controls">
             <label className="map-search"><Icon name="search" size={18}/><input type="search" placeholder="搜索模块或知识点，如 PPO、沙箱" aria-label="搜索模块或知识点" value={term} onChange={e=>search(e.target.value)}/></label>
             {!!ids.length&&<button className="arl-link" onClick={()=>setOpen(all?[]:ids)}>{all?'全部收起':'全部展开'}</button>}

@@ -124,6 +124,8 @@
 .wd-world summary {cursor:pointer;color:var(--wd-pine);font-size:15px;padding:10px 0}
 .wd-links {display:flex;flex-wrap:wrap;gap:10px}
 .wd-links a {background:var(--wd-wash);padding:9px 14px;border-radius:5px}
+.wd-spark {display:inline-block;vertical-align:-.14em;flex:none;color:var(--wd-gold,#976821)}
+[data-theme=dark] .wd-spark {color:#e7bf77}
 .wd-bag>p {font-size:14px;color:var(--wd-muted)}
 .wd-bag h2 {margin-bottom:8px}
 .wd-bag>button[data-earned] {

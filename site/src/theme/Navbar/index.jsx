@@ -8,8 +8,8 @@ import './navigation.css';
 
 const sections=[
   {id:'nav-learn', label:'学习路径', links:[
-    {to:'/world/', label:'山河问道 · 八境历练', icon:'map'},
-    {to:'/journey/', label:'入门六关', icon:'compass', related:['/crossing/','/docs/start/']},
+    {to:'/journey/', label:'入门六关', hint:'零基础，跟着小船学原理', icon:'compass', related:['/crossing/','/docs/start/']},
+    {to:'/world/', label:'山河问道 · 八境历练', hint:'御剑闯关，检验所学', icon:'map'},
     {to:'/systems/', label:'系统实战', icon:'cube'},
     {to:'/infra/', label:'工程进阶', icon:'experiment', related:['/docs/advanced/']},
   ]},
@@ -20,6 +20,7 @@ const sections=[
   {to:'/map/', label:'知识地图', icon:'map'},
   {id:'nav-read', label:'资料与博客', links:[
     {to:'/blog/', label:'技术博客', icon:'book'},
+    {to:'/glossary/', label:'术语词典', icon:'search'},
     {to:'/library/', label:'视频与教材', icon:'compass'},
   ]},
 ];
@@ -48,7 +49,7 @@ function NavGroup({section,isCurrent,expanded,setExpanded}){
     <div id={id} ref={panel} className="nav-panel" role="group" aria-label={label}>
       {links.map(item=><Link key={item.to} to={item.to} className={isCurrent(item)?'current':''}
         aria-current={isCurrent(item)?'location':undefined} onClick={()=>setExpanded(null)}>
-        <Icon name={item.icon} size={17}/>{item.label}
+        <Icon name={item.icon} size={17}/>{item.hint?<span>{item.label}<small>{item.hint}</small></span>:item.label}
       </Link>)}
     </div>
   </div>;

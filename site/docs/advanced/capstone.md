@@ -4,6 +4,8 @@ sidebar_label: 11 · verl 多卡综合实验
 description: 固定一版 verl，接入隔离的加法工具，沿 Ray 资源池追到更新代码，采集 Nsight Systems 时间线并做单变量对照。
 ---
 
+import Term from '@site/src/components/Term';
+
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
 [工程进阶](/infra/)　·　第四篇　·　单机双卡实验方案
@@ -49,7 +51,7 @@ verl source anchors OK
 
 ## 3. 单独验证工具和数据
 
-下一阶段需要已配置好的 Linux 双 NVIDIA GPU 节点，足够的显存、共享内存和磁盘，兼容的驱动、uv、Docker 与 Nsight Systems。按[这一版的训练脚本](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/examples/grpo_trainer/run_qwen3_4b_fsdp.sh)准备依赖。脚本默认下载 Qwen3-4B，也可把 `MODEL_PATH` 设成本地兼容模型路径。仅在有计算预算的实验环境中继续。
+下一阶段需要已配置好的 Linux 双 NVIDIA GPU 节点，足够的<Term id="vram">显存</Term>、共享内存和磁盘，兼容的驱动、uv、Docker 与 Nsight Systems。按[这一版的训练脚本](https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/examples/grpo_trainer/run_qwen3_4b_fsdp.sh)准备依赖。脚本默认下载 Qwen3-4B，也可把 `MODEL_PATH` 设成本地兼容模型路径。仅在有计算预算的实验环境中继续。
 
 ```bash
 nvidia-smi topo -m
@@ -73,7 +75,7 @@ uv run --frozen --all-packages \
 bash "$LAB/run_pairs.sh" baseline
 ```
 
-脚本从固定的 GRPO 配置出发，每批 8 道题，每题采样 2 次，共 16 条尝试，运行 6 步。默认不用外部实验追踪。每次使用新目录并关闭自动恢复，避免误接上次的状态。检查开头打印的 Artifacts 路径。
+脚本从固定的 <Term id="grpo">GRPO</Term> 配置出发，每批 8 道题，每题采样 2 次，共 16 条尝试，运行 6 步。默认不用外部实验追踪。每次使用新目录并关闭自动恢复，避免误接上次的状态。检查开头打印的 Artifacts 路径。
 
 1. 在训练日志和 Ray worker 日志里查 `add_pair` 成功事件。探针发生在训练开始前，不能算训练调用。工具不触发时检查工具 schema、聊天模板、Hermes 解析格式、模型是否按指令调用和输出长度。
 2. 检查 rollout 记录。找出请求、工具结果和最后的 `#### 68` 这类格式。脚本用 `reward.preset=gsm8k` 复用最终数字评分规则，题目来源是合成数据。答对加法并不能证明调用了工具。此实验要另外统计真实调用成功率和超时数。

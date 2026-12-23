@@ -28,11 +28,11 @@ export function checkProgressStore(){
     unsubscribe=subscribeProgress(()=>changes++);
     const changed=key=>tab.dispatchEvent(Object.assign(new Event('storage'),{key}));
     const state=()=>describeProgress(readProgress());
-    // Legacy records resume an unfinished quiz before the first untouched lesson.
+    // A later bookmark or unfinished quiz never skips an earlier gap.
     entries.set(scoreKey,'200200');
     assert.equal(state().next,2);
     entries.set(scoreKey,'201000');
-    assert.equal(state().next,3);
+    assert.equal(state().next,2);
     for(const invalid of ['broken','2010007','20100050','2020005']){
       entries.set(bookmarkKey,invalid);
       assert.equal(readProgress(),'201000','accepted invalid bookmark '+invalid);
@@ -42,7 +42,8 @@ export function checkProgressStore(){
     assert.equal(changes,0);
     changed(bookmarkKey);
     assert.equal(changes,1);
-    assert.equal(state().next,5);
+    assert.equal(state().next,2);
+    assert.equal(state().recent,5);
     entries.set(scoreKey,'20100x');
     assert.equal(readProgress(),'000000');
     entries.set(scoreKey,'201000');
@@ -61,7 +62,7 @@ export function checkProgressStore(){
       earn(4,1);
       assert.equal(store.readProgress(),'0001004');
       earn(4,2);
-      assert.equal(store.describeProgress(store.readProgress()).next,5);
+      assert.equal(store.describeProgress(store.readProgress()).next,1);
       assert.equal(entries.get(scoreKey),'000000');
       reset();
       assert.equal(store.readProgress(),'000000');
@@ -105,7 +106,8 @@ function journey(w,doc,ready,site){
       click('.sign-'+id+' .sign-face');
       await ready(()=>get('.sign-'+id+'.revealed'),'missing preview for lesson '+id);
       click('.sign-'+id+' .sign-question a');
-    }else click(homeButton);
+    }else if(resume&&get('.last-course'))click('.last-course');
+    else click(homeButton);
     const route=site+'journey/'+id+'/'+(resume?'#quiz':'');
     const prompt=lessons[id-1].questions[resume?1:0].prompt;
     await ready(()=>w.location.href===route && get('#quiz>h3')?.textContent===prompt,
@@ -159,22 +161,28 @@ export async function checkProgress(withPage,site){
     await setTime('auto','晨雾');
     assert.equal(w.localStorage.getItem(scoreKey),null);
     assert.equal(w.localStorage.getItem(bookmarkKey),null);
+    await enter(5,{preview:true});
+    click('.arl-brand');
+    await map('000000',1);
+    assert.equal(doc.querySelector('.last-course').href,site+'journey/5/');
+    assert.match(doc.querySelector(homeButton).textContent,/从第一关开始/);
     await enter(3,{preview:true});
     await answer(3,0,true);
     assert.equal(w.localStorage.getItem(scoreKey),'000000','wrong answer earned progress');
     await answer(3,0);
     assert.equal(w.localStorage.getItem(scoreKey),'001000');
     click('.arl-brand');
-    await map('001000',3);
+    await map('001000',1);
+    assert.equal(doc.querySelector('.last-course').href,site+'journey/3/#quiz');
     assert.equal(doc.querySelector('.academy-stage').dataset.hour,'朝晖');
     await enter(3,{resume:true});
-    await pass(3,'002000',4,{resume:true});
+    await pass(3,'002000',1,{resume:true});
     return {...w.localStorage};
   });
 
   await withPage('',async(w,doc,ready)=>{
     const {map,enter,pass,click}=journey(w,doc,ready,site);
-    await map('002000',4);
+    await map('002000',1);
     assert.equal(doc.querySelector('.academy-stage').dataset.hour,'晴岚');
     // jsdom lacks native modal behavior. Test the review controls and progress,
     // leaving focus trapping and the dialog's top layer to browser checks.
@@ -191,14 +199,15 @@ export async function checkProgress(withPage,site){
     assert(doc.querySelector('#seal-answer').textContent.trim());
     click('dialog .dismiss');
     await ready(()=>!doc.querySelector('dialog[open]'));
-    await map('002000',4);
+    await map('002000',1);
     // Reading five should move only the bookmark. Replaying three must keep it.
     await enter(5,{preview:true});
     click('.arl-brand');
-    await map('002000',5);
+    await map('002000',1);
+    assert.equal(doc.querySelector('.last-course').href,site+'journey/5/');
     assert.equal(w.localStorage.getItem(scoreKey),'002000');
     await enter(3,{preview:true});
-    await pass(3,'002000',5,{review:true});
+    await pass(3,'002000',1,{review:true});
     // Leave the bookmark in place. It must not resurrect a cleared scorecard.
     w.localStorage.removeItem(scoreKey);
     w.dispatchEvent(new w.StorageEvent('storage',{

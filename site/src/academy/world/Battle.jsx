@@ -2,7 +2,7 @@ import React, {useState, useEffect, useRef} from 'react';
 import {Icon, numerals} from '../common';
 import {byId, clues, supports, regions, nextRank} from './regions.js';
 import {defeat, hasStar} from './progress.js';
-import {Guardian, Seal} from './Atlas';
+import {Guardian, Seal, Star} from './Atlas';
 import Ferry from './Ferry.jsx';
 import Mill from './Mill.jsx';
 import Tower from './Tower.jsx';
@@ -103,7 +103,7 @@ export default function Battle({region, progress, choose, exit, replay}) {
         </div>
       </div>
       <ol>{moves.map((name,i)=><li key={name} aria-current={i===round?'step':undefined}>
-        {i<moves.length-remaining?<Icon name="check" size={17}/>:numerals[i+1]} {name}{hasStar(stars[id],i)&&<span className="wd-star" aria-label="一击破招"> ✦</span>}
+        {i<moves.length-remaining?<Icon name="check" size={17}/>:numerals[i+1]} {name}{hasStar(stars[id],i)&&<span className="wd-star" role="img" aria-label="一击破招"> <Star/></span>}
       </li>)}</ol>
       {!!ready.length&&<small className="wd-equipped">可用法宝 · {ready.map(i=>byId(i).reward).join('、')}</small>}
     </aside>
@@ -116,7 +116,7 @@ export default function Battle({region, progress, choose, exit, replay}) {
       </div>
       {result&&<div ref={feedback} className="wd-feedback" tabIndex={-1} role="status" data-ok={solved}>
         <b>{solved?(remaining?'击破一层护盾':'破阵成功'):'未破盾 · 再试一次'}</b>
-        {result.clean&&<span className="wd-star"> ✦ 一击破招</span>}
+        {result.clean&&<span className="wd-star"> <Star/> 一击破招</span>}
         <p>{result.message}</p>
         {solved&&(remaining===0 ?
           <Prize {...{region, result, next, choose, exit, progress}}/> :

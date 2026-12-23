@@ -2,7 +2,7 @@
 
 [中文站首页](https://njuyaolinxia-design.github.io/AgenticRL/) · [山河问道](https://njuyaolinxia-design.github.io/AgenticRL/world/) · [入门六关](https://njuyaolinxia-design.github.io/AgenticRL/journey/) · [知识地图](https://njuyaolinxia-design.github.io/AgenticRL/map/) · [框架实践](https://njuyaolinxia-design.github.io/AgenticRL/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/AgenticRL/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml)
 
-这是用 Docusaurus 构建、通过 GitHub Pages 发布的中文强化学习站。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/AgenticRL/infra/)用 11 节课把硬件、算法和真实系统连起来。
+这是用 Docusaurus 构建、通过 GitHub Pages 发布的中文强化学习站。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/AgenticRL/infra/)用一节[显存预备课](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/memory/)和 11 节工程课把硬件、算法和真实系统连起来。
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
 
@@ -76,7 +76,7 @@ npm run check:labs
 
 每关答对第一题，水墨地图上对应的雾会变淡。答对第二题点灯、收印。在「我的印谱」里点朱印可以做一道新题，翻看答案，或去对应的系统实战课。六关全通后，首页主按钮通往系统实战。
 
-打开未通关的课程会记录小舟的停靠位置。只浏览地图或复习已通关课程不会抢走书签。第一题已通过时，「继续答题」会打开第二题。成绩和停靠位置只保存在当前浏览器，支持同源标签页同步和旧成绩。清除站点数据或确认重新开始会重置记录。浏览器限制存储时仍可学习，刷新后进度可能丢失。
+小舟和主按钮始终指向第一盏还没点亮的灯。跳读后，可用「上次看到」单独返回上次浏览的未通关课程。复习已通关的课程不会改写书签。第一题已通过时，「继续答题」会打开第二题。成绩和阅读书签只保存在当前浏览器，支持同源标签页同步和旧成绩。清除站点数据或确认重新开始会重置记录。浏览器限制存储时仍可学习，刷新后进度可能丢失。
 
 首页先显示六关水墨地图。支持 WebGL 2 时会自动淡入与「自由漫游」共用的三维河谷，点击路牌行舟，点预览里的链接上课。可随时切换「水墨地图」和「3D 行舟」。Tab 逐项查看，Esc 关闭预览。首页滚轮始终用于翻页。三维视图会在页面不可见时暂停，持续低帧率时降低分辨率或停下自动运镜。省流量、偏好减少动态效果和不支持 WebGL 的设备默认保留原画。
 
@@ -126,7 +126,8 @@ blender --background --factory-startup --python-exit-code 1 --python tools/ink/b
 - `src/academy/simulate.js` 包含选路、二选一策略优化、排队三个模拟器。二选一例子已知两个答案的奖励，直接对期望得分求梯度。选路示例和 `static/labs/crossing.py` 采用相同更新顺序。队列按秒入队、过滤过期、先进先出取样、有训练才发布，始终满足到达量等于已训练量、拒收量与剩余量之和。
 - `src/academy/Experiments.jsx` 与 `Experiments.css` 负责实验。课程编号对应实验顺序、关卡路径和 `common.jsx` 中的本地进度。若调整编号或题量，需同时处理已有进度的兼容性、场景图和构建检查。
 - `src/academy/domains.js` 对应[知识地图原稿](../RL_INFRA_ROADMAP.md)。模块编号用于前置关系和跨页引用。站内链接填写 `/docs/…/` 等路径，交给 Docusaurus 的 Link 添加站点前缀。引用外部资料时保留来源或版本。
-- `src/academy/tracks.js` 把 11 节工程课映射到 22 个知识模块，同时提供术语搜索。正文见 `docs/advanced/`。进阶估算工具用 `budget.js` 中的显式单位与假设。
+- [术语词典](https://njuyaolinxia-design.github.io/AgenticRL/glossary/)和正文气泡共用 `src/academy/glossary.js`。悬停、键盘聚焦或点按虚线词可查看释义，按 Esc 或点按空白处关闭。
+- `src/academy/tracks.js` 把显存预备课与 11 节工程课映射到 22 个知识模块，同时提供术语搜索。正文见 `docs/advanced/`。进阶估算工具用 `budget.js` 中的显式单位与假设。
 - `static/labs/system01.py` 至 `system06.py` 由 Webpack 直接读成课内代码，运行输出用单独一行 `# 运行输出` 分隔。改动后执行 `python3 check-labs.py`，核对真实结果。脚本需要 Python 3.10 或以上。综合实验的 `run_pairs.sh check` 在指定版本的 verl 仓库执行，GPU 操作不随站点构建运行。
 - `src/academy/Panorama.jsx` 负责首页选关和预览，`landmarks.js` 按 2001 × 786 的原画标注景物、路牌与停船位置。`landscape.js` 管理三维场景的按需加载、暂停和释放。
 - `src/academy/progress.js` 读取旧成绩并管理书签。`RiverLights.jsx` 绘制水墨地图的雾、灯、船和通关反馈的六盏灯。`common.jsx` 包含印谱复习题，题目顺序与六关一致。

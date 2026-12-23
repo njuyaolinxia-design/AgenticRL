@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import {Icon} from './common';
+import {explain} from '../components/explainSections';
 
 export function Worked({example}) {
   return <figure className="worked">
@@ -9,7 +10,7 @@ export function Worked({example}) {
       <table><thead><tr>{example.columns.map((c,i)=><th key={i} scope="col">{c}</th>)}</tr></thead>
       <tbody>{example.rows.map((r,i)=><tr key={i}>{r.map((v,k)=>k?<td key={k}>{v}</td>:<th key={k} scope="row">{v}</th>)}</tr>)}</tbody></table>
     </div>
-    <p>{example.explain}</p>
+    <p>{explain(example.explain,new Set(['grpo','ppo']))}</p>
   </figure>;
 }
 

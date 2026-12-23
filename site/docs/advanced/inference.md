@@ -4,6 +4,8 @@ sidebar_label: 03 · 推理引擎与 KV 缓存
 description: 用浏览器计算 KV 容量，再用纯 Python 跟踪连续组批和分页缓存，排查有空位却无法继续解码的原因。
 ---
 
+import Term from '@site/src/components/Term';
+
 import InfraLab from '@site/src/components/InfraLab';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
@@ -13,7 +15,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ## 1. 为什么生成越长，空位越少
 
-**预填充（prefill）** 一次处理提示中的多个词元，算出第一次预测所需的中间结果。**解码（decode）** 则根据已生成的内容继续写，通常每条活跃序列每轮推进一个词元。把前面计算好的键和值留下来，就是 KV Cache。它省去了重复计算，也会随着上下文增长占用显存。
+**预填充（prefill）** 一次处理提示中的多个<Term id="token">词元</Term>，算出第一次预测所需的中间结果。**解码（decode）** 则根据已生成的内容继续写，通常每条活跃序列每轮推进一个词元。把前面计算好的键和值留下来，就是 <Term id="kv">KV Cache</Term>。它省去了重复计算，也会随着上下文增长占用显存。
 
 假设标准注意力模型有 32 层，每层 8 个 KV 头，每头 128 维，缓存每个数用 2 字节。每个词元存 K 和 V 两份，所以每个词元需 `2 × 32 × 8 × 128 × 2 = 131072` 字节，即 128 KiB。单条 2048 个词元占 256 MiB，8 条共 2 GiB。
 

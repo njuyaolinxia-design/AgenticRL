@@ -23,7 +23,7 @@ export const regions=[
     id:'kiln', place:'赤炉山', skill:'显存与推理', spirit:'吞火狻猊', pos:[83,82], title:'一字占一页？',
     reward:'量炉印', power:'在云枢关标出就绪时刻，核对每单的版本差。',
     tool:'给每条请求按整页向上取整，再用可用显存除以单条占用。',
-    modules:[10,11,12], journey:[], systems:[4], chapters:['hardware','parallel','inference'], frameworks:[],
+    modules:[10,11,12], journey:[], systems:[4], chapters:['memory','hardware','parallel','inference'], frameworks:[],
     link:['操作 KV 缓存估算器','/docs/advanced/inference/'],
     story:'炉火只够容下固定的缓存。替狻猊算一笔显存账，看看多存一个词元会挤掉几条请求。',
     moves:['引火试炉', '一字破页', '回炉接单'],

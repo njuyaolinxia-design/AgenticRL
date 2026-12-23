@@ -14,6 +14,10 @@
   font-size:15px;line-height:1.5;letter-spacing:.045em;border-radius:4px
 }
 .arl-links .nav-panel svg{color:var(--jade)}
+.arl-links .nav-panel a small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+.arl-links .nav-panel a:has(small){padding-block:7px}
+@media(min-width:931px){.arl-nav #nav-learn{min-width:257px}}
+@media(max-width:600px){.arl-nav #nav-learn a:has(small){flex-basis:100%}}
 .arl-links .nav-panel a:is(.current,:hover,:focus-visible){background:var(--wash);color:var(--jade)}
 .arl-links .nav-panel a.current::after{
   display:block;position:static;margin-left:auto;

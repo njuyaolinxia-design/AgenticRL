@@ -365,7 +365,13 @@ assert(checkPage('docs/advanced/async/', ['全异步流式']).includes('class="a
 const paths = new Set([...directoryPage.matchAll(/href="\/AgenticRL\/docs\/frameworks\/([^/]+)\/intro\/"/g)].map(m=>m[1]));
 assert.equal(paths.size, projects.length,'Every framework needs an internal tutorial');
 const infra=checkPage('infra/',['工程进阶','算法与数值一致性']);
-assert.equal(advanced.length,11);
+assert.equal(advanced.length,12);
+assert.equal(advanced[0][0],'memory');
+assert.deepEqual([...infra.matchAll(/class="sys-count">(\d+)</g)].map(m=>m[1]),
+  advanced.map((_,i)=>String(i).padStart(2,'0')));
+checkPage('docs/advanced/memory/', ['显存账本','参数','梯度','优化器状态','激活值','KV Cache']);
+checkPage('glossary/',['术语词典','GRPO','KV Cache']);
+checkPage('',['入门六关学基础','八境历练边玩边测']);
 assert.equal(infra.match(/class="infra-terms"/g)?.length,advanced.length);
 for(const chapter of ['parallel','inference']){
   const script='labs/'+chapter+'.py';

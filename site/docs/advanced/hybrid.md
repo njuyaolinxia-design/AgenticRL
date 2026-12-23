@@ -4,9 +4,11 @@ sidebar_label: 04 · 混合引擎与权重同步
 description: 同一笔资源预算下选共卡或分离，手算权重重分片并设计可核对的版本发布流程。
 ---
 
+import Term from '@site/src/components/Term';
+
 [工程进阶](/infra/)　·　第二篇　·　建议先读[并行与显存](./parallel.md)
 
-训练端（Actor）刚用 A 到 D 完成更新，参数从 v7 变成 v8。推理端（Rollout）还有几条 v7 的回答没写完。下一道题怎样拿到正确版本？先决定谁占哪些卡，再决定谁给谁传哪些字节。
+训练端（Actor）刚用 A 到 D 完成更新，<Term id="parameter">参数</Term>从 v7 变成 v8。推理端（<Term id="rollout">Rollout</Term>）还有几条 v7 的回答没写完。下一道题怎样拿到正确版本？先决定谁占哪些卡，再决定谁给谁传哪些字节。
 
 ## 1. 共卡与分离都算一次
 

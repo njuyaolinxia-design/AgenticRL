@@ -85,7 +85,7 @@ function Audit({onAttempt, resetFeedback, aided}) {
         </button>)}</div>
       <div className="wl-audit" role="status">{marked.length
         ? '已留空 '+marked.length+' 份 · 等待补判后再算均值'
-        : '按灵狐的记录，均值 0.75 · 甲高 0.25'}</div>
+        : '按灵狐的记录，均值 0.75 · 甲比均分高 0.25'}</div>
     </div>
     <p className="wd-note">四朵莲灯对应四份答案。点一次把分数留空，再点恢复。已判错的 0 分也应保留。</p>
     {aided && <p className="wl-help">丁卷的判分回执缺失。验令印已在卷上标红。</p>}
