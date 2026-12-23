@@ -145,7 +145,7 @@ export default function Panorama({river,levels,next,count,berth,started}){
           <Link className="arl-btn" to={resumeCourse(next,levels)}>
             {!next?'进入系统实战':levels[berth-1]===1?'继续答题':started?'继续闯关':'开始闯关'}<Icon name="arrow" size={20}/>
           </Link>
-          <Link to="/journey/" className="catalog-link"><Icon name="book" size={18}/>六关目录</Link>
+          <Link to="/world/" className="catalog-link atlas-link"><Icon name="map" size={18}/>八境历练</Link>
         </div>
       </div>
       <div ref={art} className={'river-stage'+(live?' sailing':'')} aria-label="山水选关" role="group">

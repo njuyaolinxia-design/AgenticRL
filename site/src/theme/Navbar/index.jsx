@@ -8,6 +8,7 @@ import './navigation.css';
 
 const sections=[
   {id:'nav-learn', label:'学习路径', links:[
+    {to:'/world/', label:'山河问道 · 八境历练', icon:'map'},
     {to:'/journey/', label:'入门六关', icon:'compass', related:['/crossing/','/docs/start/']},
     {to:'/systems/', label:'系统实战', icon:'cube'},
     {to:'/infra/', label:'工程进阶', icon:'experiment', related:['/docs/advanced/']},

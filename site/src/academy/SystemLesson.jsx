@@ -16,6 +16,7 @@ import Recover from '../components/Recover';
 
 const modules=domains.flatMap(d=>d.modules);
 const deeper=['sandbox','objectives','async','observability','hybrid','recovery'];
+const trials=[['mill','百工坊'],['lake','明镜湖'],['mill','百工坊'],['kiln','赤炉山'],['gate','云枢关'],['tower','归档塔']];
 const nextActions=[
   ['/docs/start/intro/','跟着一次计算器调用拆轨迹'],
   ['/docs/frameworks/uni-agent/intro/','用 Uni-Agent 的正负对照检查这道题的评分器'],
@@ -27,7 +28,7 @@ const nextActions=[
 export default function SystemLesson({id}){
   const anchors=useBrokenLinks();
   for(const part of ['case','lab','code','diagnose','further']) anchors.collectAnchor(part);
-  const s=systems[id-1], action=nextActions[id-1];
+  const s=systems[id-1], action=nextActions[id-1], [realm,place]=trials[id-1];
   const chapter=advanced.find(([slug])=>slug===deeper[id-1]);
   return <Layout title={s.title+' · 系统实战'} description={s.summary}>
     <main className="study-shell arl-wrap">
@@ -55,6 +56,7 @@ export default function SystemLesson({id}){
         <section id="diagnose" className="chapter-diagnose"><h2>你来判断</h2><p>先用自己的话说出原因，再展开核对。</p><Pause item={s.pitfall}/><Pause item={s.transfer} kind="换个条件"/></section>
         <div className="field-note"><strong>工程进阶</strong><Link to={advancedPath(chapter[0])}>{chapter[1]} →</Link></div>
         <div id="further"><Further refs={s.refs}/></div>
+        <Link className="arl-link" to={'/world/?realm='+realm}><Icon name="map" size={17}/>山河问道 · 去{place}试一招 →</Link>
         <div className="lesson-refs"><b>知识地图</b>{s.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>
         <nav className="lesson-foot">
           <Link to={id===1?'/systems/':systemPath(id-1)}><Icon name="back" size={18}/>{id===1?'实战目录':'上一节'}</Link>

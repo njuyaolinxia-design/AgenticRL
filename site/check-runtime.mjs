@@ -222,3 +222,40 @@ if(!process.exitCode) {
     if(from)await test(from,page);
   }
 }
+
+// Run the built game, including activation of a saved move after hydration.
+const worldKey='arl.world.v1';
+const earned=await withPage('world/', async(w,doc,ready)=>{
+  const find=selector=>doc.querySelector(selector);
+  assert.equal(doc.querySelectorAll('.wd-pin').length,8);
+  find('.wd-start').click();
+  const helm=()=>doc.querySelectorAll('.wd-ferry-helm button');
+  await ready(()=>helm().length===3);
+  helm()[1].click();
+  await ready(()=>find('.wd-feedback[data-ok=false]'));
+  assert.equal(JSON.parse(w.localStorage.getItem(worldKey)).scores.ferry,0);
+  helm()[2].click();
+  await ready(()=>helm()[0].textContent.includes('靠岸'));
+  helm()[0].click();
+  await ready(()=>find('.wd-advance'));
+  assert.equal(w.localStorage.getItem('arl.academy.v1'),'120000');
+  return w.localStorage.getItem(worldKey);
+},{'arl.academy.v1':'120000'});
+await withPage('world/', async(w,doc,ready)=>{
+  await ready(()=>doc.querySelector('.wd-start')?.textContent.includes('继续第二招'));
+  doc.querySelector('.wd-start').click();
+  await ready(()=>doc.querySelectorAll('.wd-ferry-row').length===3);
+  doc.querySelector('.wd-exit').click();
+  await ready(()=>doc.querySelector('.wd-stage'));
+  for(const id of ['mill','tower','kiln','gate','lake','bamboo','peak']){
+    const pin=()=>doc.querySelector('.wd-pin[data-realm="'+id+'"]');
+    pin().click();
+    await ready(()=>pin()?.getAttribute('aria-pressed')==='true');
+    doc.querySelector('.wd-start').click();
+    await ready(()=>doc.querySelector('.wd-question'));
+    doc.querySelector('.wd-exit').click();
+    await ready(()=>doc.querySelector('.wd-stage'));
+  }
+  assert.equal(JSON.parse(w.localStorage.getItem(worldKey)).scores.ferry,1);
+},{[worldKey]:earned});
+console.log('OK world: eight locations, wrong answers, first crossing and resume');

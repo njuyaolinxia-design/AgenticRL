@@ -6,6 +6,14 @@
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
 
+## 山河问道 · 八境历练
+
+[展开八境地图](https://njuyaolinxia-design.github.io/AgenticRL/world/)。新手可以从问津渡掌舵，到百工坊调闸，再上归档塔模拟训练中断。三个主线区域共 10 招，另五处各有两招短试炼。首胜得法印，部分印可在别处核对数据、查账或解锁额外提示。答错可以原地重试，所有区域与随行课随时开放。
+
+关卡数据和课程映射在 [regions.js](src/academy/world/regions.js)。每招通过后，浏览器用 `arl.world.v1` 保存进度。重新挑战保留成绩，法宝囊中可单独清空八境存档。书院六关与 3D 行舟沿用原印谱和泊位。仅在本浏览器记录进度，清除站点数据会删除存档。
+
+在 `site` 下运行 `node check-world.mjs` 可验证 20 招判定、课程覆盖和存档行为，无需构建或启动浏览器。
+
 ## 本地预览
 
 准备 Node.js 22 和 npm，从仓库根目录运行下面三行。

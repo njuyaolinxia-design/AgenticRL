@@ -1,0 +1,123 @@
+.wd-ferry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--wd-ink);
+}
+.wd-ferry > :is(.wd-question, .wd-note, .wd-actions) { margin: 0; text-wrap: pretty; }
+.wd-ferry button.wd-btn { min-height: 44px; touch-action: manipulation; }
+.wd-ferry button:focus-visible { outline: 2px solid var(--wd-pine); outline-offset: 2px; }
+.wd-ferry .wd-ferry-scene {
+  --wd-ferry-sky: #f6d8a8;
+  --wd-ferry-haze: #f9f2d8;
+  --wd-ferry-sun: #df8155;
+  --wd-ferry-birds: #335445;
+  --wd-ferry-water: #a0cabc;
+  --wd-ferry-deep: #468d80;
+  position: relative;
+  display: block;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--wd-line);
+  border-radius: 10px;
+}
+[data-theme='dark'] .wd-ferry-scene {
+  --wd-ferry-sky: #182e43;
+  --wd-ferry-haze: #99b8b4;
+  --wd-ferry-sun: #fff0cc;
+  --wd-ferry-birds: #dfebe8;
+  --wd-ferry-water: #4f8589;
+  --wd-ferry-deep: #123a44;
+}
+.wd-ferry-river { display: block; width: 100%; height: auto; }
+.wd-ferry-badge {
+  position: absolute;
+  left: 2%;
+  bottom: 4%;
+  border: 1px solid #f2d392aa;
+  border-radius: 4px;
+  background: #173831e6;
+  color: #fff2cd;
+  padding: 3px 8px;
+  font-weight: 600;
+  font-size: clamp(12px, 3cqi, 15px);
+  line-height: 1.5;
+  font-family: var(--wd-script);
+}
+.wd-ferry .wd-ferry-helm {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wd-ferry-helm button.wd-btn { padding: 6px 2px; gap: 4px; }
+.wd-ferry-helm button span { font: 600 18px/1 system-ui; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wd-ferry-sail { transition: transform .68s cubic-bezier(.16,.63,.31,1); }
+  .wd-ferry-boat { animation: wd-ferry-bob 2.3s ease-in-out infinite alternate; }
+  .wd-ferry-cloud { animation: wd-ferry-drift 11s ease-in-out infinite alternate; }
+  .wd-ferry-bump { animation: wd-ferry-bump .58s ease-in-out; }
+  .wd-ferry-koi { animation: wd-ferry-leap 3s ease-in-out infinite; }
+}
+@keyframes wd-ferry-bob { to { transform: translateY(-3px) rotate(2deg); } }
+@keyframes wd-ferry-drift { to { transform: translateX(29px); } }
+@keyframes wd-ferry-bump {
+  50% { transform: translate(var(--wd-ferry-dx), var(--wd-ferry-dy)) rotate(-7deg); }
+  80% { transform: translateY(4px) rotate(4deg); }
+}
+@keyframes wd-ferry-leap {
+  25% { transform: translate(5px,-7px) rotate(-18deg); }
+  54% { transform: translate(12px,1px) rotate(14deg); }
+  78% { transform: translate(2px,4px); opacity: .64; }
+}
+
+.wd-ferry-book {
+  display: grid;
+  padding: 0 12px;
+  border-block: 2px solid var(--wd-gold);
+  background: var(--wd-wash);
+}
+.wd-ferry-row {
+  display: grid;
+  grid-template-columns: minmax(6em, 1.7fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+}
+.wd-ferry-row + .wd-ferry-row { border-top: 1px dashed var(--wd-line); }
+.wd-ferry-row button.wd-btn { padding: 4px 0; }
+.wd-ferry .wd-btn[aria-pressed='true'] {
+  color: var(--wd-card);
+  border-color: var(--wd-pine);
+  background: var(--wd-pine);
+  box-shadow: inset 0 0 0 2px var(--wd-card);
+}
+.wd-ferry-console {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #e3eee3;
+  background: #173732;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.wd-ferry-console b { color: #ffcc9e; }
+.wd-ferry-console code { padding: 0; border: 0; background: none; color: #c8f4df; font-size: 1em; }
+.wd-ferry-test { display: grid; gap: 8px; }
+.wd-ferry-test button.wd-btn { display: flex; justify-content: start; gap: 12px; }
+.wd-ferry-test button span { font: 600 14px/1.5 Georgia,serif; }
+
+@container trial (max-width: 380px) {
+  .wd-ferry .wd-ferry-helm, .wd-ferry-row { gap: 5px; }
+  .wd-ferry-helm button.wd-btn { font-size: 14px; }
+  .wd-ferry-helm button span { font-size: 15px; }
+  .wd-ferry-badge { padding: 2px 4px; }
+  .wd-ferry-book { padding-inline: 6px; }
+  .wd-ferry-row { font-size: 14px; padding-block: 6px; }
+  .wd-ferry-console { font-size: 13px; padding-inline: 9px; }
+}

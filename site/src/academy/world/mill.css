@@ -1,0 +1,114 @@
+.wd-mill {
+  --mill-sky: #ddd2af;
+  --mill-mist: #fcf0d0;
+  --mill-hill: #698c76;
+  --mill-water: #7ca895;
+  display: grid;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--wd-ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme='dark'] .wd-mill {
+  --mill-sky: #223c42;
+  --mill-mist: #a1aaa0;
+  --mill-hill: #295354;
+  --mill-water: #316967;
+}
+.wd-mill > :is(.wd-question,.wd-actions,.wd-note) { margin: 0; }
+.wd-mill .wd-mill-board {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--wd-line);
+  border-radius: 10px;
+  background: var(--wd-wash);
+}
+.wd-mill .wd-mill-scene {
+  display: block;
+  width: 100%;
+  height: clamp(68px, 26cqi, 116px);
+  overflow: hidden;
+}
+.wd-mill-wheel { transform-origin: 0 0; }
+.wd-mill-ledger {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 6px 2px;
+  color: var(--wd-muted);
+  font-size: clamp(.78rem, 3.2cqi, .9rem);
+  line-height: 1.45;
+}
+.wd-mill-ledger span { white-space: nowrap; text-align: center; }
+.wd-mill-ledger b { color: var(--wd-pine); font-size: 1.1em; }
+.wd-mill-ledger span:last-child b { color: var(--wd-red); }
+.wd-mill-ledger b[data-found=true] {
+  background: #ffdc83;
+  color: #523515;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #ffdc83;
+}
+.wd-mill .wd-mill-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wd-mill .wd-mill-options .wd-btn { padding-inline: 2px; }
+.wd-mill-adjust {
+  display: grid;
+  grid-template-columns: 5em 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: clamp(4px, 1.6cqi, 12px);
+}
+.wd-mill-adjust strong { color: var(--wd-pine); white-space: nowrap; }
+.wd-mill-adjust input[type='range'] {
+  width: 100%;
+  height: 42px;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--wd-pine);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.wd-mill .wd-mill-adjust .wd-btn {
+  min-height: 42px;
+  min-width: 0;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.wd-mill button { touch-action: manipulation; }
+.wd-mill :is(input, button):focus-visible { outline: 2px solid var(--wd-pine); outline-offset: 2px; }
+.wd-mill .wd-mill-run { width: 100%; }
+.wd-mill .wd-mill-guide {
+  justify-self: center;
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--wd-pine);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.wd-mill-guide:is(:hover,[aria-expanded=true]) { text-decoration: underline; text-underline-offset: 4px; }
+@container trial (max-width: 365px) {
+  .wd-mill-ledger b { display: table; margin-inline: auto; }
+  .wd-mill-adjust { font-size: .92rem; }
+  .wd-mill .wd-mill-guide { padding-block: 7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wd-mill-wheel { animation: wdMillSpin 26s linear infinite; }
+  .wd-mill-wheel.wd-mill-turning { animation: wdMillRun 3s linear infinite; }
+  .wd-mill-sluice { animation: wdMillFlow 1s linear infinite; }
+  .wd-mill-ripples { animation: wdMillDrift 3s ease-in-out infinite alternate; }
+}
+@keyframes wdMillSpin { to { transform: rotate(-360deg); } }
+@keyframes wdMillRun { to { transform: rotate(-360deg); } }
+@keyframes wdMillFlow { to { stroke-dashoffset: -16; } }
+@keyframes wdMillDrift { to { transform: translateX(12px); } }

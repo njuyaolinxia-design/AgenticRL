@@ -59,7 +59,7 @@ export default function MapPage(){
   const all=ids.every(n=>opened.includes(n));
   return <Layout title="RL Infra 知识地图" description="七个知识域和一篇框架实践，22 个知识模块。查找先修知识、术语解释、练习和入门课。">
     <main>
-      <Intro title="知识地图" eyebrow="RL INFRA · 8 篇 / 22 个模块">跟着一条经验，从智能体第一次行动，走到训练、部署与故障恢复。</Intro>
+      <Intro title="知识地图" eyebrow="RL INFRA · 8 篇 / 22 个模块">跟着一条经验，从智能体第一次行动，走到训练、部署与故障恢复。 <Link to="/world/">去山河问道挑战八境 <Icon name="arrow" size={16}/></Link></Intro>
       <div className="arl-wrap map-shell">
         <aside className="map-nav">
           <div className="map-head">全篇索引</div>

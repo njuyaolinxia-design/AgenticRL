@@ -151,6 +151,9 @@ export default function Lesson({id}){
        <section id="further">
          <Pause kind="换题复习" item={g.transfer}/>
          <Further refs={g.refs}/>
+         <Link className="arl-link" to={id===5?'/world/?realm=lake':'/world/?realm=ferry'}>
+           <Icon name="map" size={17}/>山河问道 · {id===5?'到明镜湖重评原卷':'回问津渡挑战引路锦鲤'} →
+         </Link>
        </section>
        <div className="lesson-refs"><b>在知识地图中继续读</b>{l.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>
        <div className="lesson-foot">
