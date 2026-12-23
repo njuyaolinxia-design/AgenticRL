@@ -182,15 +182,6 @@
 .wd-prize .wd-seal {animation:wd-stamp .4s ease-out}
 .wd-prize h3 {font-size:19px}
 .wd-prize strong {color:var(--wd-red);font-size:15px}
-.wd-options {display:grid;gap:10px;margin-top:18px}
-.wd-options button {justify-content:flex-start;text-align:left;gap:12px}
-.wd-options b {font-family:var(--serif);color:var(--wd-gold)}
-.wd-cache {background:var(--wd-wash);border-radius:8px;padding:18px;margin:18px 0}
-.wd-cache label,.wd-cache input {display:block;width:100%;accent-color:var(--wd-pine);min-height:44px}
-.wd-cache>div {height:11px;border-radius:6px;background:var(--wd-line);overflow:hidden;margin-bottom:8px}
-.wd-cache i {background:var(--wd-pine);height:100%;display:block}
-.wd-cache[data-over=true] i {background:var(--wd-red)}
-.wd-cache[data-over=true] output {color:var(--wd-red)}
 @keyframes wd-stamp {from{transform:rotate(9deg) scale(1.6);opacity:.1}}
 @keyframes wd-hit {25%{transform:translateX(-8px) rotate(-8deg);filter:brightness(1.6)}50%{transform:translateX(5px)}}
 @keyframes wd-guard {38%{transform:scale(1.06)}}

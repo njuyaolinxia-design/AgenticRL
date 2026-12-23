@@ -1,0 +1,79 @@
+.wd-gate {
+  --wg-sky:#8cb9bd;
+  --wg-haze:#f6eed6;
+  --wg-peak:#557879;
+  --wg-front:#354f4b;
+  --wg-sun:#f9e7b6;
+  display:grid;
+  gap:10px;
+  grid-template-columns:minmax(0,1fr);
+}
+[data-theme=dark] .wd-gate {
+  --wg-sky:#1c324b;
+  --wg-haze:#8ca2a4;
+  --wg-peak:#284958;
+  --wg-front:#223538;
+  --wg-sun:#eae6ca;
+}
+.wg-view {
+  border:1px solid var(--wd-line);
+  border-radius:10px;
+  overflow:hidden;
+  background:var(--wd-wash);
+}
+.wg-view svg {display:block;width:100%;height:clamp(84px,30cqi,128px)}
+.wg-view output {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-evenly;
+  align-items:center;
+  gap:2px 6px;
+  padding:7px 3px;
+  text-align:center;
+  color:var(--wd-pine);
+  font-size:clamp(13px,3.8cqi,16px);
+}
+.wg-view output span {white-space:nowrap}
+.wg-clock {display:flex;gap:6px}
+.wg-clock .wd-btn {position:relative;flex:1;min-width:0;display:grid;gap:0;padding:3px 0;line-height:1.3;white-space:nowrap}
+.wg-tick small {color:var(--wd-gold);font-size:12px}
+.wd-gate .wd-btn[aria-pressed=true] {
+  color:var(--wd-pine);
+  border-color:var(--wd-pine);
+  background:var(--wd-wash);
+  box-shadow:inset 0 -3px var(--wd-pine);
+}
+.wg-audit {display:grid;gap:7px}
+.wg-audit-row {
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:6px;
+  font-size:14px;
+}
+.wg-audit-row>div {line-height:1.5;color:var(--wd-muted)}
+.wg-audit-row>div b {display:block;color:var(--wd-ink)}
+.wg-audit-row .wd-btn {padding:4px 0}
+.wg-parcels {display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.wg-parcels .wd-btn {display:grid;gap:1px;padding:7px 0;font-size:14px}
+.wg-parcel span {font-size:13px;color:var(--wd-muted)}
+.wd-gate em {display:block;color:var(--wd-gold);font-style:normal;font-size:13px}
+.wd-gate .wg-seal {min-height:44px;font-size:14px;color:var(--wd-gold);justify-self:start;font-weight:600}
+.wd-gate .wg-seal:hover {text-decoration:underline;text-underline-offset:4px}
+@container trial (max-width:360px) {
+  .wg-clock,.wg-audit-row,.wg-parcels {gap:4px}
+  .wg-clock .wd-btn {font-size:14px}
+  .wg-view output span {white-space:normal}
+  .wg-audit-row {grid-template-columns:minmax(73px,1.5fr) repeat(3,minmax(0,1fr));font-size:13px}
+  .wg-parcels .wd-btn,.wg-parcel span {font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .wg-cloud {animation:wgDrift 15s ease-in-out infinite alternate}
+  .wg-crane {animation:wgFlight 2.8s ease-in-out infinite alternate}
+  .wg-trail {animation:wgPassing 2s linear infinite}
+  .wg-lanterns {animation:wgSwing 3s ease-in-out infinite alternate}
+}
+@keyframes wgDrift {to{transform:translateX(35px)}}
+@keyframes wgFlight {to{transform:translate(4px,-6px) rotate(4deg)}}
+@keyframes wgPassing {to{stroke-dashoffset:-50}}
+@keyframes wgSwing {to{transform:translateX(1.3px)}}

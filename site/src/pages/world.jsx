@@ -8,6 +8,7 @@ import {regions, byId, rank, totalMoves} from '../academy/world/regions';
 import {describe, subscribe, serverSnapshot, snapshot, visit, clearWorld, isTemporary} from '../academy/world/progress';
 import {Atlas, Seal, Study} from '../academy/world/Atlas';
 import Battle from '../academy/world/Battle';
+import {PeakReport} from '../academy/world/Peak.jsx';
 import '../academy/world/world.css';
 
 function Bag({progress, close, choose, reset}) {
@@ -17,12 +18,14 @@ function Bag({progress, close, choose, reset}) {
   return <Dialog title="法宝囊" onClose={close}>
     <div className="wd-bag">
       <h2>法宝囊 · {level}</h2>
-      <p>{until?'再收集 '+(until-relics.length)+' 枚不同的法印，晋入'+rank(until)+'。':'八境通关，已集齐全部法印。'}
+      <p>{until?'再收集 '+(until-relics.length)+' 枚不同的法印，晋入'+rank(until)+'。':progress.next?'八印齐聚，还有 '+(totalMoves-progress.solved)+' 招可以补练。':'八境通关，已集齐全部法印。'}
         境界记录地图探索进度，重玩保留最高进度。</p>
+      <p className="wd-star">✦ 一击破招 {progress.perfect} / {totalMoves}　每招首次出手答对就能点星，重玩可补。</p>
+      {progress.inherited.length>0&&<p>旧版法印已保留。点选标有「待补练」的区域，即可继续新招。</p>}
       {regions.map(r=>{
         const earned = relics.includes(r.id);
         return <button type="button" key={r.id} onClick={()=>choose(r.id)} data-earned={earned}>
-          <Seal region={r}/><span><b>{r.reward} · {r.place}</b>
+          <Seal region={r}/><span><b>{r.reward} · {r.place}{progress.inherited.includes(r.id)?' · 待补练':''}</b>
             <small>{earned?r.power:'已破 '+scores[r.id]+' / '+r.moves.length+' 招，首胜获得'}</small></span>
           <Icon name="arrow" size={17}/>
         </button>;
@@ -41,12 +44,13 @@ export default function World() {
   const saved = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const progress = describe(saved);
   const {levels} = useProgress();
-  const {pathname, search} = useLocation();
+  const {pathname, search, state} = useLocation();
   const history = useHistory();
   const params = new URLSearchParams(useIsBrowser()?search:'');
   const requested = byId(params.get('realm'));
   const region = requested || byId(progress.at);
   const playing = requested && params.get('battle')==='1';
+  const [clock,setClock]=useState('auto');
   const [overlay, setOverlay] = useState('');
   const [temp, setTemp] = useState(false);
   useEffect(()=>setTemp(isTemporary()), [saved]);
@@ -55,9 +59,13 @@ export default function World() {
     close();
     history.replace({pathname, search:'?realm='+id});
   }
-  function start(id) {
+  function start(id,replay=false) {
     visit(id);
-    history.push({pathname, search:'?realm='+id+'&battle=1'});
+    history.push({pathname, search:'?realm='+id+'&battle=1'+(replay?'&replay=1':''), state:{fromAtlas:true}});
+  }
+  function exit() {
+    if(state?.fromAtlas) history.goBack();
+    else select(region.id);
   }
   return <Layout title="山河问道 · 八境地图" description="从问津渡划船、百工坊调闸，到归档塔恢复训练。与八位守关灵兽过招，边玩边学强化学习和 AI 基础设施。">
     <main className="arl-wrap wd-world">
@@ -73,8 +81,9 @@ export default function World() {
       </header>
       {temp&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
       {overlay==='unavailable'&&<p role="status">当前设备无法开启 3D 行舟，仍可在山河图上挑战八境。</p>}
-      {playing?<Battle key={region.id} {...{region,progress}} choose={select} exit={()=>select(region.id)}/>:
-        <Atlas {...{region,progress,select,start}} sail={()=>setOverlay('voyage')}/>}
+      {playing?<Battle key={region.id} replay={params.get('replay')==='1'} {...{region,progress}} choose={select} exit={exit}/>:
+        <Atlas {...{region,progress,select,start,clock,setClock}} sail={()=>setOverlay('voyage')}/>}
+      {!playing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
       <Study region={region}/>
       {!temp&&<div className="wd-foot">每破一招自动保存在本浏览器，与书院六关的印谱分开记录。</div>}
       {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{clearWorld();select('ferry');}}/>}

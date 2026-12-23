@@ -1,6 +1,6 @@
 # Agentic RL · 问道书院
 
-[中文站首页](https://njuyaolinxia-design.github.io/AgenticRL/) · [入门六关](https://njuyaolinxia-design.github.io/AgenticRL/journey/) · [知识地图](https://njuyaolinxia-design.github.io/AgenticRL/map/) · [框架实践](https://njuyaolinxia-design.github.io/AgenticRL/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/AgenticRL/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml)
+[中文站首页](https://njuyaolinxia-design.github.io/AgenticRL/) · [山河问道](https://njuyaolinxia-design.github.io/AgenticRL/world/) · [入门六关](https://njuyaolinxia-design.github.io/AgenticRL/journey/) · [知识地图](https://njuyaolinxia-design.github.io/AgenticRL/map/) · [框架实践](https://njuyaolinxia-design.github.io/AgenticRL/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/AgenticRL/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml)
 
 这是用 Docusaurus 构建、通过 GitHub Pages 发布的中文强化学习站。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/AgenticRL/infra/)用 11 节课把硬件、算法和真实系统连起来。
 
@@ -8,11 +8,25 @@
 
 ## 山河问道 · 八境历练
 
-[展开八境地图](https://njuyaolinxia-design.github.io/AgenticRL/world/)。新手可以从问津渡掌舵，到百工坊调闸，再上归档塔模拟训练中断。三个主线区域共 10 招，另五处各有两招短试炼。首胜得法印，部分印可在别处核对数据、查账或解锁额外提示。答错可以原地重试，所有区域与随行课随时开放。
+[展开山河图](https://njuyaolinxia-design.github.io/AgenticRL/world/)，在八境里挑战 26 招。第一次来，建议先到[问津渡](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=ferry)掌舵避礁，再去[百工坊](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=mill)调闸清积压，最后上[归档塔](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=tower)模拟训练中断。这条路线共 10 招。其余五境随时开放，每境都有对应的随行课。
 
-关卡数据和课程映射在 [regions.js](src/academy/world/regions.js)。每招通过后，浏览器用 `arl.world.v1` 保存进度。重新挑战保留成绩，法宝囊中可单独清空八境存档。书院六关与 3D 行舟沿用原印谱和泊位。仅在本浏览器记录进度，清除站点数据会删除存档。
+| 地点 | 动手过招 | 能带到下一境的法宝 |
+| --- | --- | --- |
+| [赤炉山](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=kiln) · 3 招 | 调节并发，观察多存一个词元怎样挤占显存，再回收空闲缓存页接新单 | 量炉印能在云枢关标出模型就绪时刻和版本差 |
+| [云枢关](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=gate) · 3 招 | 拨动时钟，检查生成回执，挑出训练时仍可用的两份答卷 | 验令印能在明镜湖核对原卷与判题版本 |
+| [明镜湖](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=lake) · 3 招 | 找出超时被误记的零分，重评原卷，重算每份成绩与均值的差 | 明辨印能在竹隐林定位外部原账和缺失回执 |
+| [竹隐林](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=bamboo) · 3 招 | 重建沙箱后核对外部记录，逐单决定复用结果、隔离或重试 | 查账印能在归档塔核对两本账，也能在问道峰补全记录 |
+| [问道峰](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=peak) · 4 招 | 剔除过期回答，调并发，做三组同题对照，交出复验卷 | 求证印能帮你回问津渡追查每一桨的凭据 |
 
-在 `site` 下运行 `node check-world.mjs` 可验证 20 招判定、课程覆盖和存档行为，无需构建或启动浏览器。
+问道峰通关后可下载《山河问道-模拟复验卷.txt》。卷中保留三组原始记录、有效吞吐的计算方法和调回原并发数的条件。数据来自固定教学模拟，真机性能和训练效果还需另行验证。
+
+**破盾、集星与法宝。** 答对一招就击破一层护盾。每招在本轮第一次判定就答对，可得一颗星，最多 26 颗。答错能原地重试，通关后还可重新挑战补星。每境首胜收一枚法印，集齐不同法印可提升境界。法宝可跨境使用，例如复卷印能在赤炉山帮你回收已结束请求的缓存。没有法宝也能过关。
+
+**地图与手机。** 山河图可直接点选地标，选择「3D 巡境」时才加载三维场景。手机上可以直接点选八境，设备不支持 WebGL 时仍能在山河图进入全部试炼，进度两种视图共用。
+
+**存档。** 每破一招就保存到当前浏览器的 `arl.world.v1`。老玩家保留已通过的招式、法印和境界。旧版已过两招的区域可从第三招继续，新增招式和星星留给自己挑战。重玩不会扣星，也不会重复发印。在法宝囊清空八境存档会保留书院六关的印谱与行舟泊位。清除站点数据会删除本浏览器的全部学习进度。
+
+关卡与课程的对应关系见 [regions.js](src/academy/world/regions.js)，旧存档的读取规则见 [progress.js](src/academy/world/progress.js)。在 `site` 下运行 `node check-world.mjs` 可验证 26 招判定、课程覆盖和存档行为，无需构建或启动浏览器。
 
 ## 本地预览
 

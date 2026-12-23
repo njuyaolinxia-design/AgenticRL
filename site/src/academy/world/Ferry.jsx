@@ -13,7 +13,17 @@ function Koi() {
   </g>;
 }
 
-function River({step, miss}) {
+function Proof({seal, label, children}) {
+  if (!seal) return null;
+  return <div className="wd-ferry-proof">
+    <button type="button" className="wd-ferry-seal" aria-expanded={seal.active} onClick={seal.toggle}>
+      求证印 · {label} {seal.active?'−':'+'}
+    </button>
+    {seal.active && <div role="status">{children}</div>}
+  </div>;
+}
+
+function River({step, miss, aided}) {
   const id = useId().replace(/:/g, '');
   const [x, y] = crossings[step].position;
   const [dx, dy] = miss ? miss.target : [x, y];
@@ -77,6 +87,14 @@ function River({step, miss}) {
       <use href={'#'+id+'-pine'} transform="translate(608 228) scale(-2 1.77)"/>
     </g>
 
+    {aided && crossings[step].choices?.map(({text, target:[tx,ty], miss:blocked})=>
+      blocked ? <g key={text} transform={'translate('+tx+' '+ty+')'}>
+        <circle r="16" fill="#8a3124" stroke="#ffeac2" strokeWidth="2"/>
+        <path d="M-7-7 7 7M-7 7 7-7" stroke="#fff6df" strokeWidth="4" strokeLinecap="round"/>
+      </g> : <g key={text} fill="none" stroke="#fff1a1">
+        <path d={'M'+x+' '+y+'L'+tx+' '+ty} strokeDasharray="8 7" strokeWidth="5"/>
+        <circle cx={tx} cy={ty} r="17" strokeWidth="5"/>
+      </g>)}
     {step > 0 && <path d={step === 1 ? 'M320 226Q403 199 465 153' : 'M320 226Q403 199 465 153Q413 107 320 90'}
       stroke="#fff3bc" strokeDasharray="3 10" strokeLinecap="round" strokeWidth="4" fill="none"/>}
     <g transform={['translate(433 156)', 'translate(368 103) scale(-1 1)', 'translate(260 99)'][step]}>
@@ -104,7 +122,7 @@ function River({step, miss}) {
   </svg>;
 }
 
-function Sail({onAttempt, resetFeedback}) {
+function Sail({onAttempt, resetFeedback, seal}) {
   const [step, setStep] = useState(0);
   const [miss, setMiss] = useState(null);
   const {choices, clue} = crossings[step];
@@ -122,9 +140,12 @@ function Sail({onAttempt, resetFeedback}) {
   return <div className="wd-ferry">
     <div className="wd-question" aria-live="polite">{clue}</div>
     <div className="wd-diagram wd-ferry-scene">
-      <River step={step} miss={miss}/>
+      <River step={step} miss={miss} aided={seal?.active}/>
       <span className="wd-ferry-badge">{['跟着锦鲤过江', '绕礁成功 · 0 分', '抵达渡口 · +1 分'][step]}</span>
     </div>
+    <Proof seal={seal} label="探水路">
+      {['浅滩和礁石已标红。跟着金线，先去右边的深水区。','前面有网，右侧是山壁。金线通向左前方的渡口。','两桨都已记录。沿着航迹，可以回看每次选路。'][step]}
+    </Proof>
     {choices && <div className="wd-actions wd-ferry-helm">
       {choices.map((choice, i) => <button key={i} type="button" className="wd-btn" onClick={() => steer(choice)}>
         <span aria-hidden="true">{['↖', '↑', '↗'][i]}</span>{choice.text}
@@ -134,7 +155,7 @@ function Sail({onAttempt, resetFeedback}) {
   </div>;
 }
 
-function Logbook({onAttempt, resetFeedback}) {
+function Logbook({onAttempt, resetFeedback, seal}) {
   const [labels, setLabels] = useState(() => logbook.map(() => ''));
   function label(row, tag) {
     setLabels(labels.map((old, i) => i === row ? tag : old));
@@ -148,10 +169,14 @@ function Logbook({onAttempt, resetFeedback}) {
   return <div className="wd-ferry">
     <div className="wd-question">锦鲤打乱了第一桨的航簿。给每条记录贴一枚签。</div>
     <div className="wd-note">观察是你看到的情况，动作是你做的选择，奖励是这一桨的得分。</div>
+    <Proof seal={seal} label="验一条航簿">
+      掌舵者发出了「向右绕行」的指令。印记已圈出它对应的签，试着给另外两条分类。
+    </Proof>
     <div className="wd-ferry-book">
       {logbook.map(({text}, i) => <div key={text} role="group" aria-label={text} className="wd-ferry-row">
         <strong>{text}</strong>
         {tags.map(tag => <button key={tag} className="wd-btn" type="button"
+          data-proof={seal?.active && tag === '动作' && logbook[i].tag === tag}
           aria-pressed={labels[i] === tag} onClick={() => label(i, tag)}>{tag}</button>)}
       </div>)}
     </div>
@@ -162,7 +187,7 @@ function Logbook({onAttempt, resetFeedback}) {
   </div>;
 }
 
-function TestRun({onAttempt}) {
+function TestRun({onAttempt, seal}) {
   const [selected, select] = useState(null);
   return <div className="wd-ferry">
     <div className="wd-question">换成写代码的 AI，哪条记录是它从测试工具收到的新观察？</div>
@@ -171,9 +196,12 @@ function TestRun({onAttempt}) {
       <code>add(2, 3)</code><span>应得 5</span><b>实际 −1</b>
       <code>add(1, 1)</code><span>应得 2</span><b>实际 0</b>
     </div>
+    <Proof seal={seal} label="追查回信">
+      两次测试都没得到期望值。工具把错误数回报给 AI，印记已标出这条回信。此时还没交卷。
+    </Proof>
     <div className="wd-ferry-test">
       {testLog.map(({text, ok, feedback}, i) => <button type="button" key={text}
-        className="wd-btn" aria-pressed={selected === i}
+        data-proof={seal?.active && ok} className="wd-btn" aria-pressed={selected === i}
         onClick={() => {select(i); onAttempt(ok, feedback);}}>
         <span aria-hidden="true">0{i+1}</span>{text}
       </button>)}
@@ -181,7 +209,9 @@ function TestRun({onAttempt}) {
   </div>;
 }
 
-export default function Ferry({round, onAttempt, resetFeedback}) {
+export default function Ferry({round, onAttempt, resetFeedback, relics = []}) {
+  const [active, set] = useState(false);
+  const seal = relics.includes('peak') && {active, toggle:()=>set(!active)};
   const Trial = [Sail, Logbook, TestRun][round];
-  return <Trial onAttempt={onAttempt} resetFeedback={resetFeedback}/>;
+  return <Trial onAttempt={onAttempt} resetFeedback={resetFeedback} seal={seal}/>;
 }

@@ -121,3 +121,21 @@
   .wd-ferry-row { font-size: 14px; padding-block: 6px; }
   .wd-ferry-console { font-size: 13px; padding-inline: 9px; }
 }
+
+.wd-ferry .wd-ferry-seal {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--wd-gold);
+}
+.wd-ferry-proof [role=status] {
+  padding: 6px 10px;
+  border-left: 3px solid var(--wd-gold);
+  background: var(--wd-wash);
+  color: var(--wd-pine);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.wd-ferry button.wd-btn[data-proof=true] {
+  box-shadow: inset 0 0 0 2px var(--wd-gold);
+}
