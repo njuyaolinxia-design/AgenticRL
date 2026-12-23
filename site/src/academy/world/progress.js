@@ -1,3 +1,4 @@
+import {resetLearning} from '../learning.js';
 import {byId, regions, route, rank} from './regions.js';
 
 // Retain the original storage key. In the first edition five realms ended
@@ -68,7 +69,7 @@ function save(value) {
   }
   notify();
 }
-export function clearWorld() { save(''); }
+export function clearWorld() { resetLearning('world'); save(''); }
 
 function persist({scores, stars, inherited}, at) {
   save(JSON.stringify({edition:2, scores, stars, inherited, at}));

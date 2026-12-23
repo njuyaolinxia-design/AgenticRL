@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import LabMark from './LabMark';
 import {slider,Options,Worked} from './StudyTools';
 import {queueRun} from './simulate';
 
@@ -26,6 +27,7 @@ export default function QueueLab(){
       <div className="queue-key">{parts.map(([n,key])=><span key={key}>{key} <b>{n}</b></span>)}</div>
       <p>{rejected?'拒收发生在取样前。队伍短了，一部分已经花算力生成的样本也用不上了。':pending?'训练端来不及消费。观察表中“等候”的增长与版本差，区分堆了多少和等了多久。':'每秒都能当场取完。继续增加训练容量，也不会凭空产生更多样本。'}</p>
     </div>
+    <LabMark id="s3" checks={[arrivals===24 && capacity===8 && limit===1]}/>
     <Worked example={{title:'逐秒核对 · 本秒收到的版本从 0 开始',columns:['秒','版本','拒收','训练','等候','最大差'],rows:steps.map(s=>[s.tick,s.version,s.dropped,s.consumed,s.pending,s.lag]),explain:'每秒先把本版样本入队，过滤超限记录，按先到先取来训练。有样本参与时，秒末发布一版。等候是该秒末积压，最大差只看这一秒参与更新的样本。这里把每份记录当作可独立消费的单位，真实组内训练还得处理缺组。'}}/>
   </section>;
 }

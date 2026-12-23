@@ -1,0 +1,31 @@
+.lab-mark {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:0 16px;
+  margin-top:16px;
+  padding-top:10px;
+  border-top:1px dashed var(--line);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.7;
+  text-wrap:pretty;
+  font-variant-numeric:tabular-nums;
+}
+.exp-lab > .lab-mark {margin-top:0}
+.lab-mark > span {flex:1 1 18em}
+.lab-mark > span strong {
+  display:inline-block;
+  margin-right:9px;
+  color:var(--jade);
+  white-space:nowrap;
+}
+.lab-mark[data-done=true] > span strong {color:var(--red)}
+.lab-mark > a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:var(--jade);
+  white-space:nowrap;
+  font-weight:550;
+}

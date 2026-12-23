@@ -6,7 +6,21 @@ import river from '../../static/img/river.jpg';
 import Head from '@docusaurus/Head';
 import {lessons} from '../academy/lessons';
 import {course,Icon,Scene,numerals,Progress,useProgress} from '../academy/common';
+import {useLearning} from '../academy/useLearning';
 import Panorama from '../academy/Panorama';
+
+function JournalLink(){
+  const {terms,quizzes,battles,labs}=useLearning();
+  const answers=[terms,quizzes,battles].flatMap(group=>Object.values(group));
+  const missed=answers.filter(t=>!t.last).length;
+  const practiced=answers.length+Object.keys(labs).length;
+  return <Link className="home-journal" to="/progress/">
+    <Icon name="book" size={22}/>
+    <b>修炼手记</b>
+    <span>{missed?'还有 '+missed+' 项待复练，去看看卡在哪里':practiced?'已练 '+practiced+' 项，看看下一步练什么':'查术语、实验和答题记录，找到下一步练什么'}</span>
+    <Icon name="arrow" size={19}/>
+  </Link>;
+}
 
 function Trail({levels,next,count}){
   return <section className="arl-trail arl-wrap" aria-labelledby="stages">
@@ -28,6 +42,7 @@ function Trail({levels,next,count}){
         </Link>
       </li>;
     })}</ol>
+    <JournalLink/>
   </section>;
 }
 

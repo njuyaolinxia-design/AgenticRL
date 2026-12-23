@@ -142,6 +142,11 @@
 }
 [data-earned=false] .wd-seal {color:var(--wd-muted);opacity:.55}
 .wd-bag .wd-forget {font-size:14px;min-height:44px}
+.wd-world .wd-journal {min-height:44px;gap:5px;font-size:14px}
+.wd-move-record {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:0 8px;margin:9px 0 -7px;border-top:1px solid var(--wd-line);color:var(--wd-muted);font-size:14px
+}
 
 
 /* The desktop opponent collapses into a single status row on touch screens. */

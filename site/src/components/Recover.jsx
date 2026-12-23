@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
+import LabMark from '../academy/LabMark';
 
 function Page({done,identified}){
   return <svg viewBox="0 0 86 94" className="sheet-icon" fill="none" aria-hidden="true">
@@ -30,7 +31,7 @@ export default function Recover({compact=false}){
     <div className="labQuestion">{title}</div>
     <div className="sheets">
     {done.map((d,i)=>{
-      const item=<><Page done={d} identified={marks&&d}/><span>{i} 号 · {d?'已交':'未交'}</span></>;
+      const item=<><Page done={d} identified={marks&&d}/><span style={{textWrap:'balance'}}>{i} 号 · {d?'已交':'未交'}</span></>;
       return compact?<div key={i} className={d?"sheet done":"sheet"}>{item}</div>:
         <button type="button" key={i} className={d?"sheet done":"sheet"} aria-pressed={d} aria-label={i+' 号交卷'} onClick={()=>setDone(done.map((v,j)=>j===i?!v:v))}>{item}</button>
     })}
@@ -43,6 +44,7 @@ export default function Recover({compact=false}){
       <p>{!marks?'所有交卷记录都丢了，即使答卷上有字，程序也无法确认哪份已完成。': total===0?'还没有人交卷，程序需要重新发出全部四份。':'程序能确认 '+saved+' 份已交，只需要再发出 '+n+' 份。'}旧版本在整组仍标为进行中时，会重新发出全部 4 份。</p>
       <button type="button" className="reset" onClick={()=>{setDone([true,false,true,false]);setMarks(true)}}>恢复初始状态</button>
     </div>}
+    {!compact&&<LabMark id="s6" checks={[!marks && total>0]}/>}
     {compact&&<div className="labBottom"><span>试着切换开关，观察结果</span><Link to="/docs/labs/verl-reissue/">查看原理 →</Link></div>}
   </section>
 }

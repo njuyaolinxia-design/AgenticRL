@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
+import LabMark from './LabMark';
 import './Experiments.css';
 
-// Each visit starts with the same experiment. Course progress is managed by the lesson.
+// Reset only the simulation. Finished labs are also kept in the learner's journal.
 function Bench({hint, onReset, children}) {
   return <div className="exp-lab">
     <div className="exp-head">
@@ -103,6 +104,7 @@ function Lookout() {
     <Note>{move == null ? '前方有礁石。这一步撞上礁石会扣 1 分，安全绕开得 0 分。'
       : <>{avoided ? '绕开了礁石。0 分也是一条反馈。' : '撞上了礁石。这一步得 −1 分。'}
         {open.length === 3 ? '换条路线试试。看到的礁石一样，动作变了，奖励也变了。' : '翻开记录，看看哪件事发生在选择之前。'}</>}</Note>
+    <LabMark id="j1" checks={[open.length === 3]}/>
   </Bench>;
 }
 
@@ -142,6 +144,7 @@ function Logbook() {
       : mode === 1 ? '青舟第 3 条到岸后，第 4 条已经从起点重新出发。只按船分，两趟会接到一起。'
       : cut ? '只有青舟第一趟完整。另外两趟还没收到到岸记录。收到一批数据，并不保证每趟都结束了。'
       : '分出了三趟，每趟都有头有尾。试着只收前 4 条，观察哪一趟还能从头读到尾。'}</Note>
+    <LabMark id="j2" checks={[mode === 2 && cut]}/>
   </Bench>;
 }
 
@@ -185,6 +188,7 @@ function Learn() {
       : last ? <>上一趟，划到对岸的估值从 <b>{1 - 0.5 ** (updates - 1)}</b> 向 1 走了一半，变成 <b>{value}</b>。原地停船没有被试过，仍是 0。</>
       : <>上一趟得了 1 分，只记在总分里，划到对岸的估值仍为 <b>{value}</b>。</>}
       {runs.length === 6 && ' 重置后可以换一种次序试试。'}</Note>
+    <LabMark id="j3" checks={[runs.includes(false), updates > 0]}/>
   </Bench>;
 }
 
@@ -218,6 +222,7 @@ function Bridge() {
       '到岸得 1 分，这一趟结束。第二步的估值从 0 向 1 走一半，变成 0.5。第一步还没有再次更新。',
       <>再次到桥仍得 0 分。这次目标是 0 ＋ {discount / 10} × 0.5 ＝ {target}。从 0 走一半，第一步的估值变成 <b>{estimate}</b>。拖动滑块重算这一步。</>,
     ][step]}</Note>
+    <LabMark id="j4" checks={[step === 3 && discount !== 9]}/>
   </Bench>;
 }
 
@@ -252,6 +257,7 @@ function Grading() {
       <Meter label="A 减平均分" value={gap} display={score === null ? '2/3' : gap}/>
     </div>
     <Note><b>{grading[mode].label}</b>　{note}</Note>
+    <LabMark id="j5" checks={[mode === 1, mode === 4]}/>
   </Bench>;
 }
 
@@ -295,6 +301,7 @@ function Evaluation() {
       ? <>还有 {missing} 趟不确定。即使同一批船没有再出发，补齐后成功率也可能在 <b>{successes}% 到 {successes + missing}%</b> 之间。</>
       : <>100 趟都有了结果，两种成功率都为 <b>{successes}%</b>。重置后换种组合，看看最初的 75% 能变成多少。</>}
     </Note>
+    <LabMark id="j6" checks={[missing === 0]}/>
   </Bench>;
 }
 

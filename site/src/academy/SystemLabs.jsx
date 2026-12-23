@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import LabMark from './LabMark';
 import {Options,slider} from './StudyTools';
 import {schedulePatches,publishSnapshot,auditDispatch} from './SystemLabsModel';
 import './SystemLabs.css';
@@ -59,6 +60,7 @@ export function MaskLab(){
         correct===3?'9 个词元全部保留，只有 5 个位置直接参与策略损失。把返回编号改成 B-1，看看还能不能交卷。':
         '每点一次，一整段的标记就会改变。问号表示还没选来源。'}</p>
     </div>
+    <LabMark id="s1" checks={[correct===3 && matched]}/>
   </Experiment>;
 }
 
@@ -120,6 +122,7 @@ export function TimelineLab(){
       <p>保持当前开测方式和测试位，不加卡用 {base} 秒。给生成省 {genGain} 秒，给训练省 {trainGain} 秒。
         {genGain===trainGain?'两种安排用时相同。':genGain>trainGain?'这次给生成更快。':'这次给训练更快。'}</p>
     </div>
+    <LabMark id="s4" checks={[slots===1 && card==='generate', slots===1 && card==='train']}/>
     <p className="arl-note">教学假设是新卡能让四份生成用时各减半，或让训练从 6 秒减到 3 秒。测试仍按 A 到 D 的顺序分配，每份占用一个测试位 4 秒。下面的 verl 日志来自另一项任务，不能直接套用这里的秒数。</p>
   </Experiment>;
 }
@@ -155,6 +158,7 @@ export function PublishLab(){
         rule==='together'?'第 5 秒才一次性开放两台。这里的原子切换指新请求同时看到两台可用，两个副本可以先后装好。':
         '假设两台都有空位。只有已经装好 v8 并回报就绪的副本可以接单。'}</p>
     </div>
+    <LabMark id="s5" checks={['rolling','together'].map(key=>rule===key && second===3 && route==='甲')}/>
     <p className="arl-note">每次操作都从头重演一个新请求，放行后立即开始生成。排队只展示当下的决定。试试把时刻拖到第 1 秒和第 6 秒，核对两个副本的变化。</p>
   </Experiment>;
 }

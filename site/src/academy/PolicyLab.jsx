@@ -1,4 +1,5 @@
 import React,{useState} from 'react';
+import LabMark from './LabMark';
 import {binaryPolicy} from './simulate';
 import {Options,slider} from './StudyTools';
 
@@ -26,6 +27,7 @@ export default function PolicyLab(){
       <div className="queue-key"><span>答 7（对）{percent(p)}</span><span>答 9（错）{percent(1-p)}</span></div>
       {updates?why:'还没更新。换判卷人，能改变平均分，却改变不了初始的五五开。'}
     </div>
+    <LabMark id="s2" checks={[choice===0 && updates===10, choice===2 && updates===10]}/>
     <details className="code-lab">
       <summary>多走一步 · 头一次更新，为什么是 56.2%？</summary>
       <p>先选「按对错打分」。用一个数 z 表示偏好，越大越偏向 7。用函数 p = 1 ÷ (1 + exp(−z)) 把它变成概率。exp 是指数函数，z 为 0 时，p 正好是 0.5。</p>

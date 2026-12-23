@@ -1,0 +1,141 @@
+import {lessons} from './lessons.js';
+import {glossary} from './glossary.js';
+import {labCatalog} from './labCatalog.js';
+import {regions,byId,route,clues} from './world/regions.js';
+
+// Give each task one primary topic, even when several lessons mention it.
+// Progress inside a topic measures completed activities, not an exam grade.
+const syllabus={
+  ferry:['rl agent env observation action reward trajectory policy return discount','j1 j2 j3 j4 crossing'],
+  mill:['rollout training batch','s3'],
+  kiln:['gpu vram precision parameter gradient optimizer activation kv oom inference','memory hardware parallel inference'],
+  gate:['async staleness','s5'],
+  lake:['mean advantage grpo ppo','j5 s2'],
+  bamboo:['token mask sandbox verifier','s1'],
+  tower:['checkpoint','s6'],
+  peak:['throughput','j6 s4'],
+};
+const questionSkills=[
+  ['辨认动作','分清观察与奖励'],['归并同一趟轨迹','找回缺失记录'],
+  ['按误差更新估值','判断是否真的训练过'],['分清更新目标与更新量','判断截断后从哪里继续'],
+  ['重算缺分后的均值','发现筛掉超时样本的偏差'],['选对覆盖率的分母','公平比较两版模型'],
+];
+const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic,items])=>
+  items[column].split(' ').map(id=>[id,topic])));
+const termTopics=topics(0),labTopics=topics(1);
+const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
+export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式'};
+export const termPath=id=>'/glossary/?test='+id+'#'+id;
+export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
+export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
+const guideLabs={ferry:'j1',mill:'s3',kiln:'inference',gate:'s5',lake:'j5',tower:'s6',peak:'j6'};
+const framework=[
+  {id:'verl',topic:'bamboo',title:'verl · 严格判分',hint:'分开检查答案的格式和数值。',path:'/docs/frameworks/verl/intro/#try',guide:'/glossary/#verifier'},
+  {id:'uni',topic:'peak',title:'Uni-Agent · 通过率',hint:'先确认参加测试的是谁，再解释通过率。',path:'/docs/frameworks/uni-agent/intro/#try',guide:labById.j6.path},
+];
+
+function tasks({levels},world){
+  const terms=Object.values(glossary).map(t=>({
+    id:t.id,topic:termTopics[t.id],title:t.label,hint:t.definition,path:termPath(t.id),guide:t.path,
+  }));
+  const labs=labCatalog.map(l=>({...l,topic:labTopics[l.id],hint:l.goal}));
+  const quizzes=lessons.flatMap(l=>l.questions.map((_,i)=>({
+    id:'j'+l.id+'.'+i,topic:labTopics['j'+l.id],title:l.scene+' · '+questionSkills[l.id-1][i],
+    hint:l.takeaway,guide:labById['j'+l.id].path,path:quizPath(l.id,i),
+    cleared:levels[l.id-1]>i,locked:i>levels[l.id-1],
+  }))).concat(framework);
+  const battles=regions.flatMap(r=>r.moves.map((move,i)=>({
+    id:r.id+'.'+i,topic:r.id,title:r.place+' · '+move,hint:clues[r.id][i],path:movePath(r.id,i),
+    guide:r.id==='bamboo'?'/docs/advanced/sandbox/':labById[guideLabs[r.id]].path,
+    cleared:world.scores[r.id]>i,locked:i>world.scores[r.id],
+  })));
+  return {terms,labs,quizzes,battles};
+}
+
+function track(group,task,saved){
+  const record=saved[group][task.id];
+  const recent=saved.latest?.group===group&&saved.latest.id===task.id;
+  const lab=group==='labs';
+  const wrong=!!record&&!lab&&!record.last;
+  const fixed=!lab&&record?.last&&record.attempts>record.correct;
+  const done=lab?!!record:record?record.last:!!task.cleared;
+  const label=wrong?'待复练':fixed?'已订正':lab?(done?'已完成':'待动手'):
+    record?'已答对':task.cleared?'已通过 · 未测':task.locked?'待解锁':'待测';
+  return {...task,group,record,recent,wrong,fixed:!!fixed,done,label};
+}
+
+const sum=(items,fn)=>items.reduce((count,item)=>count+Number(fn(item)),0);
+export function accuracy(items){
+  const scored=items.map(i=>i.record).filter(Boolean);
+  const first=sum(scored,r=>r.first),attempts=sum(scored,r=>r.attempts),correct=sum(scored,r=>r.correct);
+  return {first,seen:scored.length,attempts,correct,rate:scored.length?Math.round(100*first/scored.length):null};
+}
+
+export function journal(saved,course,world){
+  const groups=Object.entries(tasks(course,world)).map(([group,rows])=>[group,rows.map(t=>track(group,t,saved))]);
+  const all=groups.flatMap(([,rows])=>rows);
+  const byGroup=Object.fromEntries(groups);
+  const weak=all.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
+    (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
+  const fixed=all.filter(t=>t.fixed);
+  const areas=regions.map(region=>{
+    const items=all.filter(t=>t.topic===region.id);
+    return {region,items,done:sum(items,t=>t.done),missed:sum(items,t=>t.wrong)};
+  });
+  const quiz=accuracy(byGroup.quizzes);
+  const completed=Object.fromEntries(groups.map(([key,items])=>[key,sum(items,t=>t.done)]));
+  const next=recommend({all,weak,byGroup,course,world});
+  return {byGroup,all,areas,weak,fixed,completed,quiz,next};
+}
+
+const actions={terms:'测一词',labs:'做实验',quizzes:'去答题',battles:'去过招'};
+function recommend({all,weak,byGroup,course,world}){
+  const pick=(task,reason,action=actions[task.group])=>({...task,reason,action});
+  if(weak.length){
+    const task=weak[0];
+    const misses=task.record.attempts-task.record.correct;
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+  }
+  const {labs,quizzes,terms,battles}=byGroup;
+  const latest=all.find(i=>i.recent);
+  const lab=id=>labs.find(t=>t.id===id&&!t.done);
+  const question=id=>quizzes.find(t=>t.id.startsWith(id+'.')&&!t.done&&!t.locked);
+  const move=id=>battles.find(t=>t.topic===id&&!t.done&&!t.locked);
+  const word=topic=>terms.find(t=>t.topic===topic&&!t.done);
+  if(latest){
+    const {group,topic,id}=latest;
+    const region=byId(topic);
+    if(group==='battles'){
+      const next=move(topic);
+      if(next)return pick(next,'刚刚破了「'+latest.title.split(' · ')[1]+'」。再试一招，看看能否独立判断。','继续挑战');
+    }
+    if(group==='labs'&&question(id))return pick(question(id),'刚做完「'+latest.title+'」，换一道题检验刚才的观察。');
+    if(group==='quizzes'){
+      const lesson=id.split('.')[0];
+      if(question(lesson))return pick(question(lesson),'上一题已答对，再答一题就能点亮这关的灯。');
+      if(lab(lesson))return pick(lab(lesson),'答题已经通过，再亲手验证一次。'+lab(lesson).hint);
+    }
+    if(group==='terms'){
+      const connected=labs.find(t=>t.path===latest.guide+'#lab'&&!t.done) || labs.find(t=>t.topic===topic&&!t.done);
+      if(connected)return pick(connected,'刚答对「'+latest.title+'」，动手看看它怎样影响结果。'+connected.hint);
+    }
+    if(group!=='battles'&&move(topic))return pick(move(topic),'到'+region.place+'和'+region.spirit+'过招，把刚学的知识用在新情境里。');
+    if(group!=='terms'&&word(topic))return pick(word(topic),'刚练过「'+region.skill+'」，用一道情境题检查相关概念。');
+  }
+  if(course.next){
+    const n=course.next,id='j'+n;
+    if(course.levels[n-1]===1&&question(id))return pick(question(id),'第一题已通过，接着点亮'+lessons[n-1].scene+'的灯。');
+    if(lab(id))return pick({...lab(id),path:'/journey/'+n+'/',title:lessons[n-1].scene+' · '+lessons[n-1].title},
+      (n===1?'先划一桨，看看小船收到了什么反馈。':'从还没点亮的第'+'〇一二三四五六'[n]+'关开始。')+lab(id).hint,'进入第'+'〇一二三四五六'[n]+'关');
+    if(question(id))return pick(question(id),'实验已经做完，用一道题检验刚才的观察。');
+  }
+  const active=world.next&&world.scores[world.at]>0&&move(world.at);
+  if(active)return pick(active,'这场挑战还没结束，接着上次的进度破盾。');
+  const nextLab=labs.find(t=>!t.done);
+  if(nextLab)return pick(nextLab,'补一个还没做完的实验。'+nextLab.hint);
+  const remaining=route.map(move).find(Boolean);
+  if(remaining)return pick(remaining,'到八境里换个场景，试试能否独立解决问题。');
+  const pending=quizzes.concat(terms).find(t=>!t.done&&!t.locked);
+  if(pending)return pick(pending,'这里还没有作答记录。用一道小测查漏补缺。');
+  return {topic:'peak',title:'用 verl 跑一次完整实验',path:'/docs/advanced/capstone/',reason:'手记中的练习都已完成。带着自己的记录，尝试独立复现一次训练。',action:'进入综合实验'};
+}

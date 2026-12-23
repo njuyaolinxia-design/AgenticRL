@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {advance,altitude,landings,reach,spawn} from './navigation.js';
-import {regions,rank,nextRank} from './regions.js';
+import {regions,rank,nextRank,openingRound} from './regions.js';
 
 assert.equal(landings.length,regions.length);
 for(let n=0;n<regions.length;n++){
@@ -12,6 +12,17 @@ for(let n=0;n<regions.length;n++){
 assert.equal(nextRank(regions.length),null);
 
 for(const [index,g] of landings.entries()){
+  const region=regions[index], length=region.moves.length;
+  for(let won=0;won<=length;won++){
+    const resume=won===length?0:won;
+    for(const requested of [null,'','0','-1','1.5','1e0',String(length+1)]){
+      assert.equal(openingRound(region,won,requested),resume);
+    }
+    region.moves.forEach((_,i)=>{
+      assert.equal(openingRound(region,won,String(i+1)),i<=won?i:resume);
+    });
+    assert.equal(openingRound(region,won,null,true),0);
+  }
   // All eight arrivals face a reachable guardian, never an instant battle.
   for(const dt of [1/60,1/24,.14]){
     const p=spawn(index);

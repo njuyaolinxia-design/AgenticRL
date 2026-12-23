@@ -99,6 +99,14 @@ export const clues={
 // The first three stops form a short path through one agent's lifecycle.
 export const route=['ferry','mill','tower','kiln','gate','lake','bamboo','peak'];
 export const byId=id=>regions.find(r=>r.id===id);
+// Journal links number moves from 1. A saved count unlocks exactly that many
+// replays and the first unfinished move, never the rest of the encounter.
+export function openingRound(region, cleared, requested, replay=false) {
+  if (replay) return 0;
+  const index = region.moves.findIndex((_, i) => requested === String(i + 1));
+  if (index >= 0 && index <= cleared) return index;
+  return cleared === region.moves.length ? 0 : cleared;
+}
 export const supports = {
   ferry:['peak'], mill:['ferry'], tower:['mill','bamboo'], kiln:['tower'],
   gate:['kiln'], lake:['gate'], bamboo:['lake'], peak:['mill','bamboo'],

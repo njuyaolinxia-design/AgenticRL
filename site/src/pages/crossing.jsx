@@ -1,5 +1,7 @@
 import React,{useState} from 'react';
 import Layout from '@theme/Layout';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import LabMark from '../academy/LabMark';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {Icon} from '../academy/common';
@@ -24,6 +26,7 @@ function Fork({far}){
   </svg>;
 }
 export default function Crossing(){
+  useBrokenLinks().collectAnchor('lab');
   const [n,setN]=useState(6);
   const [explore,setExplore]=useState(true);
   const [gamma,setGamma]=useState(.9);
@@ -40,7 +43,7 @@ export default function Crossing(){
       <p>上一关只有一条路。现在给它一个新选择。近岸只走一步，立刻得 0.4 分。远岸要先上石桥得 0 分，再从桥到岸得 1 分。走哪条更好？</p>
       <p>按默认的九折计算，远路从出发看值 0 ＋ 0.9 × 1 ＝ 0.9 分。你已经看见地图，小船却只有三个初始值为 0 的格子。每步都把刚走的那格往新目标移动一半。平手时选近岸。</p>
       <div className="field-note"><strong>先猜</strong>如果小船每次都选眼下估值更高的路，它会知道桥那头有什么吗？先关掉探索，再试着打开。</div>
-      <section className="lab-block learn-block">
+      <section className="lab-block learn-block" id="lab">
         <div className="learn-heading"><h2>选路实验</h2><button type="button" className="arl-link" onClick={()=>{setAlpha(.5);setGamma(.9);setN(6);setExplore(true);}}>重置实验</button></div>
         <Options label="练习规则" value={explore} set={setExplore} values={[[false,'只走估值高的路'],[true,'偶数趟试远路']]}/>
         <Fork far={best}/>
@@ -52,6 +55,7 @@ export default function Crossing(){
           起点的{curr.takeFar?'上桥':'近岸'}估值由 {fmt(curr.before)} 变为 {fmt(curr.before)} ＋ {alpha} ×（{fmt(curr.target)} − {fmt(curr.before)}）＝ {fmt(curr.after)}。
           {curr.takeFar&&'先在起点用当时的桥上估值，到了终点才改过桥那格。'}
         </div>
+        <LabMark id="crossing" checks={[!explore, explore && gamma===.3]}/>
         <Worked example={{title:'每趟走完后，三个格子里分别是什么？',columns:['趟','练习','近岸','上桥','过桥','评估'],rows:runs.map(r=>[r.n,r.takeFar?'远':'近',fmt(r.near),fmt(r.far),fmt(r.bridge),r.best]),explain:'换设置会从零重算全部趟数。表中最多显示四位小数，选路和更新都用未舍入值。'}}/>
       </section>
       <h2>对照三次，找出改变选择的原因</h2>

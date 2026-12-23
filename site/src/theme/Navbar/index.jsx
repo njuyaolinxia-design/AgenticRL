@@ -10,6 +10,7 @@ const sections=[
   {id:'nav-learn', label:'学习路径', links:[
     {to:'/journey/', label:'入门六关', hint:'零基础，跟着小船学原理', icon:'compass', related:['/crossing/','/docs/start/']},
     {to:'/world/', label:'山河问道 · 八境历练', hint:'御剑闯关，检验所学', icon:'map'},
+    {to:'/progress/', label:'修炼手记 · 薄弱点与推荐', icon:'book'},
     {to:'/systems/', label:'系统实战', icon:'cube'},
     {to:'/infra/', label:'工程进阶', icon:'experiment', related:['/docs/advanced/']},
   ]},

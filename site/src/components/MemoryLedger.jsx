@@ -1,4 +1,6 @@
 import React, {useState} from 'react';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import LabMark from '../academy/LabMark';
 import {Options, slider} from '../academy/StudyTools';
 import {kvMiB, modelGB} from '../academy/budget';
 import './MemoryLedger.css';
@@ -10,6 +12,7 @@ const fmt = n => Number(n.toFixed(2));
 const defaults = {mode:'inference', requests:8, tokens:2048, activations:6};
 
 export default function MemoryLedger() {
+  useBrokenLinks().collectAnchor('lab');
   const [settings, setSettings] = useState(defaults);
   const {mode, requests, tokens, activations} = settings;
   const change = key => value => setSettings(previous => ({...previous, [key]:value}));
@@ -30,7 +33,7 @@ export default function MemoryLedger() {
   const scale = Math.max(total, capacity);
   const over = total > capacity;
 
-  return <section className="memory-ledger" data-mode={mode} aria-label="单卡显存账本">
+  return <section className="memory-ledger" id="lab" data-mode={mode} aria-label="单卡显存账本">
     <div className="ml-head">
       <b>7B 模型 · 单卡预算 {capacity} GB</b>
       <button type="button" onClick={() => setSettings(defaults)}>恢复初值</button>
@@ -66,5 +69,6 @@ export default function MemoryLedger() {
       <Options label="试探显存边界" value={requests} set={change('requests')}
         values={[limit,limit+1].map(n => [n, '试 '+n+' 条'])}/>
     </div>}
+    <LabMark id="memory" checks={[!training && over, training]}/>
   </section>;
 }

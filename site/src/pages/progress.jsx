@@ -1,0 +1,182 @@
+import React,{useRef,useState,useSyncExternalStore} from 'react';
+import Link from '@docusaurus/Link';
+import Layout from '@theme/Layout';
+import {useHistory,useLocation} from '@docusaurus/router';
+import useIsBrowser from '@docusaurus/useIsBrowser';
+import {Icon,useProgress} from '../academy/common';
+import {useLearning} from '../academy/useLearning';
+import {resetLearning} from '../academy/learning';
+import {accuracy,journal,kinds} from '../academy/journal';
+import {describe,subscribe,snapshot,serverSnapshot,isTemporary} from '../academy/world/progress';
+import {regions,totalMoves,byId} from '../academy/world/regions';
+import '../css/journal.css';
+
+function Portrait({region}){
+  const index=regions.indexOf(region);
+  return <span className="jr-spirit" aria-hidden="true">
+    <i style={{backgroundPosition:index%4*100/3+'% '+(index<4?0:100)+'%'}}/>
+  </span>;
+}
+
+function Offer({next,weak}){
+  const region=byId(next.topic);
+  return <section className="jr-offer" aria-labelledby="jr-goal">
+    <div className="arl-kicker">{weak.length?'优先复练':'下一步修炼'}<em/>{region.skill}</div>
+    <h2 id="jr-goal">{next.title}</h2>
+    <p>{next.reason}</p>
+    <div className="jr-actions">
+      <Link className="arl-btn" to={next.path}>{next.action}<Icon name="arrow" size={18}/></Link>
+      {next.wrong&&<Link className="arl-link" to={next.guide}><Icon name="book" size={16}/>先看相关课</Link>}
+    </div>
+  </section>;
+}
+
+const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
+  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式'};
+function Metrics({data,world,view,select}){
+  const {byGroup:g,completed:c,quiz:q}=data;
+  const rows=[
+    ['terms','book','术语答对',c.terms,g.terms.length,'未测 '+g.terms.filter(t=>!t.record).length+' 个词'],
+    ['labs','experiment','实验完成',c.labs,g.labs.length,'还剩 '+(g.labs.length-c.labs)+' 项'],
+    ['quizzes','quiz','首答正确率',q.first,q.seen,q.seen?'课程题 '+q.first+' / '+q.seen+' 答对':'答完课程题后显示'],
+    ['battles','compass','八境破招',world.solved,totalMoves,'一击破招 '+world.perfect+' 招'],
+  ];
+  return <div className="jr-metrics" role="group" aria-label="按练习类型查看明细">
+    {rows.map(([id,icon,title,n,total,detail])=>
+      <button type="button" key={id} aria-pressed={view===id} data-group={id} onClick={()=>select(id,true)}>
+        <span><Icon name={icon} size={18}/>{title}<Icon name="arrow" size={15}/></span>
+        <strong>{id==='quizzes'?(q.rate===null?'待测':q.rate+'%'):<>{n}<small> / {total}</small></>}</strong>
+        <span className="jr-line" aria-hidden="true"><i style={{width:(total?n/total*100:0)+'%'}}/></span>
+        <small>{detail}</small>
+      </button>)}
+  </div>;
+}
+
+function Checklist({items}){
+  return <ul className="jr-tasks">{items.map(t=>{
+    const {id,group,label,record,wrong,locked}=t;
+    const description=group==='labs'?t.hint:record?
+      '首答'+(record.first?'正确':'有误')+' · 共答对 '+record.correct+' / '+record.attempts+' 次':
+      locked?(group==='battles'?'先通过上一招':'先答对第一题'):t.cleared?'保留过关记录，复练可补测':'';
+    const body=<>
+      <div><small>{kinds[group]} · {byId(t.topic).skill}</small><b>{t.title}</b>
+        {description&&<span>{description}</span>}
+        {wrong&&<span className="jr-hint">{t.hint}</span>}
+      </div>
+      <strong>{label}{!locked&&<Icon name="arrow" size={16}/>}</strong>
+    </>;
+    return <li key={group+id} data-item={group+'-'+id} data-wrong={wrong}>
+      {locked?<div aria-disabled="true">{body}</div>:<Link to={t.path}>{body}</Link>}
+    </li>;
+  })}</ul>;
+}
+
+function Areas({areas,world}){
+  const [open,toggle]=useState('');
+  return <div className="jr-areas">{areas.map(({region,items,done,missed})=>{
+    const {id,skill,place,moves,reward}=region;
+    const active=open===id;
+    return <section className="jr-topic" key={id}>
+      <h3><button type="button" aria-expanded={active} onClick={()=>toggle(active?'':id)}>
+        <Portrait region={region}/>
+        <span className="jr-name"><b>{skill}</b><small>{place} · {world.scores[id]}/{moves.length} 招</small></span>
+        <span className="jr-chart">
+          <span>{done} / {items.length} 项</span>
+          <span className="jr-line" aria-hidden="true"><i style={{width:100*done/items.length+'%'}}/></span>
+        </span>
+        <span className="jr-state" data-missed={!!missed}>{missed?missed+' 项待复练':done===items.length?'已完成':done?'修炼中':'待探索'}</span>
+        <Icon name="chevron" size={18}/>
+      </button></h3>
+      {active&&<div className="jr-open">
+        <div><span>{world.relics.includes(id)?'已获':'通关可得'}{reward} · {region.spirit}</span>
+          <Link to={'/world/?realm='+id}>前往{place} <Icon name="arrow" size={16}/></Link>
+        </div>
+        <Checklist items={[...items].sort((a,b)=>Number(b.wrong)-Number(a.wrong))}/>
+      </div>}
+    </section>;
+  })}</div>;
+}
+
+function Review({data,world,view,select,heading}){
+  const {weak,fixed,all,byGroup,areas}=data;
+  const todo=all.filter(t=>!t.done&&!t.wrong);
+  const lists={weak,fixed,todo,...byGroup};
+  const items=lists[view];
+  const stats=['terms','quizzes','battles'].includes(view)&&accuracy(items);
+  const info={
+    all:'展开一个主题，查看对应的术语、实验、题目和招式。进度条按已完成的练习计数。',
+    weak:'最近一次答错的项目在这里。先练错得多的，订正后会自动移出。',
+    fixed:'这些题曾答错，最近一次已答对。隔一段时间换个思路再做一次。',
+    todo:'还没完成的练习。按关卡顺序解锁的题目和招式会标明前置步骤。',
+    labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
+    quizzes:'含六关的 12 道题和 verl、Uni-Agent 的 2 道框架题。每题仅第一次作答计入首答正确率。',
+    terms:'每个词有一道情境题，最近一次答对就计入「术语答对」。查词和看解释不计分。',
+    battles:'每一招独立记录。复练失误会提示回顾，已获得的星、法印和最高破招进度都会保留。',
+  };
+  return <section className="jr-detail" aria-labelledby="jr-detail-title">
+    <div className="jr-tabs" role="group" aria-label="按掌握情况筛选">
+      {['all','weak','fixed','todo'].map(key=>
+        <button key={key} type="button" data-view={key} aria-pressed={key===view}
+          onClick={()=>select(key)}>{names[key]}{lists[key]&&<b>{lists[key].length}</b>}</button>)}
+    </div>
+    <div className="jr-info">
+      <h2 id="jr-detail-title" ref={heading} tabIndex={-1}>{view==='all'?'知识掌握情况':names[view]}
+        {items&&<small>{items.length} 项</small>}</h2>
+      <p>{info[view]}</p>
+      {stats&&<p className="jr-stats">{stats.seen?
+        <>首答正确率 {stats.rate}%（{stats.first}/{stats.seen}）　含重试共答对 {stats.correct} / {stats.attempts} 次</>:'还没有作答记录，正确率待测。'}</p>}
+    </div>
+    {!items?<Areas areas={areas} world={world}/>:items.length?<Checklist items={items}/>:
+      <div className="jr-empty">
+        <p>{view==='weak'?'没有待复练的错题。':view==='fixed'?'暂无订正记录。':'全部练习都完成了。'}</p>
+        <Link to={data.next.path}>{data.next.action} <Icon name="arrow" size={16}/></Link>
+      </div>}
+  </section>;
+}
+
+function Storage({data,temporary}){
+  const [confirm,ask]=useState(false);
+  return <details className="jr-storage">
+    <summary>记录规则与本机存档</summary>
+    <p>上方的首答正确率只统计有作答记录的课程题。术语和招式可分别点开查看正确率。每题只取第一次，重试不改首答。最近一次答错就列为待复练，答对后移到已订正。完成实验表示做过指定操作。</p>
+    <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
+    <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
+    {confirm?<div className="jr-confirm">
+      <p>清空术语、实验、课程和对战的作答明细？灯火、停靠位置、八境破招和法宝会保留。此操作无法撤销。</p>
+      <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
+      <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
+    </div>:<button type="button" className="arl-link" disabled={!data.all.some(t=>t.record)} onClick={()=>ask(true)}>清空手记明细</button>}
+  </details>;
+}
+export default function Journal(){
+  const history=useHistory();
+  const {pathname,search}=useLocation();
+  const browser=useIsBrowser();
+  const requested=new URLSearchParams(browser?search:'').get('view');
+  const view=Object.hasOwn(names,requested)?requested:'all';
+  const heading=useRef();
+  const course=useProgress();
+  const world=describe(useSyncExternalStore(subscribe,snapshot,serverSnapshot));
+  const saved=useLearning();
+  const data=journal(saved,course,world);
+  const temporary=browser&&(saved.temporary||course.volatile||isTemporary());
+  function select(key,scroll=false){
+    history.replace({pathname,search:key==='all'?'':'?view='+key});
+    if(scroll)requestAnimationFrame(()=>{
+      heading.current?.focus({preventScroll:true});
+      heading.current?.closest('section')?.scrollIntoView({block:'start'});
+    });
+  }
+  return <Layout title="修炼手记" description="看懂自己的术语小测、实验操作、答题正确率和八境修炼进度，找到下一步该练的内容。">
+    <main className="arl-wrap jr-page">
+      <header className="jr-header"><h1 className="arl-brush">修炼手记</h1>
+        <div><Link to="/journey/">点灯 {course.count}/6</Link><i/><Link to="/world/">{world.level} · 法印 {world.relics.length}/8</Link></div>
+      </header>
+      {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
+      <Offer next={data.next} weak={data.weak}/>
+      <Metrics {...{data,world,view,select}}/>
+      <Review {...{data,world,view,select,heading}}/>
+      <Storage {...{data,temporary}}/>
+    </main>
+  </Layout>;
+}

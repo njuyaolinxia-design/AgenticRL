@@ -1,11 +1,13 @@
 import React,{useEffect,useId,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {glossary} from '../academy/glossary';
+import {useLearning} from '../academy/useLearning';
 import './Term.css';
 
 // This child is mounted only after an interaction in the browser. Fixed
 // coordinates and a portal keep a definition outside scrollable lesson cards.
 function Definition({term,anchor,panel,uid,cancel,leave}){
+  const score=useLearning().terms[term.id];
   useLayoutEffect(()=>{
     const button=anchor.current,tip=panel.current;
     const navbar=document.querySelector('.arl-nav');
@@ -42,6 +44,7 @@ function Definition({term,anchor,panel,uid,cancel,leave}){
       <b>{term.label}</b> <span lang="en">{term.english}</span>
       <span>{term.definition}</span>
       <span>{term.example}</span>
+      {score&&<small data-ok={score.last}>词典小测 · {score.last?'上次答对':'待复练'}</small>}
     </span>,document.body);
 }
 

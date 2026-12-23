@@ -6,6 +6,14 @@
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
 
+## 修炼手记
+
+在[手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/)中按主题展开 35 个术语小测、17 个动手实验、14 道课程题和 26 招。先找最近一次仍答错的项目，按出错次数选出优先复练项。没有待复练项时，根据刚完成的练习安排相应实验、题目、招式或下一关。
+
+- 课程、术语和招式分别统计。每题首次作答只计一次，重试更新累计次数和最近结果。实验只保存已完成的项目。
+- 浏览器本地的 `arl.learning.v1` 只保存各项计数、首答及最近结果、实验完成状态和最近一项的编号。原六关、八境存档继续用于判断解锁与通关。清空手记明细保留通关进度。重置六关会清除六关答题与课内实验，清空八境会清除相应的对战明细。
+- [journal.js](src/academy/journal.js) 定义主题和推荐顺序，[labCatalog.js](src/academy/labCatalog.js) 列出实验目标。在 `site` 下运行 `node check-learning.mjs` 可验证存档、统计和推荐，无需启动服务器。
+
 ## 山河问道 · 八境历练
 
 [展开山河图](https://njuyaolinxia-design.github.io/AgenticRL/world/)，在八境里挑战 26 招。第一次来，建议先到[问津渡](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=ferry)掌舵避礁，再去[百工坊](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=mill)调闸清积压，最后上[归档塔](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=tower)模拟训练中断。这条路线共 10 招。其余五境随时开放，每境都有对应的随行课。

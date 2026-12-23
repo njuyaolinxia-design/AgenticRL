@@ -303,3 +303,50 @@ await withPage('world/',async(w,doc,ready)=>{
   assert(!doc.body.textContent.includes('\u2726'));
 },{[worldKey]:JSON.stringify({edition:2,scores:{ferry:1},stars:{ferry:1}})});
 console.log('OK world: eight locations, wrong answers, first crossing and resume');
+
+// The journal uses real item-level outcomes, even when a learner already has
+// a lantern or star from a prior version of the site.
+await withPage('journey/1/',async(w,doc,ready)=>{
+  const q=s=>doc.querySelector(s);
+  const click=s=>{assert(q(s),s);q(s).click();};
+  assert.equal(w.localStorage.getItem('arl.learning.v1'),null);
+  click('.exp-choice');
+  for(let i=0;i<3;i++){
+    await ready(()=>doc.querySelectorAll('.exp-slip').length===3);
+    doc.querySelectorAll('.exp-slip')[i].click();
+  }
+  await ready(()=>q('.lab-mark[data-done=true]'));
+  click('.quiz-answers button:nth-child(2)');
+  await ready(()=>q('.quiz-result.right'));
+  click('#quiz>.arl-btn');
+  await ready(()=>q('#quiz>h3')?.textContent.includes('计算器'));
+  click('.quiz-answers button:nth-child(2)');
+  await ready(()=>q('.quiz-result.wrong'));
+  click('.quiz-track a');
+  await ready(()=>q('.jr-offer .arl-btn')?.href===site+'journey/1/?question=2#quiz');
+  assert.match(q('[data-group=labs] strong').textContent,/1\s*\/\s*17/);
+  assert.equal(q('[data-group=quizzes] strong').textContent,'50%');
+  click('.jr-offer .arl-btn');
+  await ready(()=>q('#quiz>h3')?.textContent.includes('计算器'));
+  click('.quiz-answers button');
+  await ready(()=>q('.quiz-earned'));
+  click('.quiz-track a');
+  await ready(()=>q('.jr-offer .arl-btn')?.href===site+'world/?realm=ferry&battle=1&move=1');
+  click('[data-view=fixed]');
+  await ready(()=>q('[data-item="quizzes-j1.1"]'));
+  assert.match(q('.jr-tasks').textContent,/首答有误.*1 \/ 2/);
+  assert.equal(q('[data-group=quizzes] strong').textContent,'50%');
+  const dialog=w.HTMLDialogElement.prototype;
+  dialog.showModal??=function(){this.open=true;};
+  dialog.close??=function(){this.open=false;};
+  click('[data-group=terms]');
+  await ready(()=>q('[data-item=terms-kv] a'));
+  click('[data-item=terms-kv] a');
+  await ready(()=>q('.lex-test .lex-options button'));
+  click('.lex-test .lex-options button');
+  await ready(()=>q('.lex-actions a'));
+  click('.lex-actions a');
+  await ready(()=>q('.jr-offer .arl-btn')?.href===site+'glossary/?test=kv#kv');
+  assert.equal(q('[data-group=quizzes] strong').textContent,'50%');
+});
+console.log('OK journal: experimental goal → quiz → specific retry → battle recommendation → term review');

@@ -1,6 +1,10 @@
 import React,{useEffect,useState,useRef} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import explainSections from '../components/explainSections';
+import {useLocation} from '@docusaurus/router';
+import useIsBrowser from '@docusaurus/useIsBrowser';
+import {recordAttempt} from './learning';
+import {useLearning} from './useLearning';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {Scene,Progress,Icon,useProgress,numerals,course,resumeCourse,Stamps,pad} from './common';
@@ -45,7 +49,13 @@ function Quiz({lesson:l}){
  const [album,showAlbum]=useState(false);
  const [review,setReview]=useState(false);
  const title=useRef();
- const i=step??(saved===1?1:0);
+ const {search}=useLocation();
+ const requested=new URLSearchParams(useIsBrowser()?search:'').get('question');
+ // Direct review links can never jump over an unsolved question.
+ const first=requested==='1'?0:requested==='2'&&saved>0?1:saved===1?1:0;
+ const i=step??first;
+ const key='j'+l.id+'.'+i;
+ const record=useLearning().quizzes[key];
  const q=l.questions[i];
  const picked=selected!==null;
  const passed=picked&&q.correct===selected;
@@ -59,7 +69,8 @@ function Quiz({lesson:l}){
    select(null);setStep(n);title.current?.focus();
  }
  function answer(n){
-   if(passed)return;
+   if(passed||n===selected)return;
+   recordAttempt('quiz',key,n===q.correct);
    setStep(i);select(n);
    if(i===1&&n===q.correct)setReview(saved===2);
    if(n===q.correct) earn(l.id,i+1);
@@ -71,7 +82,7 @@ function Quiz({lesson:l}){
      :<p className="quiz-light-tip">{saved===1&&i===1?'再答对一题，':'答对两题，'}点亮{l.scene}的灯，收下一枚朱印。</p>)}
    <h3>{q.prompt}</h3>
    <div className="quiz-answers">{q.choices.map((o,n)=>
-     <button key={n} type="button" disabled={passed} aria-pressed={n===selected} onClick={()=>answer(n)} className={n===selected?(passed?'right':'wrong'):''}>
+     <button key={n} type="button" disabled={passed||n===selected} aria-pressed={n===selected} onClick={()=>answer(n)} className={n===selected?(passed?'right':'wrong'):''}>
        <b>{'ABC'[n]}</b><span>{o.text}</span>{n===selected&&<Icon name={passed?'check':'close'}/>}
      </button>)}</div>
    <div role="status" aria-live="polite">{picked&&<div className={'quiz-result '+(passed?'right':'wrong')}>
@@ -96,6 +107,11 @@ function Quiz({lesson:l}){
        <button className="arl-link" onClick={()=>start(0)}>再练一次</button></div>
    </section>}
    {!picked&&i===1&&<button className="arl-link" onClick={()=>start(0)}>回看第一题</button>}
+   <div className="quiz-track">
+     <span>{!record?'本题待测':record.last?(record.correct===record.attempts?'本题已答对':'本题已订正'):'本题待复练'}
+       {record&&' · '+record.attempts+' 次作答，答对 '+record.correct+' 次'}</span>
+     <Link to="/progress/">修炼手记 <Icon name="arrow" size={16}/></Link>
+   </div>
    {volatile&&<p className="arl-note">浏览器无法写入本地存储。仍可继续闯关，刷新后进度可能丢失。</p>}
    {album&&<Stamps onClose={()=>showAlbum(false)}/>}
  </section>;

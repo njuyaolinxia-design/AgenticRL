@@ -1,6 +1,9 @@
 import React, {useState, useEffect, useRef} from 'react';
+import Link from '@docusaurus/Link';
 import {Icon, numerals} from '../common';
-import {byId, clues, supports, regions, nextRank} from './regions.js';
+import {recordAttempt} from '../learning.js';
+import {useLearning} from '../useLearning.js';
+import {byId, clues, supports, regions, nextRank, openingRound} from './regions.js';
 import {defeat, hasStar} from './progress.js';
 import {Guardian, Seal, Star} from './Atlas';
 import Ferry from './Ferry.jsx';
@@ -18,6 +21,15 @@ const trials = {ferry:Ferry, mill:Mill, kiln:Kiln, gate:Gate, lake:Lake, bamboo:
 function Hints({region, round}) {
   return <div className="wd-hints">
     <details><summary>看提示</summary><p>{clues[region.id][round]}</p></details>
+  </div>;
+}
+
+function MoveRecord({moveId}) {
+  const {battles} = useLearning();
+  const record = battles[moveId];
+  return <div className="wd-move-record">
+    {record&&<span>本招答对 {record.correct} / {record.attempts} 次</span>}
+    <Link className="arl-link wd-journal" to="/progress/">修炼手记<Icon name="arrow" size={15}/></Link>
   </div>;
 }
 
@@ -47,10 +59,11 @@ function Prize({region, result, next, choose, exit, progress}) {
   </div>;
 }
 
-export default function Battle({region, progress, choose, exit, replay}) {
+export default function Battle({region, progress, choose, exit, replay, requestedMove, advanceReview}) {
   const {id, moves, place, spirit} = region;
   const {scores, stars, relics, next} = progress;
-  const [round, move] = useState(()=>replay||scores[id]===moves.length?0:scores[id]);
+  const [round, move] = useState(()=>openingRound(region,scores[id],requestedMove,replay));
+  const moveId = id+'.'+round;
   const [result, show] = useState(null);
   const [strike, hit] = useState(0);
   const [reset, reload] = useState(0);
@@ -83,11 +96,18 @@ export default function Battle({region, progress, choose, exit, replay}) {
   }, [scores[id], round, solved]);
   function attempt(ok, message) {
     if (solved) return;
+    recordAttempt('battle', moveId, !!ok);
     if (!ok) missed.current = true;
     const clean = !missed.current;
     const reward = ok ? defeat(id, round, clean) : null;
     show({ok, clean, message, ...reward});
     hit(n=>n+1);
+  }
+  function advance() {
+    missed.current = false;
+    show(null);
+    move(round+1);
+    advanceReview?.(round+2);
   }
 
   return <section className="wd-arena" aria-label={place+'挑战'}>
@@ -120,9 +140,10 @@ export default function Battle({region, progress, choose, exit, replay}) {
         <p>{result.message}</p>
         {solved&&(remaining===0 ?
           <Prize {...{region, result, next, choose, exit, progress}}/> :
-          <button type="button" className="wd-btn wd-primary wd-advance" onClick={()=>{missed.current=false;show(null);move(round+1);}}>
+          <button type="button" className="wd-btn wd-primary wd-advance" onClick={advance}>
             下一招 · {moves[round+1]} <Icon name="arrow" size={17}/>
           </button>)}
+        <MoveRecord moveId={moveId}/>
       </div>}
       {!solved&&<Hints key={round} {...{region, round}}/>}
     </div>

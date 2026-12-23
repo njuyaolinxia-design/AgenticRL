@@ -1,4 +1,6 @@
 import React,{useState} from 'react';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
+import LabMark from '../academy/LabMark';
 import {slider,Options} from '../academy/StudyTools';
 import {roof,modelGB,kvMiB} from '../academy/budget';
 const fmt=x=>Number(x.toFixed(3));
@@ -9,6 +11,7 @@ function Roof(){
    {slider('每字节做几次浮点运算',i,change,1,400)}
    {slider('显存带宽',b,band,800,3200,' GB/s',100)}
    <div role="status">分界点 <b>{fmt(320000/b)} FLOP/B</b>，理论上限 <b>{fmt(speed)} TFLOP/s</b>。{speed<320?'先碰到带宽上限，继续增加算力没有帮助。':i*b===320000?'两个上限刚好相等。':'先碰到计算上限，继续增加带宽没有帮助。'}</div>
+   <LabMark id="hardware" checks={[i*b>320000]}/>
  </>;
 }
 function Memory(){
@@ -20,6 +23,7 @@ function Memory(){
   <Options label="数据并行组内的卡数" value={n} set={set} values={[1,2,4,8,16].map(i=>[i,i+' 卡'])}/>
   <Options label="分片范围" value={stage} set={cut} values={[[0,'完全复制'],[1,'ZeRO-1'],[2,'ZeRO-2'],[3,'ZeRO-3']]}/>
   <div role="status">单卡权重 {fmt(x.weights)} GB ＋ 梯度 {fmt(x.gradients)} GB ＋ 优化器及主权重 {fmt(x.optimizer)} GB，合计 <b>{fmt(x.total)} GB</b>。还要另留激活和临时缓冲区。</div>
+  <LabMark id="parallel" checks={[0,1].map(k=>stage===k && n===8 && p===7)}/>
  </>;
 }
 function KV(){
@@ -40,11 +44,13 @@ function KV(){
    <div role="status" aria-atomic="true">每个词元 {x.perToken/1024} KiB。每条请求占 {x.allocated/block} 页，每页 {block} 格，末页用掉 {occupied} 格。
      {n} 条请求共分配 <b>{fmt(x.total)} MiB</b>，实际使用 {fmt(x.total-x.waste)} MiB，空位占 <b>{fmt(x.waste)} MiB</b>。
    </div>
+   <LabMark id="inference" checks={[t===2049]}/>
  </>;
 }
 const tools={roof:Roof,memory:Memory,kv:KV};
 export default function InfraLab({type}){
+ useBrokenLinks().collectAnchor('lab');
  const [key,reset]=useState(0);
  const Tool=tools[type];
- return <section className="infra-lab"><div><b>动手估算</b><button type="button" onClick={()=>reset(key+1)}>恢复初值</button></div><Tool key={key}/></section>;
+ return <section className="infra-lab" id="lab"><div><b>动手估算</b><button type="button" onClick={()=>reset(key+1)}>恢复初值</button></div><Tool key={key}/></section>;
 }

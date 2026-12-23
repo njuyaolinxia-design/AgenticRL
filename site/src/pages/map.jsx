@@ -65,6 +65,7 @@ export default function MapPage(){
         <aside className="map-nav">
           <div className="map-head">全篇索引</div>
           {domains.map((d,i)=><a key={i} href={'#d'+(i+1)} aria-current={i===current?'location':undefined} onClick={()=>{search('');highlight(i);requestAnimationFrame(()=>document.getElementById('d'+(i+1))?.scrollIntoView());}}><span>{numerals[i+1]}</span>{d.title}</a>)}
+          <Link to="/progress/">修炼手记 · 查漏补缺 →</Link>
           <Link to="/infra/">工程进阶 · 预备课与 11 章 →</Link>
           <a className="map-source" href={repo+'/blob/main/RL_INFRA_ROADMAP.md'}>原始资料与论文 ↗</a>
         </aside>

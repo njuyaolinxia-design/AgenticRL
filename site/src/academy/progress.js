@@ -1,3 +1,4 @@
+import {resetLearning} from './learning.js';
 // Preserve the six original scores. Attach a bookmark only to the exact
 // scorecard it belongs to, so resets and older clients cannot revive it.
 const gradesKey='arl.academy.v1';
@@ -66,5 +67,5 @@ function earn(id,n){
   if(Number(grades[id-1])>=n)return;
   save(grades.slice(0,id-1)+n+grades.slice(id),id);
 }
-function reset(){save(blank,0);}
+function reset(){resetLearning('journey');save(blank,0);}
 export function progressActions(){return {earn,visit,reset,volatile:temporary};}
