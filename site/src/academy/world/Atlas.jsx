@@ -1,14 +1,15 @@
-import React from 'react';
+import React, {useRef} from 'react';
 import Link from '@docusaurus/Link';
 import MountainStage from './MountainStage';
 import {hasStar} from './progress.js';
 import guardians from '../../../static/img/eight-guardians.webp';
 import {Icon, numerals, course} from '../common';
-import {domains} from '../domains';
+import {concept, routeTo} from '../curriculum.js';
 import {lessons} from '../lessons';
+import {missions} from '../missions.js';
 import {stages, systemPath} from '../path';
 import {advanced, advancedPath} from '../tracks';
-import {regions, byId, route, supports, trialPath} from './regions.js';
+import {regions, byId, supports, trialPath} from './regions.js';
 
 export function Star(){
   return <svg className="wd-spark" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
@@ -27,7 +28,9 @@ export function Seal({region}) {
   return <span className="wd-seal" aria-hidden="true">{region.reward.slice(0,2)}</span>;
 }
 
-export function Atlas({region, progress, select, start, sail, clock, setClock, travel}) {
+export function Atlas({region, curriculum, select, start, sail, clock, setClock, travel}) {
+  const {items, world:progress} = curriculum;
+  const item = items.find(r=>r.id===region.id);
   const {scores, relics, next, inherited, stars} = progress;
   const count = scores[region.id];
   const done = count === region.moves.length;
@@ -35,15 +38,24 @@ export function Atlas({region, progress, select, start, sail, clock, setClock, t
   const index = regions.indexOf(region);
   const equipped = supports[region.id].filter(id=>relics.includes(id));
   const perfect = region.moves.filter((_,i)=>hasStar(stars[region.id],i)).length;
+  const poster = useRef(null);
+  function chooseStop(event,id) {
+    select(id);
+    // A tap on the bottom row can leave the selected challenge above a phone's
+    // viewport. Keep keyboard focus on the strip and roaming camera untouched.
+    if(event.detail && window.innerWidth<=959){
+      requestAnimationFrame(()=>poster.current?.scrollIntoView?.({block:'nearest'}));
+    }
+  }
   return <>
     <div className="wd-atlas">
       <MountainStage {...{region, progress, select, start, clock, setClock, travel}}/>
-      <article key={region.id} className="wd-poster" aria-live="polite">
+      <article ref={poster} key={region.id} className="wd-poster" data-cleared={done} aria-live="polite">
         <div className="wd-intro">
           <Guardian region={region}/>
           <div><small>第{numerals[index+1]}境 · {region.skill}</small>
             <h2>{region.place}</h2>
-            <b>{region.spirit} · {region.title}</b></div>
+            <b>{region.spirit} · <span>{region.title}</span></b></div>
         </div>
         <p>{region.story}</p>
         <div className="wd-treasure"><Icon name="seal" size={17}/>
@@ -61,40 +73,92 @@ export function Atlas({region, progress, select, start, sail, clock, setClock, t
         </button>
         {count>0&&!done&&<button type="button" className="wd-revisit" onClick={()=>start(region.id,true)}>
           从第一招练起 · 保留进度</button>}
+        <Link className="wd-learn" to={routeTo(region.id)}>
+          <Icon name="map" size={18}/>本境学习路线
+          <small>已完成 {item.done}/{item.total} 步</small><Icon name="arrow" size={16}/>
+        </Link>
       </article>
     </div>
     <div className="wd-shortcut">
-      <div><b>新手主线</b>
-        {route.slice(0,3).map((id,i)=><React.Fragment key={id}>
-          {i>0&&<Icon name="arrow" size={16}/>}
-          <button type="button" onClick={()=>select(id)} aria-pressed={region.id===id}>
-            {relics.includes(id)&&<Icon name="check" size={15}/>}{byId(id).place}
-          </button></React.Fragment>)}
-      </div>
+      <h2>八境直达</h2>
       <button type="button" className="wd-sail" onClick={sail} aria-haspopup="dialog"><Icon name="cube" size={17}/>书院 3D 行舟</button>
     </div>
+    <nav className="wd-stops" aria-label="选择修炼地点">
+      {items.map(({id,place,label},i)=>{
+        const won = scores[id]===byId(id).moves.length;
+        return <button key={id} type="button" data-stop={id} onClick={event=>chooseStop(event,id)}
+          aria-pressed={region.id===id} aria-current={region.id===id?'location':undefined}
+          aria-label={'第'+numerals[i+1]+'境，'+place+'，'+label+(won?'，已通关':'')}>
+          <span>{numerals[i+1]}</span>
+          <strong>{place}{won&&<Icon name="check" size={16}/>}</strong>
+          <small>{label}</small>
+        </button>;
+      })}
+    </nav>
     <p className="wd-guide">{next?'一次答对得一星，重玩可补星。通关得法宝，解锁本境的三题突破考核。':'已收齐法宝。每境通过一次突破考核，集齐八枚道印可晋升大师。'}</p>
+    <Study key={region.id} {...{region,item,curriculum,start}}/>
   </>;
 }
 
-const modules=domains.flatMap(d=>d.modules);
 const frameworkNames={'agent-lightning':'Agent Lightning','uni-agent':'Uni-Agent',areal:'AReaL',
   transferqueue:'TransferQueue',openrlhf:'OpenRLHF',rllm:'rLLM',roll:'ROLL',belayer:'Belayer',laminar:'Laminar'};
 
-export function Study({region}) {
+function moduleLink(id) {
+  return ['/map/#m'+id, '知识 '+id+' · '+concept(id).title];
+}
+
+function Study({region,item,curriculum,start}) {
   const {journey, systems, chapters, frameworks, link} = region;
-  return <section className="wd-study" key={region.id}>
-    <div><Icon name="book"/><b>{region.place} · 随行课</b>
-      <Link to={link[1]}>{link[0]} <Icon name="arrow" size={15}/></Link>
-    </div>
-    <details><summary>展开相关课程与源码</summary>
-      <div className="wd-links">
-        {journey.map(id=><Link to={course(id)} key={'j'+id}>入门 {id} · {lessons[id-1].concept}</Link>)}
-        {systems.map(id=><Link to={systemPath(id)} key={'s'+id}>系统 {id} · {stages[id-1][0]}</Link>)}
-        {chapters.map(id=><Link to={advancedPath(id)} key={id}>{advanced.find(c=>c[0]===id)[1]}</Link>)}
-        {frameworks.map(id=><Link to={'/docs/frameworks/'+id+'/intro/'} key={id}>{frameworkNames[id]||id} · 源码</Link>)}
-        {region.modules.map(id=><Link to={'/map/#m'+id} key={id}>知识 {id} · {modules.find(m=>m.id===id).title}</Link>)}
+  const {checks,recommended,saved:{evidence}} = curriculum;
+  const mission = missions.find(m=>m.id===item.mission);
+  const {next} = item;
+  const missionNext = mission && mission.path===next?.path;
+  let title = next?.title ?? (recommended?'继续学 · '+recommended.place:'查看修炼手记');
+  if(missionNext)title = mission.label+' · '+mission.name;
+  if(next?.kind==='modules'){
+    const number = next.key.slice(1);
+    title = next.retry?'重做模块 '+number+' 的自测题':'知识 '+number+' · '+next.title;
+  }
+  const courses = new Map([
+    [link[1],link[0]],
+    ...journey.map(id=>[course(id),'入门 '+id+' · '+lessons[id-1].concept]),
+    ...systems.map(id=>[systemPath(id),'系统 '+id+' · '+stages[id-1][0]]),
+    ...chapters.map(id=>[advancedPath(id),advanced.find(c=>c[0]===id)[1]]),
+    ...frameworks.map(id=>['/docs/frameworks/'+id+'/intro/',(frameworkNames[id]||id)+' · 源码']),
+    ...region.modules.filter(id=>!item.modules.includes(id)).map(moduleLink),
+  ]);
+  courses.delete(next?.path);
+  const action = <>
+    <span>{next?(item.status==='retry'?'补练':'下一步'):'本境已学完'}</span>
+    {title}
+    <Icon name="arrow" size={17}/>
+  </>;
+  return <section className="wd-study" aria-labelledby="wd-objective">
+    <div className="wd-objective">
+      <div>
+        <h2 id="wd-objective"><Icon name="book" size={19}/>{region.place} · 学习目标</h2>
+        <p>{item.goal}</p>
       </div>
-    </details>
+      {next?.path.startsWith('/world/?realm='+region.id+'&battle=1')
+        ?<button type="button" className="wd-next" onClick={()=>start(region.id)}>{action}</button>
+        :<Link className="wd-next" to={next?.path ?? (recommended?routeTo(recommended.id):'/progress/')}>{action}</Link>}
+    </div>
+    <div className="wd-links">
+      {item.modules.map(id=>{
+        const [path,title] = moduleLink(id);
+        return path!==next?.path&&<Link key={path} to={path}>
+          {checks[id].done&&<Icon name="check" size={17}/>}{title}{checks[id].done?'（已答对）':''}
+        </Link>;
+      })}
+      {mission&&!missionNext&&<Link className="wd-mission" to={mission.path}>
+        <Icon name={evidence[mission.id]?'check':'experiment'} size={17}/>
+        {mission.label} · {mission.name}{evidence[mission.id]?'（已通过）':''}
+      </Link>}
+    </div>
+    {courses.size>0&&<details><summary>更多相关课程与源码</summary>
+      <div className="wd-links">
+        {Array.from(courses,([path,title])=><Link key={path} to={path}>{title}</Link>)}
+      </div>
+    </details>}
   </section>;
 }

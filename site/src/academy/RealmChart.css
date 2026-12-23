@@ -1,0 +1,74 @@
+.rc-chart{container-type:inline-size;width:100%;min-width:0}
+.rc-land{
+  position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.45;
+  min-height:252px;background:#afc2b3;border-radius:12px;box-shadow:var(--shadow)
+}
+.rc-land::before,.rc-land::after{content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit}
+.rc-land::before{box-shadow:inset 0 0 38px #173b3466,inset 0 0 0 1px #26372a55}
+.rc-land::after{inset:5px;border-radius:8px;border:1px solid #fff3ca99}
+.rc-painting,.rc-trail,.rc-trail svg{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.rc-land .rc-painting{object-fit:cover;z-index:-1}
+.rc-trail{color:#fff1bf}
+.rc-trail path{stroke-width:4;stroke-linecap:round;stroke:#392c1fb5;fill:none}
+.rc-trail path+path{stroke:currentColor;stroke-width:2;stroke-dasharray:4 6}
+.rc-trail[data-lit=true] path+path{stroke-dasharray:none}
+.rc-trail i{position:absolute;width:14px;height:14px;filter:drop-shadow(0 1px 1px #241c14)}
+.rc-trail i::before{content:"";display:block;background:currentColor;width:100%;height:100%;clip-path:polygon(0 0,100% 50%,0 100%,25% 50%)}
+/* Larger charts have enough room for the first two crossings to follow
+   the water below the labels, leaving the wheel and the kiln uncovered. */
+@container (min-width:515px){
+  .rc-trail[data-river=true]{transform:scaleY(-.83);transform-origin:50% 85%}
+}
+.rc-land .rc-point{
+  --rc-accent:#9c3a21;
+  background:linear-gradient(110deg,#fffdf1,#fbf3ddf5);border:1px solid #544c37;
+  position:absolute;transform:translate(-50%,-50%);min-height:50px;width:min(120px,29%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+  cursor:pointer;border-radius:6px;padding:6px 0;color:#163c31;line-height:1.3;
+  box-shadow:0 3px 8px #1829194d,inset 0 0 0 2px #fffaeb,inset 0 0 0 3px #b29f7f8c
+}
+.rc-point span{display:inline-flex;align-items:center;gap:5px;font:700 17px/1.25 var(--serif);letter-spacing:.035em}
+.rc-point span i{font:650 13px/1 var(--serif);color:var(--rc-accent);padding-right:5px;border-right:1px solid #987a548a}
+.rc-point small{font-size:13px;line-height:1.4}
+.rc-point .rc-stamp{
+  position:absolute;right:-6px;top:-8px;display:grid;place-items:center;transform:rotate(6deg);
+  width:22px;height:22px;font:700 13px/1 var(--serif);color:#fff9df;background:#ae3e25;
+  border-radius:4px 3px 5px;border:1px solid #ffefca;box-shadow:0 1px 4px #1b30296b
+}
+.rc-point[data-status=done] .rc-stamp{background:#1b604c}
+.rc-point[data-status=retry] .rc-stamp{background:#99301b;font:700 16px/1 sans-serif}
+.rc-land .rc-point[aria-pressed=true]{
+  --rc-accent:#ffde97;color:#fffae5;background:#143f36;border-color:#ffedb3;
+  box-shadow:0 0 0 1px #493c25,inset 0 0 0 2px #143f36,inset 0 0 0 3px #f8ce83,0 0 18px 4px #ffd570cc
+}
+.rc-point[aria-pressed=true] span i{border-color:#ffde9799}
+.rc-land .rc-point:focus-visible{outline:3px solid #11201a;outline-offset:3px;z-index:2;box-shadow:0 0 0 4px #fffdf2}
+.rc-land .rc-point:hover{border-color:#b14828}
+:root[data-theme=dark] .rc-painting{filter:brightness(.64) saturate(.87)}
+:root[data-theme=dark] .rc-point:not([aria-pressed=true]){
+  --rc-accent:#eea889;background:#232f2ef7;color:#f6ead0;border-color:#bba885;
+  box-shadow:inset 0 0 0 2px #232f2e,inset 0 0 0 3px #b29f7f5c,0 2px 8px #0008
+}
+:root[data-theme=dark] .rc-point:hover{border-color:#ffe7ae}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .rc-land .rc-point{transition:transform .16s ease}
+  .rc-land .rc-point:hover{transform:translate(-50%,calc(-50% - 3px))}
+}
+@container (min-width:600px){
+  .rc-land .rc-point{padding:8px 0;width:126px}
+  .rc-point span{font-size:19px}
+  .rc-point small{font-size:14px}
+}
+@container (max-width:420px){
+  .rc-land{aspect-ratio:1.24}
+  .rc-land .rc-point{width:min(96px,29%);padding:4px 0;gap:1px}
+  .rc-point span{font-size:15px;gap:3px;letter-spacing:0}
+  .rc-point span i{font-size:12px;padding-right:3px}
+  .rc-point small{font-size:12px}
+  .rc-point .rc-stamp{width:19px;height:19px;font-size:12px}
+  .rc-trail i{width:10px;height:10px}
+  .rc-land::after{inset:3px;border-radius:10px}
+}
+@media(forced-colors:active){
+  .rc-land .rc-point[aria-pressed=true]{border:3px double Highlight}
+}

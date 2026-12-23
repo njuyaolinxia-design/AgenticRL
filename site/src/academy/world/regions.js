@@ -12,7 +12,7 @@ export const regions=[
   },
   {
     id:'mill', place:'百工坊', skill:'训练流水线', spirit:'水车灵獭', pos:[50,88], title:'水车停不下来',
-    reward:'疏流印', power:'在归档塔验印，在问道峰筛掉过期的答卷。',
+    reward:'疏流印', power:'去赤炉山分清每单占用的空间，也能在归档塔验印、在问道峰筛卷。',
     tool:'每秒送来的比处理的少，排队的答卷才会越来越少。',
     modules:[7,8], journey:[], systems:[1,2,3], chapters:[], frameworks:['transferqueue','openrlhf'],
     link:['自己调一次队列','/systems/3/'],
@@ -57,7 +57,7 @@ export const regions=[
   },
   {
     id:'tower',place:'归档塔',skill:'故障恢复',spirit:'窃印雷鸦',pos:[21,24],title:'失落的交卷印',
-    reward:'复卷印', power:'去赤炉山逐页核账，回收已结束请求的缓存。',
+    reward:'复卷印', power:'去问道峰核对实验记录，也能在赤炉山逐页核账。',
     tool:'草稿能找回，不代表答案已提交。先看整组是否结束，再看有几份确认交卷。',
     modules:[19,20],journey:[],systems:[6],chapters:['observability','recovery'],frameworks:['verl','agent-lightning'],
     link:['查两版 verl 源码','/docs/labs/verl-reissue/'],
@@ -98,8 +98,8 @@ export const clues={
   peak:['新版只收 v8。每卷 24 份，把两卷 v7 排除，再按各自耗时比较。', '先排除过期率高于 10% 的档位，再从合格档里挑每秒可用份数最高的。', '两种方案要用同一台机器、同一套题，只改同时做几份。跑完三组再比平均值。', '新方案落后那次也要留在报告里。看表头，原来同时做几份？'],
 };
 
-// The first three stops form a short path through one agent's lifecycle.
-export const route=['ferry','mill','tower','kiln','gate','lake','bamboo','peak'];
+// One order for the illustrated map, encounters, exams and study guide.
+export const route=regions.map(region=>region.id);
 export const byId=id=>regions.find(r=>r.id===id);
 // Journal links number moves from 1. A saved count unlocks exactly that many
 // replays and the first unfinished move, never the rest of the encounter.
@@ -110,7 +110,7 @@ export function openingRound(region, cleared, requested, replay=false) {
   return cleared === region.moves.length ? 0 : cleared;
 }
 export const supports = {
-  ferry:['peak'], mill:['ferry'], tower:['mill','bamboo'], kiln:['tower'],
-  gate:['kiln'], lake:['gate'], bamboo:['lake'], peak:['mill','bamboo'],
+  ferry:['peak'], mill:['ferry'], tower:['mill','bamboo'], kiln:['mill','tower'],
+  gate:['kiln'], lake:['gate'], bamboo:['lake'], peak:['mill','bamboo','tower'],
 };
 export const totalMoves=regions.reduce((n,r)=>n+r.moves.length,0);

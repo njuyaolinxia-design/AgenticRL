@@ -5,6 +5,7 @@ import {clearWorld,describe} from './src/academy/world/progress.js';
 import {byId,regions,totalMoves} from './src/academy/world/regions.js';
 import {glossary} from './src/academy/glossary.js';
 import {termQuestions} from './src/academy/termQuestions.js';
+import {curriculum} from './src/academy/curriculum.js';
 import {accuracy,journal} from './src/academy/journal.js';
 
 const storage=new Map();
@@ -101,7 +102,16 @@ for(const {group,id} of blank.all){
 }
 const full=report('222222',Object.fromEntries(regions.map(r=>[r.id,r.moves.length])));
 assert.deepEqual(full.completed,{terms:35,labs:17,quizzes:14,battles:totalMoves});
-assert.equal(full.next.path,'/docs/advanced/capstone/');
+assert.equal(full.next.path,'/map/#m2');
+const completeWorld=describe(JSON.stringify({edition:3,scores:Object.fromEntries(regions.map(r=>[r.id,r.moves.length])),
+  trials:Object.fromEntries(regions.map(r=>[r.id,{attempts:1,best:3}]))}));
+const records=saved();
+const route=curriculum(records,course('222222'),completeWorld);
+assert.equal(route.done,31);
+for(const {id} of full.byGroup.modules)records.modules[id]={attempts:1,correct:1,first:true,last:true};
+assert.equal(journal(records,course('222222'),completeWorld).next.path,'/missions/');
+for(const step of route.items.flatMap(s=>s.steps))if(step.kind==='evidence')records.evidence[step.key]=true;
+assert.equal(journal(records,course('222222'),completeWorld).next.path,'/docs/advanced/capstone/');
 assert.equal(full.quiz.rate,100);
 assert.equal(full.areas.filter(t=>t.done!==t.items.length).length,0);
 resetLearning('journal');

@@ -20,9 +20,24 @@ import Peak, {PeakReport} from './Peak.jsx';
 
 const trials = {ferry:Ferry, mill:Mill, kiln:Kiln, gate:Gate, lake:Lake, bamboo:Bamboo, tower:Tower, peak:Peak};
 
-function Hints({region, round}) {
+const bonusHints={
+  kiln:['mill',[
+    '把一页想成装 16 个词元的盒子。先算一份请求要几盒，再算这些盒子共占多少空间。',
+    '两份请求各多出 1 个词元，需要各开一页。这里的最后一页不能借给另一份请求。',
+    '把请求分成还在用和已结束两队。只在已结束的队里凑出需要的页数。',
+  ]],
+  peak:['tower',[
+    '先在记录旁标出有效的模型版本。旧卷花的时间也算进总耗时，但不能算成新版的产出。',
+    '给每行记两笔账。先看过期的份数占几成，再比较每秒可用的份数。',
+    '把机器、题集和并发数各记一列。两份记录只能有并发数这一列不同。',
+    '复查时要能找回每次结果，包括退步的那次。保留旧设置才能回滚。',
+  ]],
+};
+function Hints({region, round, ready}) {
   const [open, reveal] = useState(null);
   const items = [['看个例子', examples[region.id][round]], ['看提示', clues[region.id][round]]];
+  const bonus=bonusHints[region.id];
+  if(bonus&&ready.includes(bonus[0]))items.push([byId(bonus[0]).reward+' · 助阵',bonus[1][round]]);
   return <div className="wd-hints">
     {items.map(([label], i) => <button type="button" key={label} aria-expanded={open===i}
       onClick={() => reveal(open===i ? null : i)}>
@@ -61,6 +76,7 @@ function Prize({region, result, next, choose, exit, progress}) {
     {!next&&<p>已集齐八件法宝。想晋级，去参加各境的突破考核。想动手做项目，去问道峰的随行课。</p>}
     <div className="wd-actions">
       <Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>
+      <Link className="wd-btn" to={'/map/?realm='+region.id}>本境学习清单</Link>
       <button type="button" className="wd-btn" onClick={exit}>返回地图</button>
       <button type="button" className="wd-btn" onClick={()=>choose(next||'peak')}>
         {next?'前往'+byId(next).place:'查看问道峰'}<Icon name="arrow" size={17}/>
@@ -141,7 +157,7 @@ export default function Battle({region, progress, choose, exit, replay, requeste
       <header><h2 tabIndex={-1} ref={title}>第{numerals[round+1]}招 · {moves[round]}</h2>
         <button type="button" className="wd-exit" onClick={exit}><Icon name="map" size={16}/>返回地图</button>
       </header>
-      {!solved&&<Hints key={round} {...{region, round}}/>}
+      {!solved&&<Hints key={round} {...{region, round, ready}}/>}
       <div inert={solved || undefined}>
         <Trial key={round+'-'+reset} region={region} round={round} relics={relics} onAttempt={attempt} resetFeedback={()=>show(null)}/>
       </div>

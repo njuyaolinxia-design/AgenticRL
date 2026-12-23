@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import {useHistory,useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {cultivation} from '../academy/cultivation';
+import {curriculum,foundations,routeTo} from '../academy/curriculum';
 import {missions} from '../academy/missions.js';
 import Training from '../academy/Training';
 import {useToday} from '../academy/useToday';
@@ -38,7 +39,7 @@ function Offer({next,weak}){
 
 const trainingViews=['daily','review','trials'];
 const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
-  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式'};
+  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测'};
 function Metrics({data,world,view,select}){
   const {byGroup:g,completed:c,quiz:q}=data;
   const rows=[
@@ -106,17 +107,18 @@ function Areas({areas,world}){
 
 function Review({data,world,view,select,heading}){
   const {weak,fixed,all,byGroup,areas}=data;
-  const todo=all.filter(t=>!t.done&&!t.wrong);
+  const todo=all.concat(byGroup.modules).filter(t=>!t.done&&!t.wrong);
   const lists={weak,fixed,todo,...byGroup};
   const items=lists[view];
-  const stats=['terms','quizzes','battles'].includes(view)&&accuracy(items);
+  const stats=['terms','quizzes','battles','modules'].includes(view)&&accuracy(items);
   const info={
-    all:'展开一个主题，查看对应的术语、实验、题目和招式。进度条按已完成的练习计数。',
+    all:'这里按复习主题归类术语、实验、课程题和招式。知识地图按上课顺序安排，自测单独统计。',
     weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
     fixed:'这些题曾答错，最近一次已答对。隔一段时间换个思路再做一次。',
-    todo:'还没完成的练习。按关卡顺序解锁的题目和招式会标明前置步骤。',
+    todo:'还没完成的基础练习和知识自测。按关卡顺序解锁的题目和招式会标明前置步骤。',
     labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
     quizzes:'含六关的 12 道题和 verl、Uni-Agent 的 2 道框架题。每题仅第一次作答计入首答正确率。',
+    modules:'每个知识点有一道新情境题。首答只统计一次，最近答错会进入待复练，订正后更新地图进度。',
     terms:'每个词有一道情境题，最近一次答对就计入「术语答对」。查词和看解释不计分。',
     battles:'每一招独立记录。复练失误会提示回顾，已获得的星、法印和最高破招进度都会保留。',
   };
@@ -141,11 +143,31 @@ function Review({data,world,view,select,heading}){
   </section>;
 }
 
+function RouteProgress({route,view,select}){
+  const {recommended,items,complete,done,total,retries,counts}=route;
+  const tests=counts.find(c=>c.kind==='modules');
+  return <section className="jr-route" aria-label="八境学习主线">
+    <div>
+      <Link to="/map/"><Icon name="map" size={19}/> 八境主线 · 已完成 {complete} 境</Link>
+      <span>全程 {done} / {total} 项</span>
+    </div>
+    <nav aria-label="各境学习清单">
+      {items.map(s=><Link key={s.id} to={routeTo(s.id)} data-state={s.status}>
+        {s.place}<small>{s.status==='retry'?'待订正':s.done+' / '+s.total}</small>
+      </Link>)}
+    </nav>
+    <div>
+      {recommended?<Link to={routeTo(recommended.id)}>接着学 · {recommended.place} <Icon name="arrow" size={16}/></Link>:
+        <Link to="/docs/advanced/capstone/">继续练 · verl 综合实验</Link>}
+      <button type="button" data-group="modules" aria-pressed={view==='modules'} onClick={()=>select('modules',true)}>
+        知识自测 {tests.done}/{tests.total}{!!retries.length&&' · '+retries.length+' 道待订正'} <Icon name="arrow" size={16}/>
+      </button>
+    </div>
+  </section>;
+}
+
 const checks=[
-  ['python','逐行读代码','找出错配的工具回信，算出掩码长度。','/foundations/#python'],
-  ['math','概率与裁剪','换一组概率，独立算出更新受到的限制。','/foundations/#math'],
-  ['memory','算力与带宽','检查数组边界，算出硬件的速度上限。','/foundations/#memory'],
-  ['receipts','回执排障','从乱序记录中找到漏判、重送和冲突。','/docs/advanced/sandbox/#receipts'],
+  ...foundations,
   ...missions.map(m=>[m.id,m.label+' · '+m.name,m.task,m.path]),
 ];
 function Evidence({evidence}){
@@ -181,10 +203,10 @@ function Storage({saved,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空所有作答明细、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细（含知识自测）、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){
@@ -220,6 +242,7 @@ export default function Journal(){
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
       <Offer next={data.next} weak={data.weak}/>
       <Training {...{world,plan,select}} view={requested}/>
+      <RouteProgress route={curriculum(saved,course,world)} {...{view,select}}/>
       <Evidence evidence={saved.evidence}/>
       <Metrics {...{data,world,view,select}}/>
       <Review {...{data,world,view,select,heading}}/>

@@ -193,7 +193,7 @@ export default function Lesson({id}){
            <Icon name="map" size={17}/>山河问道 · {id===5?'到明镜湖重评原卷':id===6?'去问道峰核对成功率':'回问津渡挑战引路锦鲤'} →
          </Link>
        </section>
-       <div className="lesson-refs"><b>在知识地图中继续读</b>{l.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>
+       <div className="lesson-refs"><b>在知识地图中继续读</b><Link to="/map/?realm=ferry#steps">问津渡 · 学习清单</Link>{l.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>
        <div className="lesson-foot">
          <Link to={id===1?'/journey/':course(id-1)}><Icon name="back" size={18}/>{id===1?'课程目录':'上一课'}</Link>
          <Link to={id===6?'/systems/':course(id+1)}>{id===6?'进入系统实战':'阅读下一课'}<Icon name="arrow" size={18}/></Link>

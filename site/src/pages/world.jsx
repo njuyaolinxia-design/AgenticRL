@@ -1,17 +1,16 @@
-import React, {useEffect, useState, useRef, useSyncExternalStore} from 'react';
+import React, {useState, useRef} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useHistory, useLocation} from '@docusaurus/router';
-import {Dialog, Icon, useProgress} from '../academy/common';
+import {Dialog, Icon} from '../academy/common';
 import Voyage from '../academy/BoatTour';
 import {regions, byId, nextRank, totalMoves} from '../academy/world/regions';
-import {describe, subscribe, serverSnapshot, snapshot, visit, clearWorld, isTemporary} from '../academy/world/progress';
-import {Atlas, Seal, Star, Study} from '../academy/world/Atlas';
+import {visit, clearWorld} from '../academy/world/progress';
+import {Atlas, Seal, Star} from '../academy/world/Atlas';
 import Battle from '../academy/world/Battle';
 import Trial from '../academy/world/Trial';
-import {missions} from '../academy/missions.js';
-import {useLearning} from '../academy/useLearning';
+import {useCurriculum} from '../academy/useCurriculum';
 import {useToday} from '../academy/useToday';
 import {dailyStatus} from '../academy/studyClock';
 import {PeakReport} from '../academy/world/Peak.jsx';
@@ -51,9 +50,8 @@ function Bag({progress, close, choose, reset}) {
 }
 
 export default function World() {
-  const saved = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  const progress = describe(saved);
-  const {levels} = useProgress();
+  const curriculum = useCurriculum();
+  const {world:progress, course:{levels}, saved, temporary} = curriculum;
   const {pathname, search, state} = useLocation();
   const history = useHistory();
   const params = new URLSearchParams(useIsBrowser()?search:'');
@@ -64,16 +62,13 @@ export default function World() {
   const focus=params.get('focus');
   const focusQuestion=/^[0-4]$/.test(focus)?Number(focus):undefined;
   const playing = !asked&&requested && params.get('battle')==='1';
-  const {clock:study,temporary,evidence}=useLearning();
-  const daily=dailyStatus(study,useToday());
+  const daily=dailyStatus(saved.clock,useToday());
   const requestedMove = params.get('move');
   const [clock,setClock]=useState('auto');
   const [overlay, setOverlay] = useState('');
   const [view, setView] = useState('roam');
   const position=useRef(null);
   const travel={view,setView,position,paused:!!overlay};
-  const [temp, setTemp] = useState(false);
-  useEffect(()=>setTemp(isTemporary()), [saved]);
   const close = ()=>setOverlay('');
   function select(id) {
     close();
@@ -94,8 +89,7 @@ export default function World() {
     query.set('move', n);
     history.replace({pathname, search:'?'+query, state});
   }
-  const mission=missions.find(m=>m.realm===region.id);
-  return <Layout title="山河问道 · 八境地图" description="御剑穿行八境，靠近灵兽自动迎战。从问津渡划船、百工坊调闸，到归档塔恢复训练。与八位守关灵兽过招，边玩边学强化学习和 AI 基础设施。">
+  return <Layout title="山河问道 · 八境地图" description="从问津渡划船到问道峰验证训练方案，沿途与八位守关灵兽过招。切换地点，查看学习目标、知识模块和下一步练习。">
     <main className="arl-wrap wd-world">
       <header className="wd-heading">
         <div><h1 className="arl-brush">山河问道</h1><span>八境</span></div>
@@ -112,18 +106,14 @@ export default function World() {
         <Link to="/progress/?view=trials#training"><Icon name="seal" size={16}/> 突破考核 {progress.passed.length}/8 <Icon name="arrow" size={15}/></Link>
       </nav>}
       {asked&&!testing&&<p className="wd-lock" role="status">先在{region.place}破完 {region.moves.length} 招，再来挑战突破考核。还差 {region.moves.length-progress.scores[region.id]} 招。</p>}
-      {(temp||temporary)&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
+      {temporary&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
       {overlay==='unavailable'&&<p role="status">当前设备无法开启 3D 行舟，仍可在山河图上挑战八境。</p>}
       {testing?<Trial key={search} {...{region,progress,focusQuestion}} onExit={()=>select(region.id)} onSelect={select}/>:
         playing?<Battle key={search} replay={params.get('replay')==='1'} {...{region,progress,requestedMove}}
         advanceReview={requestedMove!==null&&params.get('replay')!=='1'?advanceReview:null} choose={select} exit={exit}/>:
-        <Atlas {...{region,progress,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
+        <Atlas {...{region,curriculum,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
       {!playing&&!testing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
-      <Study region={region}/>
-      {mission&&<Link className="arl-link" to={mission.path}>
-        {mission.label+' · '+mission.name+(evidence[mission.id]?'已通过，换一单':'')} <Icon name="arrow" size={16}/>
-      </Link>}
-      {!temp&&!temporary&&<div className="wd-foot">破招进度与出手结果保存在本浏览器。<Link to="/progress/">去修炼手记看下一步 →</Link></div>}
+      {!temporary&&<div className="wd-foot">进度保存在本浏览器。<Link to="/progress/">查看修炼手记 →</Link></div>}
       {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{position.current=null;clearWorld();select('ferry');}}/>}
       {overlay==='voyage'&&<Voyage initial={1} levels={levels} onClose={close} onFailure={()=>setOverlay('unavailable')}/>}
     </main>

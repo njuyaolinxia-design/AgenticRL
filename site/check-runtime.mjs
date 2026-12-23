@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import {checkProgress} from './check-progress.mjs';
+import {moduleQuiz} from './src/academy/moduleQuiz.js';
 import {checkTickets} from './check-tickets.mjs';
 
 const root=process.argv[2] || 'build';
@@ -287,9 +288,52 @@ console.log('OK glossary search, keyboard tooltip and Escape');
 
 // Run the built game, including activation of a saved move after hydration.
 const worldKey='arl.world.v1';
+const mapSave=await withPage('map/',async(w,doc,ready)=>{
+  const q=selector=>doc.querySelector(selector);
+  assert.equal(doc.querySelectorAll('.rc-point').length,8);
+  assert.equal(q('.sm-action a').href,site+'journey/1/');
+  q('.rc-point[data-realm=peak]').click();
+  await ready(()=>q('.sm-panel[data-station=peak]'));
+  assert(q('#steps a[href$="/missions/platform/"]'));
+  assert.equal(doc.querySelectorAll('#steps li').length,4,'switching realms must replace all previous steps');
+  q('.sm-loop nav button:nth-child(4)').click();
+  const score=()=>q('.sm-data div:last-child b').textContent;
+  await ready(()=>score()==='+0.25');
+  q('.sm-sample input').click();
+  await ready(()=>score()==='-0.5');
+  q('.sm-sample label:nth-of-type(2) input').click();
+  await ready(()=>score()==='缺回信');
+  q('.sm-targets button').click();
+  await ready(()=>q('.sm-path'));
+  assert.deepEqual([...doc.querySelectorAll('.sm-path li a')].map(a=>a.hash),['#m2','#m4','#m5','#m1','#m10','#m12']);
+  q('.sm-path .arl-link').click();
+  await ready(()=>q('#test2'));
+  q('#test2 .sm-choice').click();
+  await ready(()=>q('#test2 .sm-result[data-ok=false]'));
+  return {'arl.learning.v1':w.localStorage.getItem('arl.learning.v1')};
+});
+await withPage('map/',async(w,doc,ready)=>{
+  const q=s=>doc.querySelector(s);
+  await ready(()=>q('.sm-action a')?.href===site+'map/#test2');
+  q('.sm-action a').click();
+  await ready(()=>q('#test2'));
+  doc.querySelectorAll('#test2 .sm-choice')[moduleQuiz[2].correct].click();
+  await ready(()=>q('#test2 .sm-result[data-ok=true]'));
+  const saved=JSON.parse(w.localStorage.getItem('arl.learning.v1'));
+  assert.deepEqual(saved.modules.m2,{attempts:2,first:false,correct:1,last:true});
+  assert(saved.clock.reviews['modules.m2']);
+  q('.sm-header a[href$="#catalog"]').click();
+  await ready(()=>w.location.hash==='#catalog');
+  q('[data-filter=done]').click();
+  await ready(()=>doc.querySelectorAll('.map-node').length===1);
+  assert(q('#m2'));
+},mapSave);
+console.log('OK 八境主线、训练流程、按目标查先修、存档恢复和错题订正');
+
 const earned=await withPage('world/', async(w,doc,ready)=>{
   const find=selector=>doc.querySelector(selector);
   assert.equal(doc.querySelectorAll('.wd-pin').length,8);
+  assert.equal(doc.querySelectorAll('.wd-stops [data-stop]').length,8);
   find('.wd-start').click();
   const helm=()=>doc.querySelectorAll('.wd-ferry-helm button');
   await ready(()=>helm().length===3);

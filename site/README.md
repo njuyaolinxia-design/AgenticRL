@@ -38,16 +38,27 @@
 - 浏览器本地的 `arl.learning.v1` 保存各项计数、首答及最近结果、实验完成状态、最近一项编号、每日学习记录与复习安排。原六关、八境存档继续用于判断解锁与通关。清空手记明细会重置每日记录和复习计划，保留通关进度和已获道印。重置六关会清除六关答题与课内实验，清空八境会清除相应的对战明细。
 - [journal.js](src/academy/journal.js) 定义主题和推荐顺序，[labCatalog.js](src/academy/labCatalog.js) 列出实验目标。在 `site` 下运行 `node check-learning.mjs`、`node check-clock.mjs` 和 `node check-cultivation.mjs` 可验证存档、跨日统计和推荐，无需启动服务器。
 
+## 一条主线看八境
+
+[知识地图](https://njuyaolinxia-design.github.io/AgenticRL/map/)按上课顺序列出每一境的目标、练习清单、独立验收和下一境会用到的记录。点开「看训练流程」，可以换一条测试或模拟回信重发，观察四份补丁怎样影响训练。已有目标可用「查先修」生成一条去重的学习路线，逐项自测。编号仍对应原有的 22 个知识模块。
+
+- 主线共 64 项，分别是 6 盏入门灯、17 个实验、22 道情境自测、11 项实操验收和 8 次突破考核。每个成果只计一次。选读文章和查看答案不加分，地图自测按最近一次回答计入进度。
+- [修炼手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/)按主题安排每日三课与到期复习。知识自测可完成今日「知」，并进入错题、订正和复习队列。原有 92 项主题进度、课程题首答正确率与主线进度分别统计。清空手记会删除知识自测记录。
+- 维护入口为 `src/academy/curriculum.js`，依赖来自 `domains.js`，每道题与逐项反馈在 `moduleQuiz.js`。本地运行 `node check-curriculum.mjs`、`node check-module-quiz.mjs` 和 `node check-module-learning.mjs` 可验证整条路线。
+
 ## 山河问道 · 八境历练
 
-[展开山河图](https://njuyaolinxia-design.github.io/AgenticRL/world/)，在八境里挑战 26 招。第一次来，建议先到[问津渡](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=ferry)掌舵避礁，再去[百工坊](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=mill)调闸清积压，最后上[归档塔](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=tower)模拟训练中断。这条路线共 10 招。其余五境随时开放，每境都有对应的随行课。
+[展开山河图](https://njuyaolinxia-design.github.io/AgenticRL/world/)，在八境里挑战 26 招。八境均可直达，点「本境学习路线」能回到知识地图的对应清单。战斗首胜获得法宝，突破考核全对获得道印。各项成绩互相独立。
 
 | 地点 | 动手过招 | 能带到下一境的法宝 |
 | --- | --- | --- |
+| [问津渡](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=ferry) · 3 招 | 掌舵、读记录、区分动作与反馈 | 观水印帮你在百工坊找到排队的补丁 |
+| [百工坊](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=mill) · 3 招 | 调节水车，消除积压 | 疏流印帮你在赤炉山算清每单占用的空间 |
 | [赤炉山](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=kiln) · 3 招 | 调节并发，观察多存一个词元怎样挤占显存，再回收空闲缓存页接新单 | 量炉印能在云枢关标出模型就绪时刻和版本差 |
 | [云枢关](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=gate) · 3 招 | 拨动时钟，检查生成回执，挑出训练时仍可用的两份答卷 | 验令印能在明镜湖核对原卷与判题版本 |
 | [明镜湖](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=lake) · 3 招 | 找出超时被误记的零分，重评原卷，重算每份成绩与均值的差 | 明辨印能在竹隐林定位外部原账和缺失回执 |
 | [竹隐林](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=bamboo) · 3 招 | 重建沙箱后核对外部记录，逐单决定复用结果、隔离或重试 | 查账印能在归档塔核对两本账，也能在问道峰补全记录 |
+| [归档塔](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=tower) · 4 招 | 从提交记录推断中断后应重跑哪些任务 | 复卷印帮你在问道峰核对实验条件和回滚记录 |
 | [问道峰](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=peak) · 4 招 | 剔除过期回答，调并发，做三组同题对照，交出复验卷 | 求证印能帮你回问津渡追查每一桨的凭据 |
 
 问道峰通关后可下载《山河问道-模拟复验卷.txt》。卷中保留三组原始记录、有效吞吐的计算方法和调回原并发数的条件。数据来自固定教学模拟，真机性能和训练效果还需另行验证。

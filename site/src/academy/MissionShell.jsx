@@ -30,6 +30,7 @@ export default function MissionShell({id,description,intro,steps,children}){
         </nav>
         <div>{children}
           <div className="mq-after">
+            <Link to={'/map/?realm='+mission.realm} className="arl-link"><Icon name="map" size={16}/>{mission.place}学习清单</Link>
             <span>宗门任务已通过 {missions.filter(m=>evidence[m.id]).length} / {missions.length}</span>
             {!evidence[id]?<a className="arl-link" href="#verify">回到独立验收 <Icon name="arrow" size={17}/></a>:
               next?<Link className="arl-link" to={next.path}>下一单 · {next.name} <Icon name="arrow" size={17}/></Link>:

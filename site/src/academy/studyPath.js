@@ -31,7 +31,11 @@ export const strands=[
 ].map(([lab,realm,title,ids,prompt])=>({lab,realm,title,ids:ids.split(' '),prompt}));
 
 const track=new Map(strands.flatMap(unit=>unit.ids.map(id=>[id,unit])));
-const isKnow=t=>t.group==='terms'||t.group==='quizzes';
+const isKnow=t=>t.group==='terms'||t.group==='quizzes'||t.group==='modules';
+// A map answer can set today's theme or come up for review. Keep new
+// material on the original path when the learner hasn't chosen the map.
+const unitOf=t=>t.group==='modules'?
+  {lab:t.lab,realm:t.topic,title:t.title,prompt:t.hint}:track.get(t.id);
 const isBattle=t=>t.group==='battles'||t.group==='trials';
 const keyOf=t=>t.group+'.'+t.id;
 
@@ -49,14 +53,14 @@ export function dailyPlan({data,world,today,day,due,exams,byKey,weak}){
   const pending=exams.find(t=>!t.passed);
   const finishedBattle=byKey.get(today.battle);
   const target=finishedBattle?.topic||pending?.id;
-  const inRealm=t=>track.get(t.id).realm===target;
+  const inRealm=t=>unitOf(t).realm===target;
   // Only the knowledge card determines the lesson. A lab, battle or visit
   // cannot move it. A learner who deliberately answers elsewhere can branch.
   const know=byKey.get(today.know)||weak.find(isKnow)||
     (recap&&reviews[0])||newTask||
     (target&&(reviews.find(inRealm)||sequence.find(inRealm)))||
     reviews[0]||sequence[day%sequence.length];
-  const strand=track.get(know.id);
+  const strand=unitOf(know);
   const {realm}=strand;
   const matches=t=>isBattle(t)&&t.topic===realm;
   // A ferry exam includes discounting and value updates. Keep it open in
@@ -72,7 +76,7 @@ export function dailyPlan({data,world,today,day,due,exams,byKey,weak}){
   const fight=finishedBattle||retry||familiar||exam||nextMove||due.find(matches)||moves[day%moves.length];
   const lab=byKey.get(today.lab)||labs.find(t=>t.id===strand.lab);
   const goals=[
-    ['know','知','答对一题',know.group==='terms'?'术语小测':'课程题',know],
+    ['know','知','答对一题',know.group==='terms'?'术语小测':know.group==='modules'?'知识自测':'课程题',know],
     ['lab','行','完成实验',lab.done?'再做一次':'动手验证',lab],
     ['battle','战',fight.group==='trials'?'突破考核':'挑战灵兽',fight.group==='trials'?'三问全对':'破一招',fight],
   ].map(([key,stamp,title,rule,task])=>({
@@ -80,7 +84,7 @@ export function dailyPlan({data,world,today,day,due,exams,byKey,weak}){
     review:due.some(t=>keyOf(t)===keyOf(task)),
   }));
   const chapter=labs.find(t=>t.id===strand.lab).path.split('#')[0];
-  const reading=['verl','uni'].includes(know.id)?know.path.split('#')[0]:
+  const reading=know.group==='modules'?know.guide:['verl','uni'].includes(know.id)?know.path.split('#')[0]:
     ['ppo','grpo'].includes(know.id)?'/docs/advanced/objectives/':chapter;
   return {goals,strand,reading,newTask,deferFerry};
 }

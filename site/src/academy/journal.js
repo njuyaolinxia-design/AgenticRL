@@ -2,6 +2,8 @@ import {lessons} from './lessons.js';
 import {glossary} from './glossary.js';
 import {labCatalog} from './labCatalog.js';
 import {regions,byId,route,clues} from './world/regions.js';
+import {modules,stationOf,curriculum,dimensions} from './curriculum.js';
+import {moduleQuiz} from './moduleQuiz.js';
 
 // Give each task one primary topic, even when several lessons mention it.
 // Progress inside a topic measures completed activities, not an exam grade.
@@ -24,11 +26,16 @@ const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic
   items[column].split(' ').map(id=>[id,topic])));
 const termTopics=topics(0),labTopics=topics(1);
 const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
-export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式'};
+export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测'};
 export const termPath=id=>'/glossary/?test='+id+'#'+id;
 export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
 export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
 const guideLabs={ferry:'j1',mill:'s3',kiln:'inference',gate:'s5',lake:'j5',tower:'s6',peak:'j6'};
+const mapChecks=modules.map(({id,title})=>{
+  const unit=stationOf(id);
+  return {id:'m'+id,topic:unit.id,lab:unit.lab,hint:moduleQuiz[id].prompt,
+    title:String(id).padStart(2,'0')+' · '+title,path:'/map/#test'+id,guide:'/map/#m'+id};
+});
 const framework=[
   {id:'verl',topic:'bamboo',title:'verl · 严格判分',hint:'分开检查答案的格式和数值。',path:'/docs/frameworks/verl/intro/#try',guide:'/glossary/#verifier'},
   {id:'uni',topic:'peak',title:'Uni-Agent · 通过率',hint:'先确认参加测试的是谁，再解释通过率。',path:'/docs/frameworks/uni-agent/intro/#try',guide:labById.j6.path},
@@ -53,7 +60,7 @@ function tasks({levels},world){
 }
 
 function track(group,task,saved){
-  const record=saved[group][task.id];
+  const record=saved[group]?.[task.id];
   const recent=saved.latest?.group===group&&saved.latest.id===task.id;
   const lab=group==='labs';
   const wrong=!!record&&!lab&&!record.last;
@@ -75,26 +82,30 @@ export function journal(saved,course,world){
   const groups=Object.entries(tasks(course,world)).map(([group,rows])=>[group,rows.map(t=>track(group,t,saved))]);
   const all=groups.flatMap(([,rows])=>rows);
   const byGroup=Object.fromEntries(groups);
-  const weak=all.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
+  // Map mastery has its own denominator. It shares the correction queue
+  // without changing the original course score or the 92 activity totals.
+  byGroup.modules=mapChecks.map(t=>track('modules',t,saved));
+  const scored=all.concat(byGroup.modules);
+  const weak=scored.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
     (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
-  const fixed=all.filter(t=>t.fixed);
+  const fixed=scored.filter(t=>t.fixed);
   const areas=regions.map(region=>{
     const items=all.filter(t=>t.topic===region.id);
     return {region,items,done:sum(items,t=>t.done),missed:sum(items,t=>t.wrong)};
   });
   const quiz=accuracy(byGroup.quizzes);
   const completed=Object.fromEntries(groups.map(([key,items])=>[key,sum(items,t=>t.done)]));
-  const next=recommend({all,weak,byGroup,course,world});
+  const next=recommend({all:scored,weak,byGroup,course,world,saved});
   return {byGroup,all,areas,weak,fixed,completed,quiz,next};
 }
 
 const actions={terms:'测一词',labs:'做实验',quizzes:'去答题',battles:'去过招'};
-function recommend({all,weak,byGroup,course,world}){
+function recommend({all,weak,byGroup,course,world,saved}){
   const pick=(task,reason,action=actions[task.group])=>({...task,reason,action});
   if(weak.length){
     const task=weak[0];
     const misses=task.record.attempts-task.record.correct;
-    return pick(task,'这'+({terms:'个词',quizzes:'道题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
   }
   const {labs,quizzes,terms,battles}=byGroup;
   const latest=all.find(i=>i.recent);
@@ -110,6 +121,7 @@ function recommend({all,weak,byGroup,course,world}){
       if(next)return pick(next,'刚刚破了「'+latest.title.split(' · ')[1]+'」。再试一招，看看能否独立判断。','继续挑战');
     }
     if(group==='labs'&&question(id))return pick(question(id),'刚做完「'+latest.title+'」，换一道题检验刚才的观察。');
+    if(group==='modules'&&lab(latest.lab))return pick(lab(latest.lab),'刚答对「'+latest.title+'」，试试'+region.place+'的配套实验。'+lab(latest.lab).hint);
     if(group==='quizzes'){
       const lesson=id.split('.')[0];
       if(question(lesson))return pick(question(lesson),'上一题已答对，再答一题就能点亮这关的灯。');
@@ -137,5 +149,8 @@ function recommend({all,weak,byGroup,course,world}){
   if(remaining)return pick(remaining,'到八境里换个场景，试试能否独立解决问题。');
   const pending=quizzes.concat(terms).find(t=>!t.done&&!t.locked);
   if(pending)return pick(pending,'这里还没有作答记录。用一道小测查漏补缺。');
+  const area=curriculum(saved,course,world).recommended;
+  if(area)return {topic:area.id,title:area.next.title,path:area.next.path,action:'继续'+dimensions[area.next.kind],
+    reason:'基础练习已经完成。接着完成'+area.place+'的学习清单。'+area.goal};
   return {topic:'peak',title:'用 verl 跑一次完整实验',path:'/docs/advanced/capstone/',reason:'手记中的练习都已完成。带着自己的记录，尝试独立复现一次训练。',action:'进入综合实验'};
 }

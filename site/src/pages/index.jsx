@@ -10,20 +10,30 @@ import {dailyStatus} from '../academy/studyClock';
 import {useToday} from '../academy/useToday';
 import {missions,nextMission} from '../academy/missions.js';
 import {useLearning} from '../academy/useLearning';
+import {useCurriculum} from '../academy/useCurriculum';
 import Panorama from '../academy/Panorama';
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials].flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules].flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
     <b>修炼手记 · 今日 {daily.count}/3</b>
     <span>{missed?missed+' 项待订正，回到错题再试一次':due?due+' 项到期，看看今天该复习什么':daily.count===3?'今日圆满 · 已连续修炼 '+daily.streak+' 天':'答一题，做实验，破一招。查看今日任务'}</span>
     <Icon name="arrow" size={19}/>
+  </Link>;
+}
+
+function MapLink(){
+  const {recommended,done,total}=useCurriculum();
+  return <Link className="home-road" to="/map/">
+    <Icon name="map" size={21}/><b>知识地图 · {done}/{total}</b>
+    <span>{recommended?(recommended.status==='retry'?'待订正':'下一步')+' · '+recommended.place+' · '+recommended.next.title:'八境主线已完成，回看知识目录'}</span>
+    <Icon name="arrow" size={18}/>
   </Link>;
 }
 
@@ -66,7 +76,7 @@ export default function Home(){
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
       <Panorama {...{river,levels,next,count,berth,started,recent}}/>
-      <div className="arl-wrap"><JournalLink/></div>
+      <div className="arl-wrap home-next"><MapLink/><JournalLink/></div>
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
         <MissionLink/>

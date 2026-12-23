@@ -1,6 +1,7 @@
 import React,{useRef,useState} from 'react';
 import Link from '@docusaurus/Link';
 import {termQuestions} from './termQuestions';
+import {moduleQuiz} from './moduleQuiz';
 import {lessons} from './lessons';
 import {recordAttempt} from './learning';
 
@@ -8,6 +9,7 @@ import {recordAttempt} from './learning';
 // and battles stay with the original exercise and its own progression rules.
 function card(task){
   if(task.group==='terms'&&task.record.correct>0)return termQuestions[task.id];
+  if(task.group==='modules'&&task.record.correct>0)return moduleQuiz[task.id.slice(1)];
   if(task.group==='quizzes'&&task.cleared){
     const [lesson,index]=task.id.split('.');
     return lessons[Number(lesson.slice(1))-1]?.questions[index];
@@ -38,12 +40,13 @@ export default function QuickReview({due}){
   function answer(i){
     if(round.pick!==null)return;
     const ok=i===row.q.correct;
-    recordAttempt(row.task.group==='terms'?'term':'quiz',row.task.id,ok);
+    recordAttempt({terms:'term',quizzes:'quiz',modules:'module'}[row.task.group],row.task.id,ok);
     setRound({...round,pick:i,correct:round.correct+Number(ok)});
   }
   const picked=row&&round.pick!==null;
   const ok=picked&&round.pick===row.q.correct;
   const label=x=>x.text||x;
+  const reason=i=>row.q.feedback?.[i]||row.q.choices[i].reason;
   return <section className="ct-drill" aria-label="快速温习">
     {!row?<div className="ct-start">
       <div><strong ref={title} tabIndex={-1}>{round?'本组答对 '+round.correct+' / '+round.tasks.length+' 题':'快速温习'}</strong>
@@ -62,8 +65,8 @@ export default function QuickReview({due}){
         {picked&&row.q.correct===i?'正确 · ':picked&&round.pick===i?'你选了 · ':''}{label(row.q.choices[i])}
       </button>)}
       {picked&&<div role="status">
-        <p><b>{ok?'答对了。':'再看一下。'}</b>{row.q.reason||row.q.choices[round.pick].reason}</p>
-        {!ok&&!row.q.reason&&<p>{row.q.choices[row.q.correct].reason}</p>}
+        <p><b>{ok?'答对了。':'再看一下。'}</b>{row.q.reason||reason(round.pick)}</p>
+        {!ok&&!row.q.reason&&<p>{reason(row.q.correct)}</p>}
         <div className="ct-start"><Link to={row.task.guide}>回看知识点 →</Link>
           <button type="button" className="arl-btn" onClick={()=>advance({...round,index:round.index+1,pick:null})}>
             {round.index+1<round.tasks.length?'下一题':'查看本组结果'}</button></div>

@@ -2,6 +2,7 @@ import {glossary} from './glossary.js';
 import {lessons} from './lessons.js';
 import {labCatalog} from './labCatalog.js';
 import {regions} from './world/regions.js';
+import {syllabus} from './curriculum.js';
 
 // Use the local calendar date, not the length of a local day (23–25 hours).
 const dayMs=86400000;
@@ -27,6 +28,8 @@ for(const lesson of lessons){
   lesson.questions.forEach((_,i)=>register('quizzes','j'+lesson.id+'.'+i,'know'));
 }
 for(const id of ['verl','uni'])register('quizzes',id,'know');
+for(const unit of syllabus)for(const n of unit.modules)register('modules','m'+n,'know');
+export const validModuleId=id=>typeof id==='string'&&slots.has('modules.'+id);
 for(const lab of labCatalog)register('labs',lab.id,'lab');
 for(const region of regions){
   region.moves.forEach((_,i)=>register('battles',region.id+'.'+i,'battle'));

@@ -1,11 +1,12 @@
 import {missions} from './missions.js';
-import {logStudy,readClock,resetClock} from './studyClock.js';
+import {logStudy,readClock,resetClock,validModuleId} from './studyClock.js';
 // Each scored activity has one bounded record. Never infer answers from a
 // page visit, a lantern or a replayable world star. Only counts and outcomes are stored locally.
 export const learningKey='arl.learning.v1';
 const evidenceIds=['python','math','memory','receipts',...missions.map(m=>m.id)];
-const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials']]);
+const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
+const validAttempt=(group,id)=>group==='modules'?validModuleId(id):validId(id);
 const listeners=new Set();
 let memory='', temporary=false;
 export const serverLearning=()=>'';
@@ -30,13 +31,13 @@ export function subscribeLearning(fn){
 }
 
 export function parseLearning(raw){
-  const state={terms:{},quizzes:{},battles:{},trials:{},labs:{},evidence:{},latest:null,clock:readClock()};
+  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},labs:{},evidence:{},latest:null,clock:readClock()};
   let value;
   try{value=raw&&JSON.parse(raw);}catch{return state;}
   if(!value||typeof value!=='object')return state;
   for(const group of groups.values()){
     for(const [id,item] of Object.entries(value[group]||{})){
-      if(!validId(id)||!item)continue;
+      if(!validAttempt(group,id)||!item)continue;
       const {attempts,correct,first,last}=item;
       if(!Number.isSafeInteger(attempts)||attempts<1||!Number.isSafeInteger(correct)||
         typeof first!=='boolean'||typeof last!=='boolean'||(attempts===1&&first!==last))continue;
@@ -57,7 +58,7 @@ export function parseLearning(raw){
 function commit(state){
   const {clock}=state;
   const any=clock.days.length||clock.archive||Object.keys(clock.reviews).length||
-    ['terms','quizzes','battles','trials','labs','evidence'].some(key=>Object.keys(state[key]).length);
+    [...groups.values(),'labs','evidence'].some(key=>Object.keys(state[key]).length);
   const next=any?JSON.stringify(state):'';
   if(next===memory)return;
   memory=next;
@@ -80,7 +81,7 @@ export function recordEvidence(id){
 const validVariant=n=>Number.isInteger(n)&&n>=0&&n<1000000;
 export function recordAttempt(kind,id,ok,variant){
   const group=groups.get(kind);
-  if(!group||!validId(id)||typeof ok!=='boolean')return;
+  if(!group||!validAttempt(group,id)||typeof ok!=='boolean')return;
   const state=parseLearning(readLearning());
   const old=state[group][id];
   state[group][id]={attempts:(old?.attempts||0)+1,correct:(old?.correct||0)+Number(ok),first:old?.first??ok,last:ok};

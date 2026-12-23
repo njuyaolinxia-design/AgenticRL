@@ -24,7 +24,7 @@ assert.equal(regions.length, 8);
 assert.equal(totalMoves, 26);
 assert.equal(route.length, regions.length);
 assert.deepEqual(new Set(route), new Set(ids(regions)));
-assert.deepEqual(route.slice(0, 3), ['ferry', 'mill', 'tower']);
+assert.deepEqual(route, ['ferry','mill','kiln','gate','lake','bamboo','tower','peak']);
 assert.equal(new Set(regions.map(r => r.reward)).size, regions.length);
 for (const [key, expected] of Object.entries({
   modules: ids(domains.flatMap(d => d.modules)), journey: ids(lessons),
