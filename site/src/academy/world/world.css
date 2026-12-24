@@ -349,6 +349,10 @@
 .wd-duty{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:space-between;border-block:1px solid var(--line);margin:-4px 0 12px}
 .wd-duty a{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:15px;font-weight:600}
 .wd-duty a+ a{color:var(--wd-gold)}
+@media(max-width:375px){
+  .wd-duty a svg{display:none}
+  .wd-world .wd-duty a{font-size:13px}
+}
 .wd-world .wd-lock{padding:10px 14px;margin:10px auto;background:var(--wash);border-left:3px solid var(--wd-gold)}
 .wd-world .wd-challenge{flex-wrap:wrap;text-decoration:none}
 .wd-poster .wd-challenge{width:100%}

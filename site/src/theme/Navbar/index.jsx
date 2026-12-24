@@ -11,6 +11,7 @@ const sections=[
     {to:'/?guide=1', label:'新手指南', hint:'第一次来，先试三个小任务', icon:'book'},
     {to:'/journey/', label:'入门六关', hint:'零基础，跟着小船学原理', icon:'compass', related:['/crossing/','/docs/start/']},
     {to:'/world/', label:'山河问道 · 八境历练', hint:'御剑闯关，检验所学', icon:'map'},
+    {to:'/growth/', label:'修炼者成长', hint:'佩戴法宝，做委托，查看工程能力', icon:'seal'},
     {to:'/progress/', label:'修炼手记 · 薄弱点与推荐', icon:'book'},
     {to:'/systems/', label:'系统实战', icon:'cube'},
     {to:'/infra/', label:'工程进阶', icon:'experiment', related:['/docs/advanced/']},

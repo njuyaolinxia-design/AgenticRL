@@ -430,15 +430,15 @@ small.study-result{display:block;font:500 14px/1.65 var(--ifm-font-family-base);
 small.study-result[data-complete=true]{color:var(--red);font-weight:600}
 .lex-test .study-result,.practice .study-result{margin-block:8px}
 
-.home-next{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.home-next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .home-next a{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:13px 20px;margin:0;border-block:1px solid var(--line);background:linear-gradient(100deg,var(--wash),transparent);color:var(--jade)}
 .home-next a:hover{background:var(--wash);text-decoration:none}
 .home-next b{font:600 20px/1.5 var(--serif)}
-.home-next a span{grid-column:1/3;padding:0;color:var(--muted);font-size:14px;text-wrap:pretty}
+.home-next a span{grid-column:1/3;padding:0;color:var(--muted);font-size:14px;text-wrap:balance}
 .home-next a svg:last-child{grid-area:1/3/3}
-@media(max-width:760px){
+@media(max-width:960px){
   .home-next{grid-template-columns:1fr;gap:0;margin-top:16px}
   .home-next a{padding:11px 14px}
-  .home-next .home-journal{border-top:0}
+  .home-next a+a{border-top:0}
   .home-next b{font-size:18px}
 }

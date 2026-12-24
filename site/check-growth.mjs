@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import {learningKey,parseLearning,recordAttempt,resetLearning} from './src/academy/learning.js';
+import {storageKey,describe,equip,defeat,finishTrial,clearWorld} from './src/academy/world/progress.js';
+import {regions} from './src/academy/world/regions.js';
+import {commissions,orderPlan,orderForRelic} from './src/academy/growth/route.js';
+import {ascent,awards,profileText} from './src/academy/growth/profile.js';
+import {buildSkills} from './src/academy/growth/skills.js';
+import {curriculum} from './src/academy/curriculum.js';
+import {journal} from './src/academy/journal.js';
+import {cultivation} from './src/academy/cultivation.js';
+import {describeProgress} from './src/academy/progress.js';
+import {localDay,dailyStatus} from './src/academy/studyClock.js';
+
+const db=new Map();
+globalThis.window={localStorage:{
+  getItem:k=>db.get(k)||null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k),
+}};
+const world=()=>describe(db.get(storageKey));
+const saved=()=>parseLearning(db.get(learningKey));
+const orders=()=>orderPlan(saved(),world());
+const grades=describeProgress('000000');
+const today=localDay();
+const review=(day=today)=>cultivation(journal(saved(),grades,world()),saved(),world(),day);
+const active=()=>orders().rows.filter(t=>!t.locked).map(t=>t.id);
+const pass={attempts:1,correct:1,last:true,first:true};
+assert.equal(awards.length,commissions.length);
+assert.deepEqual(active(),['receipt']);
+assert.equal(equip('mill'),false);
+assert(!describe('{"equipped":"tower"}').equipped);
+assert.equal(ascent(world()).path,'/world/?realm=ferry');
+assert.equal(orders().done,0);
+recordAttempt('order','toString',true);
+assert.deepEqual(saved().orders,{});
+for(const r of regions){
+  const job=orderForRelic(r.id);
+  assert(job.tools[r.id]);
+  for(let round=0;round<r.moves.length;round++)defeat(r.id,round);
+  const before=world();
+  assert(equip(r.id));
+  assert.deepEqual(world(),{...before,equipped:r.id});
+  assert.equal(ascent(world()).path,'/world/?realm='+r.id+'&trial=1');
+  finishTrial(r.id,3);
+  assert.equal(world().equipped,r.id);
+  if(job.realm===r.id)assert(!orders().rows[job.number-1].locked);
+}
+assert.equal(ascent(world()).label,'八境圆满');
+assert.equal(world().level,'大师');
+assert(equip(''));
+assert.equal(world().equipped,'');
+assert.deepEqual(active(),['receipt','capacity','release']);
+clearWorld();
+assert.equal(world().level,'凡人');
+assert.deepEqual(active(),['receipt']);
+const legacy=describe(JSON.stringify({scores:{kiln:2}}));
+assert(legacy.relics.includes('kiln')&&!legacy.passed.length);
+assert.equal(ascent(legacy).label,'再得 2 枚道印，晋入筑基');
+for(const order of commissions.slice(1)){
+  for(const [group,key] of [['challenge',order.ticket],['engineer',order.station]]){
+    const plan=orderPlan({[group]:{[key]:pass}},world());
+    assert.equal(plan.rows[order.number-1].locked,false);
+    assert.equal(plan.done,0);
+  }
+}
+recordAttempt('order','receipt',false,'查找重送');
+assert.equal(review().next.path,commissions[0].path);
+assert.equal(review().weak.length,1);
+assert.equal(review().goals[0].rule,'委托验收');
+assert.equal(review().today.count,0);
+assert.deepEqual(active(),['receipt']);
+recordAttempt('order','receipt',true,'已恢复');
+assert.equal(review().next.path,commissions[1].path);
+assert.deepEqual(active(),['receipt','capacity']);
+assert.equal(review().today.know,'orders.receipt');
+assert.equal(review().due.length,0);
+assert.equal(review(today+1).due[0].path,commissions[0].path);
+recordAttempt('order','receipt',true,'第二次恢复');
+assert.equal(saved().clock.reviews['orders.receipt'].stage,0);
+recordAttempt('order','receipt',false,'错答需订正');
+assert.equal(orders().done,1);
+assert.equal(orders().next.id,'receipt');
+assert.equal(saved().orders.receipt.proof,'第二次恢复');
+assert.equal(dailyStatus(saved().clock,today).count,1);
+recordAttempt('order','receipt',true,'修好');
+recordAttempt('order','capacity',true,'清空队列');
+recordAttempt('order','release',true,'完成续跑');
+assert.equal(orders().done,3);
+assert.equal(orders().next,undefined);
+assert.equal(world().passed.length,0);
+assert.equal(review().today.count,1);
+const course=curriculum(saved(),grades,world());
+const skills=buildSkills(course,saved(),orders().rows);
+const text=profileText(world(),skills,orders(),'https://example.org/AgenticRL');
+assert.equal(text.match(/^- \[x\]/gm).length,3);
+assert.equal(text.match(/^- \[ \]/gm).length,77);
+assert(text.includes('完成续跑')&&text.includes('https://example.org/AgenticRL/growth/?order=release#orders'));
+assert(!text.includes('undefined'));
+resetLearning('journal');
+assert.equal(orders().done,0);
+for(let round=0;round<3;round++)defeat('mill',round);
+equip('mill');
+finishTrial('mill',3);
+recordAttempt('order','capacity',false,'要复练');
+clearWorld();
+assert.equal(world().equipped,'');
+assert.equal(orders().next.id,'capacity');
+assert.equal(review().weak[0].path,commissions[1].path);
+delete globalThis.window;
+console.log('OK 修炼者成长 · 佩戴、老称号、跨线解锁、委托验收、每日复练、重置与导出');

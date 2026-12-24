@@ -415,6 +415,14 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+const growthPage=checkPage('growth/',['修炼者成长','朱砂剑穗','随身法宝','实战委托','能力与证据','下载记录']);
+for(const id of ['receipt','capacity','release']){
+  assert(growthPage.includes('order='+id+'#orders'),'missing order '+id);
+}
+for(const path of ['','progress/','world/','map/']){
+  const main=read(path+'index.html').split('<main')[1].split('</main>')[0];
+  assert(main.includes(base.pathname+'growth/'),path+' missing growth link');
+}
 const challengePage=checkPage('challenge/',['工程师独立挑战','现场材料','评分异常','权重同步','存档恢复','下载复现实验包']);
 assert(challengePage.includes('href="'+base.pathname+'labs/incident-lab.zip"'),'missing incident download URL');
 for(const id of ['signal','memory','stream','restore']){

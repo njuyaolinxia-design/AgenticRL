@@ -154,7 +154,7 @@ function Guide({close,next,levels,launch}){
           {complete&&<button type="button" data-guide="restart" onClick={()=>change(0)}>换个起点</button>}
         </footer>
         {complete&&<div className="wg-muted">
-          <p>查学习顺序看<Link to="/map/">知识地图</Link>，挑战灵兽去<Link to="/world/">八境历练</Link>，想练排障走<Link to="/engineer/">工程师路线</Link>。错题和复习安排都在<Link to="/progress/">修炼手记</Link>。</p>
+          <p>查学习顺序看<Link to="/map/">知识地图</Link>，挑战灵兽去<Link to="/world/">八境历练</Link>，想练排障走<Link to="/engineer/">工程师路线</Link>。错题和复习安排都在<Link to="/progress/">修炼手记</Link>。拿到法宝后，去<Link to="/growth/">修炼者成长</Link>佩戴它、接委托。</p>
           <p>请用同一浏览器继续学习。菜单里可以重开「新手指南」。</p>
         </div>}
       </div>

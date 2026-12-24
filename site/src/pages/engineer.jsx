@@ -12,6 +12,7 @@ import {byId} from '../academy/world/regions';
 import {recordAttempt} from '../academy/learning';
 import {useLearning} from '../academy/useLearning';
 import StudyResult from '../academy/StudyResult';
+import {commissions} from '../academy/growth/route';
 import ChallengeLink from '../academy/challenge/ChallengeLink';
 import {engineerProgress,logbook} from '../academy/engineer/route';
 import {Duty,Memory} from '../academy/engineer/Incidents.jsx';
@@ -66,6 +67,7 @@ function Support({step,plan}){
 }
 
 function Station({step,plan}){
+  const unlock=commissions.find(t=>t.station===step.id);
   const {id,number,record}=step;
   const Lesson=lessons[id];
   const [submitted,show]=useState(null);
@@ -98,6 +100,7 @@ function Station({step,plan}){
     {submitted&&<section ref={feedback} tabIndex={-1} className="eng-result" role="status" data-ok={submitted.ok}>
       <h3>{submitted.ok?'上次提交已通过':'这次还差一步'} · {step.label}</h3>
       <p>{submitted.message}</p>
+      {submitted.ok&&unlock&&<Link to={unlock.path}>可接取实战委托 · {unlock.title} →</Link>}
       <StudyResult item={'engineer.'+id}/>
       <div className="eng-row">
         {submitted.ok?plan.next?<Link className="eng-submit eng-next" to={plan.next.path+'#task'}>

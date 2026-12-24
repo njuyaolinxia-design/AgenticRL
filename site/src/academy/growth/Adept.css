@@ -1,0 +1,24 @@
+.adept{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){
+  .adept-rider{animation:adept-drift 5.6s ease-in-out infinite alternate}
+  .adept-hair{transform-origin:148px 60px;animation:adept-wind 3.8s ease-in-out -1s infinite alternate}
+  .adept-ribbon{transform-origin:155px 36px;animation:adept-wind 2.7s ease-in-out infinite alternate-reverse}
+  .adept-hem,.adept-stream{transform-origin:156px 162px;animation:adept-wind 3.2s ease-in-out infinite alternate}
+  .adept-stream{animation-duration:2.4s;animation-delay:-1.6s}
+  .adept-knot,.adept-pendant{transform-origin:216px 142px;animation:adept-swing 2.2s ease-in-out -1s infinite alternate}
+  .adept-pendant{transform-origin:186px 158px;animation-delay:-2s}
+  .adept-leaves{animation:adept-blow 4.2s ease-in-out infinite}
+  .adept-orbit{transform-origin:165px 156px;animation:adept-turn 96s linear infinite}
+  .adept-glow,.adept-current{animation:adept-light 2.6s ease-in-out infinite alternate}
+  .adept-seal{animation:adept-drift 1.8s ease-in-out infinite alternate-reverse}
+}
+@keyframes adept-drift{to{transform:translateY(-4px)}}
+@keyframes adept-wind{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+@keyframes adept-swing{to{transform:rotate(12deg)}}
+@keyframes adept-turn{to{transform:rotate(360deg)}}
+@keyframes adept-light{to{opacity:.42}}
+@keyframes adept-blow{
+  from{transform:translate(20px,-13px);opacity:0}
+  35%,70%{opacity:.8}
+  to{transform:translate(-10px,8px);opacity:0}
+}

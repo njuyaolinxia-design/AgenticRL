@@ -1,3 +1,4 @@
+import {relicPath} from '../growth/route';
 import StudyResult from '../StudyResult';
 import React, {useState, useEffect, useRef} from 'react';
 import Link from '@docusaurus/Link';
@@ -76,6 +77,7 @@ function Prize({region, result, next, choose, exit, progress}) {
     {!next&&<p>已集齐八件法宝。想晋级，去参加各境的突破考核。想动手做项目，去问道峰的随行课。</p>}
     <div className="wd-actions">
       <Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>
+      <Link className="wd-btn" to={relicPath(region.id)}>佩戴{region.reward}</Link>
       <Link className="wd-btn" to={'/map/?realm='+region.id}>本境学习清单</Link>
       <button type="button" className="wd-btn" onClick={exit}>返回地图</button>
       <button type="button" className="wd-btn" onClick={()=>choose(next||'peak')}>

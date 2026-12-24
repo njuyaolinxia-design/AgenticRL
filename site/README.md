@@ -16,6 +16,14 @@
 
 启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
+## 修炼者成长与实战委托
+
+[成长页](https://njuyaolinxia-design.github.io/AgenticRL/growth/)将主线与实战归入六项能力，可回到每份练习查看依据。学员可佩戴八境法宝，辅助核对回执、分配显存和断电恢复。委托验收加入今日「知」和间隔复习，换题重练只更新记录，每单首次完成才增加一件配饰。
+
+第二、三份委托分别在前一份通过后开放。已通过百工坊或归档塔考核、工程师路线相关站点或独立挑战相关工单的学员，也可直接接对应委托。场景和数值均为教学模拟。八境称号仍依道印晋升，工程练习进度独立统计。
+
+运行 `npm run check:growth` 检查存档兼容、法宝归属、跨线解锁、九组题目和 80 项练习的唯一归类。完整的 `npm run check` 还会在构建产物中测试佩戴、订正、验收和手记续接。
+
 ## 新手指南与工程师独立挑战
 
 第一次来可从[三步演练](https://njuyaolinxia-design.github.io/AgenticRL/?guide=1)认识课程、地图与手记。完成工程师路线后，试着独立处理[四张故障工单](https://njuyaolinxia-design.github.io/AgenticRL/challenge/)。先查日志、引用源码，再做对照实验，交付修复、验收和回滚方案。网页按结构化选择和复测结果判分，自述留给自己或同伴复核。草稿和成绩只存于当前浏览器，可导出交接单。

@@ -26,6 +26,9 @@ function Bag({progress, close, choose, reset}) {
       <p>通关得法宝，突破得道印。已获 {progress.passed.length} / 8 枚道印。{until?'再得 '+until.need+' 枚道印，晋入'+until.name+'。':'八境突破，已成大师。'}</p>
       {progress.floor>progress.passed.length&&<p>原有境界已保留，旧版法印可继续使用。</p>}
       <Link className="arl-link wd-journal" to="/progress/?view=trials#training" onClick={close}>查看八境突破考核 <Icon name="arrow" size={16}/></Link>
+      <Link className="arl-link wd-journal" to="/growth/#relics" onClick={close}>
+        {progress.equipped?'已佩戴'+byId(progress.equipped).reward+' · 更换法宝':'佩戴法宝，辅助实战委托'} <Icon name="arrow" size={16}/>
+      </Link>
       <p className="wd-star"><Star/> 一击破招 {progress.perfect} / {totalMoves}　每招首次出手答对就能点星，重玩可补。</p>
       <Link className="arl-link wd-journal" to="/progress/" onClick={close}>
         <Icon name="book" size={16}/>修炼手记 · 查看薄弱点与下一步<Icon name="arrow" size={16}/>
@@ -39,7 +42,7 @@ function Bag({progress, close, choose, reset}) {
           <Icon name="arrow" size={17}/>
         </button>;
       })}
-      {confirm?<div><p>清空本浏览器的八境进度、法宝、突破道印和手记中的八境对战记录及今日战绩？书院六关及印谱会保留。</p>
+      {confirm?<div><p>清空本浏览器的八境进度、随身法宝、突破道印和手记中的八境对战记录及今日战绩？书院六关及印谱会保留。</p>
         <div className="wd-actions">
           <button type="button" className="wd-btn" onClick={()=>ask(false)}>取消</button>
           <button type="button" className="wd-btn" onClick={reset}>确认清空八境</button>
@@ -103,6 +106,7 @@ export default function World() {
       </header>
       {!testing&&!playing&&<nav className="wd-duty" aria-label="今日修炼">
         <Link to="/progress/#training"><Icon name="sun" size={16}/> 今日修炼 {daily.count}/3</Link>
+        <Link to="/growth/"><Icon name="compass" size={16}/>修炼者成长</Link>
         <Link to="/progress/?view=trials#training"><Icon name="seal" size={16}/> 突破考核 {progress.passed.length}/8 <Icon name="arrow" size={15}/></Link>
       </nav>}
       {asked&&!testing&&<p className="wd-lock" role="status">先在{region.place}破完 {region.moves.length} 招，再来挑战突破考核。还差 {region.moves.length-progress.scores[region.id]} 招。</p>}

@@ -1,3 +1,4 @@
+import {commissions} from './growth/route.js';
 import {tickets} from './challenge/route.js';
 import {stations} from './engineer/route.js';
 import {stages as projectStages} from './verlProject/route.js';
@@ -31,6 +32,7 @@ for(const lesson of lessons){
   lesson.questions.forEach((_,i)=>register('quizzes','j'+lesson.id+'.'+i,'know'));
 }
 for(const id of ['verl','uni'])register('quizzes',id,'know');
+for(const order of commissions)register('orders',order.id,'know');
 for(const t of tickets)register('challenge',t.id,'know');
 for(const station of stations)register('engineer',station.id,'know');
 for(const stage of projectStages)register('project',stage.id,'know');

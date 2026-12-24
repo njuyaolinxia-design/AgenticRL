@@ -1,0 +1,64 @@
+.go-order{font-size:16px;line-height:1.72;color:var(--ink);font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere;container-type:inline-size}
+.go-order fieldset{border:none;margin:0;padding:0;min-width:0}
+.go-order legend{margin:0 0 9px;padding:0;font-weight:600;font-size:16px;line-height:1.6}
+.go-order p{margin:0 0 13px;text-wrap:pretty}
+.go-order small,.go-order .go-top{font-size:14px;color:var(--muted);line-height:1.55}
+.go-top,.go-foot,.go-stats{display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap}
+.go-top{justify-content:space-between;scroll-margin-top:84px;margin:0 0 12px;border-bottom:1px solid var(--line);padding:0 0 6px}
+.go-order .go-top a,.go-order button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:6px}
+.go-order button,.go-order select,.go-order input{border:1px solid var(--line);font:inherit;line-height:1.45;color:var(--ink);background:var(--sheet);border-radius:6px;min-height:46px;min-width:0;padding:8px 10px}
+.go-order button:enabled:hover{border-color:var(--jade)}
+.go-order :is(button,input,select,a):focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.go-order .go-tool,.go-order .go-run,.go-order [data-go=again]{color:var(--jade);font-size:15px;font-weight:580;padding:9px 14px}
+.go-order .go-tool{margin:0 0 14px;background:var(--wash)}
+.go-order .go-run{margin-top:12px}
+.go-order button[aria-pressed=true],.go-order [data-go=submit]{background:#21574c;color:#fffbee;border-color:#21574c;box-shadow:inset 0 0 0 2px #21574c,inset 0 0 0 3px #f2d49379}
+.go-order :is(.go-run,[data-go=submit]):disabled{color:var(--muted);border-color:var(--line);background:var(--wash);box-shadow:none}
+.go-order [data-go=submit]{padding:9px 21px;font-weight:600}
+.go-order .go-cards,.go-order .go-seconds,.go-order .go-batches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.go-order .go-work fieldset+fieldset{margin-top:16px}
+.go-order .go-cards button,.go-order .go-batches button{flex-direction:column;gap:2px;padding-inline:3px}
+.go-order .go-cards small{color:inherit;font-size:13px}
+.go-order .go-cards button[data-match=true]{outline:2px dashed var(--red);outline-offset:1px}
+.go-order :is(.go-note,.go-aid,.go-alert,.go-monitor){display:block;background:var(--wash);border-left:3px solid var(--jade);border-radius:3px;margin:12px 0;padding:9px 13px;font-size:15px;line-height:1.7}
+.go-order .go-aid{border-color:#b18446}
+.go-order .go-aid span,.go-order .go-note span{display:inline-block}
+.go-order .go-alert{border-color:var(--red);color:var(--red)}
+.go-number,.go-slots label{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-weight:600}
+.go-order .go-number input{width:108px;font-weight:400}
+.go-order .go-number input::placeholder{color:var(--muted)}
+.go-order .go-slots{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.go-order .go-slots select{display:block;width:100%;font-weight:400}
+.go-order .go-monitor{border:none;padding:12px 16px}
+.go-stats{justify-content:space-between;margin:0 0 7px;color:var(--jade)}
+.go-stats b[data-warn=true]{color:var(--red)}
+.go-order .go-monitor p{margin:0;padding:2px 8px}
+.go-flow{display:grid;grid-template-columns:4.4em minmax(0,1fr) 4em;align-items:center;font-size:14px}
+.go-flow span+span{height:8px;border-radius:5px;background:var(--sheet)}
+.go-flow i{display:block;height:100%;background:var(--jade);border-radius:5px;transition:width .22s ease-out}
+.go-flow b{text-align:right}
+.go-order .go-seconds{grid-template-columns:repeat(6,minmax(0,1fr))}
+.go-order .go-seconds button{padding-inline:1px}
+.go-lane{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center}
+.go-lane span{background:var(--sheet);border-radius:4px}
+.go-lane [data-now=true]{color:var(--sheet);background:var(--jade)}
+.go-order .go-batches{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+.go-order .go-batches button span{font-size:14px}
+.go-foot,.go-outcome{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+.go-foot small{flex:1 1 165px}
+.go-outcome>b{color:var(--jade);font:600 19px/1.5 var(--serif)}
+.go-outcome[data-ok=false]>b{color:var(--red)}
+.go-order .go-outcome p{margin:6px 0 10px}
+@container(max-width:420px){
+  .go-order .go-seconds{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .go-order .go-cards,.go-order .go-batches{gap:5px}
+  .go-order .go-batches button span{font-size:13px}
+  .go-order .go-top{gap:0 10px}
+  .go-order .go-monitor{padding:10px}
+  .go-order .go-foot button,.go-order .go-run{width:100%}
+}
+@container(max-width:246px){
+  .go-order .go-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .go-order .go-batches{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.go-flow i{transition:none}}

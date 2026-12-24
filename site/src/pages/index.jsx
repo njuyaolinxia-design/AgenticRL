@@ -1,4 +1,5 @@
 import Welcome from '../academy/welcome/Welcome';
+import {orderPlan} from '../academy/growth/route';
 import ChallengeLink from '../academy/challenge/ChallengeLink';
 import EngineerLink from '../academy/engineer/EngineerLink';
 import ProjectLink from '../academy/verlProject/ProjectLink';
@@ -18,11 +19,11 @@ import {useCurriculum} from '../academy/useCurriculum';
 import Panorama from '../academy/Panorama';
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge].filter(Boolean).flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders].filter(Boolean).flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
@@ -36,7 +37,17 @@ function MapLink(){
   const {recommended,done,total}=useCurriculum();
   return <Link className="home-road" to="/map/">
     <Icon name="map" size={21}/><b>知识地图 · {done}/{total}</b>
-    <span>{recommended?(recommended.status==='retry'?'待订正':'下一步')+' · '+recommended.place+' · '+recommended.next.title:'八境主线已完成，回看知识目录'}</span>
+    <span>{recommended?(recommended.status==='retry'?'待订正':'下一步')+' · '+recommended.next.title:'八境主线已完成，回看知识目录'}</span>
+    <Icon name="arrow" size={18}/>
+  </Link>;
+}
+
+function GrowthLink(){
+  const {world,saved}=useCurriculum();
+  const plan=orderPlan(saved,world);
+  return <Link className="home-growth" to="/growth/">
+    <Icon name="seal" size={21}/><b>修炼者成长 · {world.level}</b>
+    <span>{plan.next?'委托 '+plan.done+'/3 · '+plan.next.title:'三份委托已通过 · 查看能力与证据'}</span>
     <Icon name="arrow" size={18}/>
   </Link>;
 }
@@ -81,7 +92,7 @@ export default function Home(){
     <main className="arl-home">
       <Welcome next={next} levels={levels}/>
       <Panorama {...{river,levels,next,count,berth,started,recent}}/>
-      <div className="arl-wrap home-next"><MapLink/><JournalLink/></div>
+      <div className="arl-wrap home-next"><MapLink/><JournalLink/><GrowthLink/></div>
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
         <MissionLink/>

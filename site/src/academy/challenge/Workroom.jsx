@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import Link from '@docusaurus/Link';
 import {Icon,pad} from '../common';
 import {recordAttempt} from '../learning';
+import {commissions} from '../growth/route';
 import StudyResult from '../StudyResult';
 import {shuffled,baseline,differs,settings,probe,missing,grade,freshRound,experiment,currentRun,handoff,loadRound,storeRound} from './assessment.js';
 
@@ -126,6 +127,7 @@ function Proposal({t,d,edit}){
 }
 
 function Closed({t,d,plan,restart,justPassed}){
+  const unlock=commissions.find(job=>job.ticket===t.id);
   const {solo}=grade(t,d);
   return <section className="ic-close" data-solo={solo}>
     <div className="arl-kicker"><Icon name="seal"/>本轮{solo?'独立通过':'验收通过'}</div>
@@ -145,6 +147,7 @@ function Closed({t,d,plan,restart,justPassed}){
       {plan.next?<Link className="ic-secondary" data-op="next" to={plan.next.path+'#board'}>{plan.next.retry?'订正':'下一案'} · {plan.next.label} <Icon name="arrow" size={16}/></Link>:
         <a href="#review">四案已结 · 回看记录 →</a>}
     </div>
+    {unlock&&<Link className="arl-link" to={unlock.path}>可接取实战委托 · {unlock.title} →</Link>}
     <p className="ic-muted">本轮已用 {d.hints} 条提示，订正 {d.misses} 次。换题会清空本轮草稿与交接单，保留成绩。请先下载需要的记录。</p>
     <button className="ic-secondary" type="button" data-op="new" onClick={restart}>换数再挑战</button>
   </section>;

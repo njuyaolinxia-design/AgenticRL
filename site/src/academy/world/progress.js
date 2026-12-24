@@ -46,7 +46,8 @@ export function describe(raw) {
   const floor=saved?.edition!==3?previous:
     Number.isInteger(saved.floor)&&saved.floor>=0&&saved.floor<=previous?saved.floor:0;
   const level=rank(Math.max(floor,passed.length));
-  return {scores,stars,perfect,inherited,relics,solved,next,at,level,trials,passed,floor};
+  const equipped=relics.includes(saved?.equipped)?saved.equipped:'';
+  return {equipped,scores,stars,perfect,inherited,relics,solved,next,at,level,trials,passed,floor};
 }
 
 let memory = '';
@@ -85,8 +86,16 @@ function save(value) {
 }
 export function clearWorld() { resetLearning('world'); save(''); }
 
-function persist({scores, stars, inherited, trials, floor}, at) {
-  save(JSON.stringify({edition:3, scores, stars, inherited, at, trials, floor}));
+function persist({scores, stars, inherited, trials, floor, equipped}, at) {
+  save(JSON.stringify({edition:3, scores, stars, inherited, at, trials, floor, equipped}));
+}
+
+// The selected tool affects workshop diagnostics only. It cannot award a seal.
+export function equip(id){
+  const state=describe(snapshot());
+  if(id!==''&&!state.relics.includes(id))return false;
+  if(state.equipped!==id)persist({...state,equipped:id},state.at);
+  return true;
 }
 
 export function visit(id) {

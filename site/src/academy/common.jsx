@@ -128,6 +128,7 @@ export function Stamps({onClose}){
         <small>第{numerals[l.id]}关 · {levels[l.id-1]?'还差一题':'待点亮'}</small>
       </Link>)}</div>
     {count===6&&<Link className="arl-link seal-done" to="/systems/" onClick={onClose}>进入系统实战 <Icon name="arrow" size={17}/></Link>}
+    <div><Link className="arl-link seal-done" to="/growth/" onClick={onClose}><Icon name="compass" size={17}/>修炼者成长 · 法宝、委托与能力</Link></div>
     <div><Link className="arl-link seal-done" to="/progress/" onClick={onClose}><Icon name="book" size={17}/>修炼手记 · 今日任务、复习与突破</Link></div>
     <div><Link className="arl-link seal-done" to="/world/" onClick={onClose}><Icon name="map" size={17}/>山河问道 · 查看八境修炼进度</Link></div>
     <p className="arl-note">{volatile?'浏览器存储不可用。本次仍可学习，刷新后记录可能丢失。':'进度和停靠位置保存在当前浏览器，清除站点数据后会重置。'}</p>

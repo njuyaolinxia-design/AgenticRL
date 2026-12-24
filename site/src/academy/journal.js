@@ -1,3 +1,4 @@
+import {orderPlan} from './growth/route.js';
 import {tickets} from './challenge/route.js';
 import {stations} from './engineer/route.js';
 import {stages as projectStages,projectProgress} from './verlProject/route.js';
@@ -29,7 +30,7 @@ const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic
   items[column].split(' ').map(id=>[id,topic])));
 const termTopics=topics(0),labTopics=topics(1);
 const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
-export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战'};
+export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托'};
 export const termPath=id=>'/glossary/?test='+id+'#'+id;
 export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
 export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
@@ -69,7 +70,7 @@ function track(group,task,saved){
   const wrong=!!record&&!lab&&!record.last;
   const fixed=!lab&&record?.last&&record.attempts>record.correct;
   const done=lab?!!record:record?record.last:!!task.cleared;
-  const label=wrong?'待复练':fixed?'已订正':lab?(done?'已完成':'待动手'):
+  const label=task.locked&&group==='orders'?'看解锁条件':wrong?'待复练':fixed?'已订正':lab?(done?'已完成':'待动手'):
     record?'已答对':task.cleared?'已通过 · 未测':task.locked?'待解锁':'待测';
   return {...task,group,record,recent,wrong,fixed:!!fixed,done,label};
 }
@@ -92,7 +93,8 @@ export function journal(saved,course,world){
   byGroup.engineer=stations.map(t=>track('engineer',{...t,title:t.label+' · '+t.title,
     hint:saved.engineer?.[t.id]?.message||t.hint},saved));
   byGroup.challenge=tickets.map(t=>track('challenge',{...t,hint:saved.challenge?.[t.id]?.message||t.hint},saved));
-  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge);
+  byGroup.orders=orderPlan(saved,world).rows.map(t=>track('orders',{...t,hint:t.record?.message||t.hint},saved));
+  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders);
   const weak=scored.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
     (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
   const fixed=scored.filter(t=>t.fixed);
@@ -112,7 +114,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(weak.length){
     const task=weak[0];
     const misses=task.record.attempts-task.record.correct;
-    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
   }
   const {labs,quizzes,terms,battles}=byGroup;
   const latest=all.find(i=>i.recent);
@@ -123,6 +125,10 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(latest){
     const {group,topic,id}=latest;
     const region=byId(topic);
+    if(group==='orders'){
+      const next=byGroup.orders.find(t=>!t.done&&!t.locked);
+      if(next)return pick(next,next.hint,'继续实战委托');
+    }
     if(group==='challenge'){
       const next=byGroup.challenge.find(t=>!t.done);
       if(next)return pick(next,next.question,'接下一份工单');
@@ -173,5 +179,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(nextStation)return pick(nextStation,nextStation.bridge,'进入工程师路线');
   const ticket=byGroup.challenge.find(t=>!t.done);
   if(ticket)return pick(ticket,ticket.question,'接手独立挑战');
+  const order=byGroup.orders.find(t=>!t.done&&!t.locked);
+  if(order)return pick(order,order.hint,'接取实战委托');
   return {topic:'peak',title:'用 verl 跑一次完整实验',path:'/docs/advanced/capstone/',reason:'手记中的练习都已完成。带着自己的记录，尝试独立复现一次训练。',action:'进入综合实验'};
 }

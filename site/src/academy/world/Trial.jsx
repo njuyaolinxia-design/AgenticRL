@@ -78,6 +78,7 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
         前往{byId(target).place} <Icon name="arrow" size={17}/>
       </button>}
       <Link to="/progress/" className="wd-btn"><Icon name="book" size={17}/>修炼手记</Link>
+      {passed&&<Link to="/growth/" className="wd-btn">查看角色成长</Link>}
       <Link to={'/map/?realm='+region.id} className="wd-btn">回看本境清单</Link>
     </div>
   </div>;

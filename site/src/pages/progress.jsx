@@ -5,6 +5,7 @@ import {useHistory,useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {cultivation} from '../academy/cultivation';
 import {curriculum,foundations,routeTo} from '../academy/curriculum';
+import {orderPlan} from '../academy/growth/route';
 import {challengeProgress,tickets,draftName} from '../academy/challenge/route';
 import {engineerProgress} from '../academy/engineer/route';
 import {projectProgress} from '../academy/verlProject/route';
@@ -42,7 +43,7 @@ function Offer({next,weak}){
 
 const trainingViews=['daily','review','trials'];
 const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
-  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线',challenge:'独立挑战'};
+  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托'};
 function Metrics({data,world,view,select}){
   const {byGroup:g,completed:c,quiz:q}=data;
   const rows=[
@@ -67,18 +68,18 @@ function Checklist({items}){
     const {id,group,label,record,wrong,locked}=t;
     const description=group==='labs'?t.hint:record?
       '首答'+(record.first?'正确':'有误')+' · 共答对 '+record.correct+' / '+record.attempts+' 次':
-      locked?(group==='battles'?'先通过上一招':'先答对第一题'):t.cleared?'保留过关记录，复练可补测':'';
+      locked?(group==='orders'?'先完成「'+t.prior.title+'」，或通过相关考核':group==='battles'?'先通过上一招':'先答对第一题'):t.cleared?'保留过关记录，复练可补测':'';
     const body=<>
       <div><small>{kinds[group]||'考核'} · {byId(t.topic).skill}</small><b>{t.title}</b>
         {t.prompt&&<span>{t.prompt}</span>}
         {description&&<span>{description}</span>}
-        {['engineer','challenge'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
+        {['engineer','challenge','orders'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
         {wrong&&<span className="jr-hint">{t.hint}</span>}
       </div>
-      <strong>{label}{!locked&&<Icon name="arrow" size={16}/>}</strong>
+      <strong>{label}{(!locked||group==='orders')&&<Icon name="arrow" size={16}/>}</strong>
     </>;
     return <li key={group+id} data-item={group+'-'+id} data-wrong={wrong}>
-      {locked?<div aria-disabled="true">{body}</div>:<Link to={t.path}>{body}</Link>}
+      {locked&&group!=='orders'?<div aria-disabled="true">{body}</div>:<Link to={t.path}>{body}</Link>}
     </li>;
   })}</ul>;
 }
@@ -111,10 +112,10 @@ function Areas({areas,world}){
 
 function Review({data,world,view,select,heading}){
   const {weak,fixed,all,byGroup,areas}=data;
-  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge).filter(t=>!t.done&&!t.wrong);
+  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders).filter(t=>!t.done&&!t.wrong);
   const lists={weak,fixed,todo,...byGroup};
   const items=lists[view];
-  const stats=['terms','quizzes','battles','modules','project','engineer','challenge'].includes(view)&&accuracy(items);
+  const stats=['terms','quizzes','battles','modules','project','engineer','challenge','orders'].includes(view)&&accuracy(items);
   const info={
     all:'这里按复习主题归类术语、实验、课程题和招式。知识地图按上课顺序安排，自测单独统计。',
     weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
@@ -122,6 +123,7 @@ function Review({data,world,view,select,heading}){
     todo:'还没完成的基础练习、知识自测和项目验收。按关卡顺序解锁的题目和招式会标明前置步骤。',
     labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
     quizzes:'含六关的 12 道题和 verl、Uni-Agent 的 2 道框架题。每题仅第一次作答计入首答正确率。',
+    orders:'三份实战委托都可换题重练。首次验收通过会获得配饰，重练出错会进入待复练，保留以往的通过记录。',
     challenge:'每份工单首次提交计入首答率。新一轮不看提示且一次通过，会留下独立通过记录。手记保留以往通过的方案，重练出错后仍可订正。',
     engineer:'每站提交验收后才计分。这里保留最近通过时的方案，重练答错会提示具体原因和复练入口。',
     project:'四个阶段分别验收。重练出错会进入待复练，保留此前通过的成绩。CPU 文件核对不参与正确率。',
@@ -187,6 +189,22 @@ function Project({saved,select,view}){
       <button type="button" data-group="project" aria-pressed={view==='project'} onClick={()=>select('project',true)}>验收记录 <Icon name="arrow" size={16}/></button>
     </div>
     <Link className="jr-cpu" to="/projects/verl/#delivery">{plan.cpu?'CPU 报告已核对 · 查看双卡实验':'电脑练习 · 下载项目包或核对 CPU 报告'} →</Link>
+  </section>;
+}
+
+function Growth({saved,world,select,view}){
+  const {rows,next,done}=orderPlan(saved,world);
+  return <section className="jr-route jr-growth" id="growth" aria-label="修炼者成长与实战委托">
+    <div><Link to="/growth/"><Icon name="seal" size={19}/> 修炼者成长</Link>
+      <span>法宝 {world.relics.length}/8 · 委托 {done}/3</span></div>
+    <p>{next?.retry?next.record.message:'佩戴八境法宝，帮加法工坊查错。每通过一份新委托，获得一件配饰。验收通过也能完成今日「知」。'}</p>
+    <nav aria-label="三份实战委托">{rows.map(t=>
+      <Link key={t.id} data-order={t.id} to={t.path} data-state={t.retry?'retry':t.done?'done':t===next?'current':'open'}>
+        {t.label}<small>{t.status}</small>
+      </Link>)}</nav>
+    <div><Link to="/growth/#skills">查看六项能力 <Icon name="arrow" size={16}/></Link>
+      <button type="button" data-group="orders" aria-pressed={view==='orders'} onClick={()=>select('orders',true)}>委托明细 <Icon name="arrow" size={16}/></button>
+    </div>
   </section>;
 }
 
@@ -268,10 +286,10 @@ function Storage({saved,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、实战委托及配饰、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge','orders'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){
@@ -281,6 +299,7 @@ export default function Journal(){
   links.collectAnchor('project');
   links.collectAnchor('engineer');
   links.collectAnchor('challenge');
+  links.collectAnchor('growth');
   const day=useToday();
   const history=useHistory();
   const {pathname,search}=useLocation();
@@ -310,6 +329,7 @@ export default function Journal(){
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
       <Offer next={data.next} weak={data.weak}/>
       <Training {...{world,plan,select}} view={requested}/>
+      <Growth {...{saved,world,select,view}}/>
       <RouteProgress route={curriculum(saved,course,world)} {...{view,select}}/>
       <Project {...{saved,select,view}}/>
       <Engineering {...{saved,select,view}}/>
