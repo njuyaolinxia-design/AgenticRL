@@ -19,10 +19,20 @@ export async function checkWelcome(withPage,site){
       await stage(1);
       await ready(()=>w.location.href===site);
     };
-    await ready(()=>get('[data-guide=open]'));
-    assert(!guide());
-    click('skip');
-    await ready(()=>!get('.wg-invite'));
+    assert(!guide()&&!get('.wg-invite'));
+    const main=get('.arl-home');
+    assert.equal(main.firstElementChild,get('.academy-stage'));
+    assert.equal(main.querySelectorAll('.scroll-heading a').length,1);
+    assert.equal(get('.hero-actions a').href,site+'journey/1/');
+    assert(get('.home-route a[href$="/world/"]'));
+    assert.equal(main.querySelectorAll('.home-shelf').length,3);
+    assert(!get('.home-shelf[open]'));
+    get('.home-shelf summary').click();
+    await ready(()=>get('.home-shelf[open] [data-guide=open]'));
+    click('open');
+    await stage(1);
+    click('close');
+    await ready(()=>!guide());
     assert.equal(w.localStorage.getItem(key),'skip');
     await open();
     doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
@@ -61,5 +71,20 @@ export async function checkWelcome(withPage,site){
       assert(!doc.querySelector('.wg-invite,.wg-guide'));
     },saved);
   }
-  console.log('OK 新手指南 · 跳过、菜单重开、试划、订正、去上课、旧档及独立计分');
+  for(const saved of [{labs:{j1:true}},{quizzes:{'j1.0':{attempts:1,correct:0,last:false,first:false}}}]){
+    await withPage('',async(w,doc,ready)=>{
+      const path=site+'journey/1/#quiz';
+      await ready(()=>doc.querySelector('.hero-actions a')?.href===path);
+      assert.equal(doc.querySelector('.sign-1 .sign-question a').href,path);
+      assert.equal(doc.querySelector('.trail-stop.current').href,path);
+      assert.match(doc.querySelector('.book-progress').textContent,/答对两题/);
+      assert.equal(w.localStorage.getItem('arl.academy.v1'),null);
+    },{'arl.learning.v1':JSON.stringify(saved)});
+  }
+  const oldJournal={labs:{j1:true},quizzes:{'j1.0':{attempts:1,correct:1,last:true,first:true}}};
+  await withPage('',async(w,doc)=>{
+    assert.equal(doc.querySelector('.hero-actions a').href,site+'journey/1/');
+    assert.equal(doc.querySelector('.sign-1 .sign-question a').href,site+'journey/1/');
+  },{'arl.academy.v1':'000000','arl.learning.v1':JSON.stringify(oldJournal)});
+  console.log('OK 首页单一起点、折叠目录、新手指南 · 跳过、菜单重开、试划、订正、去上课、旧档及独立计分');
 }

@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import {course,Icon,numerals,resumeCourse} from './common';
+import {Icon,numerals} from './common';
 import {lessons} from './lessons';
 import {landmarks,width,height} from './landmarks';
 import Voyage from './BoatTour';
@@ -15,7 +15,7 @@ const pct=(x,total)=>(100*x/total)+'%';
 
 // Until enhancement the links work like ordinary course links, including
 // opening in another tab. On touch screens the first tap only previews.
-function Sign({lesson,level,current,active,select,pin,viewed}){
+function Sign({lesson,level,resume,current,active,select,pin,viewed}){
   const {id,scene,title,concept}=lesson;
   const open=id===active;
   const ref=useRef();
@@ -26,7 +26,7 @@ function Sign({lesson,level,current,active,select,pin,viewed}){
     style['--'+size+'-x']=pct(x,width);
     style['--'+size+'-y']=pct(y,height);
   });
-  const path=course(id)+(level===1?'#quiz':'');
+  const {path,quiz}=resume;
   const url=useBaseUrl(path);
   return <div ref={ref} style={style}
     className={'map-sign sign-'+id+(open?' revealed':'')+(level===2?' stamped':'')+(current?' moored':'')+(viewed?' viewed':'')}
@@ -51,8 +51,8 @@ function Sign({lesson,level,current,active,select,pin,viewed}){
     <div className="sign-question" id={'preview-'+id} hidden={!open}>
       <div>{title}</div>
       <small className="preview-status">{level===2?'灯已点亮 · 已获朱印':level===1?'再答对一题即可点灯':'答对两题即可点灯'}</small>
-      <Link to={path} aria-label={(level===2?'重温':level?'继续答题，':'进入')+scene}>
-        {level===2?'重温本关':level?'继续答题':'进入本关'} <Icon name="arrow" size={17}/>
+      <Link to={path} aria-label={(level===2?'重温':quiz?'继续答题，':'进入')+scene}>
+        {level===2?'重温本关':quiz?'继续答题':'进入本关'} <Icon name="arrow" size={17}/>
       </Link>
     </div>
   </div>;
@@ -82,7 +82,37 @@ function InkLines({active,pin,select,levels,berth,count,next}){
   </svg>;
 }
 
-export default function Panorama({river,levels,next,count,berth,started,recent}){
+function StartHere({levels,next,count,recent,resume}){
+  const lesson=lessons[next-1];
+  const {path,quiz,labDone}=resume(next);
+  const first=next===1&&!quiz;
+  const oneLeft=levels[next-1]===1;
+  const title=!next?'六关已通 · 走进训练系统':first?'强化学习 · 零基础起步':
+    '第'+numerals[next]+'关 · '+lesson.scene;
+  const action=!next?'进入系统实战':first?'从第一关开始':quiz?
+    (oneLeft?'继续答第 2 题':'去答两题'):'前往第'+numerals[next]+'关';
+  const hint=!next?'试着跑第一个脚本':oneLeft?'还差一题就能点灯':
+    labDone?'实验完成，答对两题点灯':quiz?'再试一次，答对两题点灯':'做实验，答对两题点灯';
+  return <div className="scroll-heading">
+    <div className="arl-kicker">{title}</div>
+    <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
+    <p>{first?'帮小船避开礁石，看 AI 怎么做决定。':lesson?.title||'把学过的六个概念串成一次训练。'}</p>
+    {first?<ol className="first-steps" aria-label="第一关怎么过">
+      <li>选航向</li><li>翻三张卡</li><li>答对两题</li>
+    </ol>:<p className="book-progress" aria-live="polite">
+      <strong>点灯 {count} / 6</strong><em/>
+      {hint}
+    </p>}
+    <div className="hero-actions">
+      <Link className="arl-btn" to={path}>{action}<Icon name="arrow" size={20}/></Link>
+    </div>
+    {!!recent&&<Link className="last-course" to={resume(recent).path}>
+      上次看到 · {lessons[recent-1].scene}
+    </Link>}
+  </div>;
+}
+
+export default function Panorama({river,levels,next,count,berth,recent,resume}){
   const art=useRef();
   const [active,select]=useState(0);
   const [fixed,fix]=useState(0);
@@ -133,24 +163,7 @@ export default function Panorama({river,levels,next,count,berth,started,recent})
   return <>
     <section className="academy-stage" aria-labelledby="school-name" data-berth={berth} data-lights={count}
       data-hour={hourName(hour)} style={chartLight(hour)}>
-      <div className="scroll-heading">
-        <div className="arl-kicker">RL INFRA <em/> 强化学习基础设施</div>
-        <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
-        <p className="path-choice">入门六关学基础，八境历练边玩边测。</p>
-        {started&&<p className="book-progress" aria-live="polite">
-          {!next?<><strong>六灯齐明</strong><em/>下一程，走进训练系统。</>:
-            <><strong>点灯 {count} / 6</strong><em/>
-              {recent?<Link className="last-course" to={resumeCourse(recent,levels)}>上次看到 · {lessons[recent-1].scene}</Link>:
-                <span>下一关 · {lessons[berth-1].scene}{levels[berth-1]===1?'，还差一题':''}</span>}
-            </>}
-        </p>}
-        <div className="hero-actions">
-          <Link className="arl-btn" to={resumeCourse(next,levels)}>
-            {!next?'进入系统实战':levels[next-1]===1?'继续答题':next===1?'从第一关开始':'前往第'+numerals[next]+'关'}<Icon name="arrow" size={20}/>
-          </Link>
-          <Link to="/world/" className="catalog-link atlas-link"><Icon name="map" size={18}/>八境历练</Link>
-        </div>
-      </div>
+      <StartHere {...{levels,next,count,recent,resume}}/>
       <div ref={art} className={'river-stage'+(live?' sailing':'')} aria-label="山水选关" role="group">
         <div className="scroll-art chart-art">
           <img src={river} alt="红篷船停在溪口，过了石桥，沿山路可登上书院" fetchPriority="high"/>
@@ -173,7 +186,7 @@ export default function Panorama({river,levels,next,count,berth,started,recent})
         </div>
         <div className="scroll-art waypoints">
           {lessons.map(lesson=><Sign key={lesson.id} {...{lesson,active,pin}}
-            select={hover} level={levels[lesson.id-1]} current={lesson.id===next} viewed={live&&lesson.id===stop}/>)}
+            select={hover} resume={resume(lesson.id)} level={levels[lesson.id-1]} current={lesson.id===next} viewed={live&&lesson.id===stop}/>)}
         </div>
         <div className="river-options">
           <label className="river-light" title="每答对一道新题，天色就晚一些。选站预览沿途天色，选「随进度」回到答题进度。">
@@ -203,12 +216,5 @@ export default function Panorama({river,levels,next,count,berth,started,recent})
       </div>
     </section>
     {visit>0&&<Voyage initial={visit} levels={levels} light={light} preview={preview} onClose={()=>tour(0)} onFailure={()=>{tour(0);disable();}}/>}
-    <nav className="fast-track" aria-label="进阶直达">
-      <span><Icon name="compass" size={20}/>已有 RL 基础？</span>
-      {[
-        ['/systems/','系统实战'],['/infra/','工程进阶'],
-        ['/docs/frameworks/verl/intro/','verl 教程'],['/docs/frameworks/uni-agent/intro/','Uni-Agent 教程']
-      ].map(([url,label])=><Link key={url} to={url}>{label}<Icon name="arrow" size={16}/></Link>)}
-    </nav>
   </>;
 }

@@ -83,15 +83,18 @@ function River({bridge = false, position}) {
 }
 
 // 1. Steer once, then turn over the three log entries to attach their names.
-function Lookout() {
+function Lookout({children}) {
   const [move, setMove] = useState(null);
   const [open, setOpen] = useState([]);
   const avoided = move === 1;
   const texts = ['前方有礁石', avoided ? '向右绕行' : '直行', avoided ? '得 0 分' : '得 −1 分'];
   const {coach,mark}=useCoaching('j1',[open.length === 3],{move,open},journeyGuide);
-  return <Bench hint="先选怎么划，再点开三张卡。"
+  const hint = move == null ? '前面有礁石。你想怎么划？' : open.length === 3
+    ? '三张记录卡都翻开了。'
+    : '点卡片翻开记录。已翻开 ' + open.length + ' / 3 张。';
+  const facts = ['划船前看到的情况叫「观察」。', '你替小船做的选择叫「动作」。', '划完这一桨得到的分数叫「奖励」。'];
+  return <Bench hint={hint}
     onReset={() => {setMove(null); setOpen([]);}}>
-    {coach}
     <River position={move == null ? 'start' : avoided ? 'bypass' : 'straight'}/>
     <Options aim="turn" label="选择航向" items={['直行', '向右绕行']} value={move} onChange={setMove}/>
     {move != null && <div className="exp-slips">
@@ -104,9 +107,13 @@ function Lookout() {
         </button>;
       })}
     </div>}
-    <Note>{move == null ? '前方有礁石。这一步撞上礁石会扣 1 分，安全绕开得 0 分。'
-      : <>{avoided ? '绕开了礁石。0 分也是一条反馈。' : '撞上了礁石。这一步得 −1 分。'}
-        {open.length === 3 ? '换条路线试试。看到的礁石一样，动作变了，奖励也变了。' : '翻开记录，看看哪件事发生在选择之前。'}</>}</Note>
+    {move != null && <Note>
+      {open.length === 3
+        ? <>看见礁石是<b>观察</b>，选择{avoided ? '绕行' : '直行'}是<b>动作</b>，得 {avoided ? '0' : '−1'} 分是<b>奖励</b>。{avoided && '零分也算一次反馈。'}</>
+        : <>{avoided ? '绕开礁石，得 0 分。' : '撞到礁石，得 −1 分。'}{open.length ? facts[open.at(-1)] : '点「翻开」，看看每张卡记了什么。'}</>}
+    </Note>}
+    {open.length === 3 && children}
+    {coach}
     {mark}
   </Bench>;
 }
@@ -380,7 +387,7 @@ function Evaluation() {
 
 const experiments = [Lookout, Logbook, Learn, Bridge, Grading, Evaluation];
 
-export default function Experiment({id}) {
+export default function Experiment({id,children}) {
   const Lab = experiments[id - 1];
-  return Lab ? <Lab/> : null;
+  return Lab ? <Lab>{children}</Lab> : null;
 }

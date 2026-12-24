@@ -31,11 +31,16 @@
 .scroll-heading .last-course:hover{color:#91341c}
 .scroll-heading .hero-actions{margin-top:clamp(17px,2vw,40px);gap:clamp(22px,2.1vw,34px);pointer-events:auto}
 .scroll-heading .arl-btn{min-width:144px;min-height:49px}
-.catalog-link,.catalog-link:hover{
-  display:inline-flex;align-items:center;gap:8px;color:#254d44;min-height:44px;
-  font-size:16px;letter-spacing:.04em;text-decoration:none;font-weight:570
+.first-steps{
+  display:flex;align-items:center;gap:.65em;margin:9px 0 0;padding:0;list-style:none;
+  font:600 clamp(14px,1.14vw,20px)/1.6 var(--serif);color:#234f44
 }
-.catalog-link:hover{color:#993f2c}
+.first-steps li{display:flex;align-items:center;gap:.65em;margin:0}
+.first-steps li+li::before{
+  content:'';width:.4em;height:.4em;border:solid #a34528;
+  border-width:1.5px 1.5px 0 0;transform:rotate(45deg)
+}
+.scroll-heading a.last-course{display:inline-flex;align-items:center;min-height:38px;font-size:14px}
 .ink-lines{overflow:visible;z-index:2}
 .thread-path,.lit-eaves{opacity:0;pointer-events:none}
 .thread-path{stroke:#ffd999;stroke-linecap:round;stroke-width:3;fill:none;stroke-dasharray:12 7 2 8}
@@ -127,9 +132,9 @@
   .scroll-heading .arl-kicker:before{width:24px}
   .scroll-heading .arl-kicker:after{content:'';width:24px;height:1px;background:currentColor}
   .scroll-heading h1{margin:5px 0;font-size:clamp(52px,14.5vw,67px)}
-  .scroll-heading p{font-size:clamp(12px,3.55vw,16px)}
-  .scroll-heading .arl-btn{font-size:15px;min-height:43px;min-width:128px;padding:8px 12px;gap:10px}
-  .scroll-heading .catalog-link{font-size:15px}
+  .scroll-heading p{font-size:clamp(14px,3.8vw,16px)}
+  .scroll-heading .arl-btn{font-size:16px;min-height:47px;min-width:182px;padding:9px 20px;gap:12px}
+  .scroll-heading .first-steps{justify-content:center;margin-top:6px}
   .river-stage{margin-top:0}
   .scroll-art>img{mask-image:linear-gradient(transparent,#000 15%,#000 90%,transparent)}
   .fast-track{padding:5px 4%;display:grid;grid-template-columns:1fr 1.3fr;gap:0}
@@ -248,7 +253,15 @@
   .river-stage{height:clamp(401px,109vw,540px)}
   .river-canvas{top:32px;height:calc(100% - 139px);mask-image:linear-gradient(transparent,#000 12%,#000 89%,transparent)}
   .sailing .chart-art{opacity:0}
-  .river-options{right:50%;transform:translateX(50%);width:max-content;top:9px}
+  .river-options{
+    right:50%;transform:translateX(50%);width:max-content;top:14px;
+    background:#efe8d8;border:1px solid #a38c654d;box-shadow:none
+  }
+  .arl-home .river-options :is(button,select){color:#254e45;background:#fffaeeed}
+  .arl-home .river-options :is(button,select):hover{color:#763420;background:#fff6de}
+  .arl-home .river-options :is(button,select):focus-visible{outline-color:#943d28}
+  .river-light svg,.river-light::after{color:#254e45}
+  .river-light option{color:#fffdf2}
   .river-stage:not(.sailing) .chart-art,.river-stage:not(.sailing) .waypoints{top:54%}
   .sailing .waypoints{display:grid;grid-template-columns:repeat(3,31%);gap:7px 1.6%;bottom:10px}
   .sailing .sign-face{width:100%;gap:3px}

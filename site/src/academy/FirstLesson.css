@@ -1,0 +1,43 @@
+/* Keep the boat and both controls together on the first screen. */
+.study-shell.first-lesson { padding-top: 24px; }
+.first-lesson .lesson-head h1 { margin-block: 6px; }
+.first-lesson .lesson-head p { color: var(--ink); font-size: 16px; }
+.first-lesson .chapter-nav { margin: 16px 0; padding: 0; }
+.first-lesson .chapter-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.first-lesson .lab-block { margin-block: 16px; padding-block: 18px; }
+.first-lesson .lab-block .learn-heading { margin-bottom: 8px; }
+.first-lesson .lab-block h2 { font-size: 21px; }
+.first-lesson .exp-lab { gap: 12px; }
+.first-lesson .exp-head { color: var(--ink); font-size: 16px; }
+.first-lesson .exp-head > span { text-wrap: pretty; }
+.first-lesson .lc-mentor[data-mode="off"] { padding: 0; border: none; background: none; }
+.first-lesson .lc-mentor[data-mode="off"] .lc-start {
+  color: var(--jade); border-color: var(--exp-edge); background: var(--sheet);
+}
+.first-lesson .lab-mark, .first-lesson .lab-mark > a { color: var(--muted); font-size: 13px; }
+.first-lesson .lab-mark > a { font-weight: 400; }
+.first-lesson .lab-mark > a:hover { color: var(--jade); }
+.first-lesson .exp-slip > span:first-child { text-wrap: balance; }
+.first-lesson .exp-slip[aria-pressed=true] { background: var(--wash); }
+.first-quiz-step { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+.first-quiz-step small { color: var(--muted); font-size: 14px; text-wrap: pretty; }
+.first-quiz-step:not(:has(~ .lc-result)) small { display: none; }
+.first-quiz-link { scroll-margin-block: 90px; }
+.first-one-left { display: block; margin-top: 4px; }
+.first-lesson #worked h2 { font-size: 21px; line-height: 1.45; margin: 32px 0 12px; }
+.first-lesson #quiz:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+
+@media (max-width: 930px) {
+  .study-shell.first-lesson { gap: 12px; padding-top: 14px; }
+  .first-lesson .study-nav { padding-bottom: 9px; }
+}
+@media (max-width: 640px) {
+  .first-lesson .chapter-nav { margin-block: 12px; flex-wrap: wrap; }
+  .first-lesson .lesson-head p { font-size: 15px; text-wrap: balance; }
+  .first-lesson .lab-block { padding-block: 12px; margin-block: 12px; }
+  .first-lesson .exp-lab { gap: 10px; }
+  .first-lesson .exp-head { font-size: 15px; }
+  .first-lesson .exp-slip { font-size: 14px; padding-inline: 2px; }
+  .first-lesson .exp-slip > span:first-child { align-self: center; }
+  .first-lesson .first-quiz-link, .first-lesson #quiz > .arl-btn { width: 100%; padding-inline: 10px; }
+}

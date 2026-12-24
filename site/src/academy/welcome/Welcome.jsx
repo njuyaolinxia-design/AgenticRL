@@ -1,31 +1,19 @@
 import React,{useEffect,useRef,useState} from 'react';
 import Link from '@docusaurus/Link';
 import {useHistory,useLocation} from '@docusaurus/router';
-import {Icon,numerals,resumeCourse} from '../common';
-import {learningKey} from '../learning';
-import {storageKey as worldKey} from '../world/progress';
+import {Icon,numerals} from '../common';
 import './Welcome.css';
 
 // The rehearsal never touches course marks, world scores or daily tasks.
 const key='arl.welcome.v1';
-let session='';
-function firstVisit(){
-  try{
-    const store=window.localStorage;
-    return !session&&!store.getItem(key)&&!store.getItem(learningKey)&&!store.getItem(worldKey)
-      &&!store.getItem('arl.academy.v1');
-  }catch{return !session;}
-}
 function remember(status){
-  if(session==='done')return;
-  session=status;
   try{if(window.localStorage.getItem(key)!=='done')window.localStorage.setItem(key,status);}
-  catch{/* Dismissal still works within this tab. */}
+  catch{/* The rehearsal also works without storage. */}
 }
 
 const steps=['选起点','试一桨','找错题'];
 const paths=[
-  ['book','刚接触强化学习','入门六关','点首页地名牌，预览后点「进入本关」。从问津渡学起，答对两题就能点灯。','/journey/1/','从问津渡开始'],
+  ['book','刚接触强化学习','入门六关','第一关从问津渡出发。给小船选航向，翻开三张卡，再答对两题就能点灯。','/journey/1/','从问津渡开始'],
   ['compass','想边玩边测','八境历练','在八境地图选一处地点，靠近灵兽或点挑战，用答题破招。完成本境招式后，再参加突破考核。','/world/','进入八境历练'],
   ['cube','想动手搭系统','verl 综合实战','跟着一道加法题读源码、排故障、跑训练。做完后沿工程师路线学调优，再试独立挑战。','/projects/verl/','训练加法助手'],
   ['search','已经会读日志','独立挑战','先找证据，再做对照实验，最后交修复方案。需要示范时，回工程师路线练一遍。','/challenge/','进入独立挑战'],
@@ -70,7 +58,7 @@ function Rehearsal({passed,mark}){
     mark(false);
   }
   return <>
-    <p>第一关先听讲解，再点「做实验」。选好航向，翻完三张卡，点「去答题」。这里先试划一桨。</p>
+    <p>前方有礁石，先试着选一个航向。这里可以反复练习，不计入第一关的成绩。</p>
     <River move={move}/>
     <div className="wg-pick" role="group" aria-label="选择航向">
       {[['straight','直行'],['right','向右绕行']].map(([id,label])=>
@@ -91,7 +79,7 @@ const destinations=[
   ['journal','修炼手记','打开「修炼手记」的「待复练」，点一条记录就能回原题。订正后，可在「间隔复习」查看下次练习时间。'],
   ['world','八境历练','这里能挑战灵兽，练习刚学过的知识。要找自己的错题，再试试另一个入口。'],
 ];
-function Guide({close,next,levels,launch}){
+function Guide({close,next,resume,launch}){
   const [step,go]=useState(0);
   const [choice,pick]=useState(-1);
   const [passed,mark]=useState(false);
@@ -100,7 +88,7 @@ function Guide({close,next,levels,launch}){
   const panel=useRef(null);
   const route=paths[choice];
   const complete=step===2&&destination==='journal';
-  const resume=choice===0&&next&&(next>1||levels[0]===1);
+  const continuing=choice===0&&next&&(next>1||resume(next).quiz);
   useEffect(()=>{
     title.current.focus({preventScroll:true});
     panel.current.scrollIntoView({block:'start'});
@@ -133,7 +121,7 @@ function Guide({close,next,levels,launch}){
         </>}
         {step===1&&<Rehearsal passed={passed} mark={mark}/>}
         {step===2&&<>
-          <p>首页有这三个入口。试着找出能看到自己错题的那个。</p>
+          <p>试着找出能看到自己错题的入口。回到首页，展开「学习记录」也能找到它。</p>
           <div className="wg-pick" role="group" aria-label="找到错题入口">
             {destinations.map(([id,label])=><button type="button" key={id} data-guide={id} aria-pressed={destination===id}
               onClick={()=>{find(id);if(id==='journal')remember('done');}}>{label}</button>)}
@@ -141,9 +129,10 @@ function Guide({close,next,levels,launch}){
           <div role="status">{destination&&<p className="wg-tip" data-error={!complete}>{destinations.find(d=>d[0]===destination)[2]}</p>}</div>
           {complete&&<section className="wg-finish">
             <h3><Icon name="seal" size={20}/>三步完成 · {route[2]}</h3>
-            <p>{route[3]}</p>
-            <Link className="arl-btn" data-guide="launch" onClick={launch} to={resume?resumeCourse(next,levels):route[4]}>
-              {resume?'继续第'+numerals[next]+'关':route[5]}<Icon name="arrow" size={17}/>
+            <p>{continuing?'之前的进度还在，接着完成第'+numerals[next]+'关吧。':
+              choice===0?'刚才是演练。正式闯关时，选航向、翻三张卡，再答对两题点灯。':route[3]}</p>
+            <Link className="arl-btn" data-guide="launch" onClick={launch} to={continuing?resume(next).path:route[4]}>
+              {continuing?'继续第'+numerals[next]+'关':route[5]}<Icon name="arrow" size={17}/>
             </Link>
           </section>}
         </>}
@@ -162,33 +151,22 @@ function Guide({close,next,levels,launch}){
   </section>;
 }
 
-export default function Welcome({next,levels}){
+export default function Welcome({next,resume}){
   const {pathname,search,hash}=useLocation();
   const history=useHistory();
-  const [mode,setMode]=useState('hidden');
-  useEffect(()=>{
-    if(!search&&!hash&&firstVisit())setMode('invite');
-  },[]);
+  const [open,setOpen]=useState(false);
   useEffect(()=>{
     const params=new URLSearchParams(search);
     if(params.get('guide')!=='1')return;
-    setMode('guide');
+    setOpen(true);
     // Consume the request so the menu can reopen the guide on the same page.
     params.delete('guide');
     history.replace({pathname,search:params.toString(),hash});
   },[search,pathname,history,hash]);
   function close(){
     remember('skip');
-    setMode('hidden');
+    setOpen(false);
     requestAnimationFrame(()=>document.querySelector('.scroll-heading .arl-btn')?.focus({preventScroll:true}));
   }
-  if(mode==='guide')return <Guide {...{close,next,levels}} launch={()=>setMode('hidden')}/>;
-  if(mode!=='invite')return null;
-  return <aside className="wg-invite" aria-label="第一次来">
-    <Icon name="compass" size={19}/>
-    <span>第一次来？<b>三步学会选关、做实验、找错题。</b></span>
-    <button type="button" data-guide="open" onClick={()=>setMode('guide')}>新手指南<Icon name="arrow" size={16}/></button>
-    <Link to="/story/" data-guide="mentor" onClick={()=>remember('skip')}>跟师父学</Link>
-    <button type="button" data-guide="skip" onClick={close}>跳过</button>
-  </aside>;
+  return open?<Guide {...{close,next,resume}} launch={()=>setOpen(false)}/>:null;
 }

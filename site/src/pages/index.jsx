@@ -18,6 +18,7 @@ import {missions,nextMission} from '../academy/missions.js';
 import {useLearning} from '../academy/useLearning';
 import {useCurriculum} from '../academy/useCurriculum';
 import Panorama from '../academy/Panorama';
+import '../academy/Home.css';
 
 function HomeStory(){
   const {saved,world}=useCurriculum();
@@ -65,7 +66,7 @@ function GrowthLink(){
   </Link>;
 }
 
-function Trail({levels,next,count}){
+function Trail({levels,next,count,resume}){
   return <section className="arl-trail arl-wrap" aria-labelledby="stages">
     <div className="trail-header">
       <h2 className="arl-brush" id="stages">入门六关</h2>
@@ -76,7 +77,7 @@ function Trail({levels,next,count}){
     <ol className="trail-list">{lessons.map(l=>{
       const done=levels[l.id-1]===2;
       return <li key={l.id}>
-        <Link to={course(l.id)} className={'trail-stop'+(next===l.id?' current':'')+(done?' done':'')}>
+        <Link to={resume(l.id).path} className={'trail-stop'+(next===l.id?' current':'')+(done?' done':'')}>
           <Scene id={l.id}/>
           <span className="stage-num">{done?<Icon name="check" size={15}/>:numerals[l.id]}</span>
           <span className="stage-desc"><b>{l.scene}</b><small>{l.concept}</small></span>
@@ -98,32 +99,88 @@ function MissionLink(){
   </Link>;
 }
 
+function LearningPath(){
+  return <nav className="home-route" aria-label="推荐学习顺序">
+    <Link to="/journey/"><Icon name="book"/><b>入门六关</b><span>学基础</span></Link>
+    <Icon name="arrow" size={17}/>
+    <Link className="atlas-link" to="/world/"><Icon name="map"/><b>八境历练</b><span>边玩边测</span></Link>
+    <Icon name="arrow" size={17}/>
+    <Link to="/systems/"><Icon name="experiment"/><b>系统实战</b><span>跑代码</span></Link>
+  </nav>;
+}
+
+function Shelf({icon,title,info,children}){
+  return <details className="home-shelf">
+    <summary className="arl-wrap">
+      <Icon name={icon} size={22}/><b>{title}</b><span>{info}</span><Icon name="chevron" size={19}/>
+    </summary>
+    {children}
+  </details>;
+}
+
+function Advanced(){
+  return <>
+    <nav className="fast-track" aria-label="进阶直达">
+      <span><Icon name="compass" size={20}/>已有 RL 基础？</span>
+      {[
+        ['/systems/','系统实战'],['/infra/','工程进阶'],
+        ['/docs/frameworks/verl/intro/','verl 教程'],['/docs/frameworks/uni-agent/intro/','Uni-Agent 教程']
+      ].map(([url,label])=><Link key={url} to={url}>{label}<Icon name="arrow" size={16}/></Link>)}
+    </nav>
+    <div className="arl-wrap course-paths home-paths">
+      <MissionLink/>
+      <ProjectLink/>
+      <EngineerLink/>
+      <ChallengeLink/>
+      <Link to="/foundations/"><small>零基础 · 预备课</small><b>第一次读 Python，怎样看懂每一行？ <Icon name="arrow" size={18}/></b></Link>
+      <Link to="/docs/advanced/sandbox/#receipts"><small>独立排障 · 回执验收</small><b>交了八份，回执为什么多了？ <Icon name="arrow" size={18}/></b></Link>
+      <Link to="/docs/labs/verl-reissue/"><small>可靠性实验 · 两版源码对照</small><b>采样中断，怎样少重跑两份答卷？ <Icon name="arrow" size={18}/></b></Link>
+      <Link to="/library/"><small>视频与教材 · 中英文导读</small><b>带着一个问题，挑一堂公开课 <Icon name="arrow" size={18}/></b></Link>
+    </div>
+    <section className="home-read arl-wrap" aria-label="延伸阅读">
+      <Link to="/practice/"><small>框架实践</small><b>带着问题读 11 个框架的源码</b><Icon name="arrow"/></Link>
+      <Link to="/blog/"><small>技术博客</small><b>从训练计时到断点恢复，读三篇实验笔记</b><Icon name="arrow"/></Link>
+    </section>
+  </>;
+}
+
 export default function Home(){
-  const {levels,next,count,berth,started,recent}=useProgress();
+  const {levels,next,count,berth,recent}=useProgress();
+  const {labs,quizzes}=useLearning();
+  // A visit alone never skips the experiment. A completed experiment or a
+  // real attempt can resume at the quiz even before the first correct answer.
+  function resume(id){
+    if(!id)return {path:'/systems/'};
+    const score=levels[id-1];
+    const labDone=!!labs['j'+id];
+    const answer=quizzes['j'+id+'.0'];
+    // A correct answer paired with zero progress is a stale journal entry
+    // after a scorecard reset in another tab. Start that lesson over.
+    const quiz=score===1||(score===0&&!answer?.correct&&(labDone||!!answer));
+    return {path:course(id)+(quiz?'#quiz':''),quiz,labDone};
+  }
   return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
-      <Welcome next={next} levels={levels}/>
-      <Panorama {...{river,levels,next,count,berth,started,recent}}/>
-      <HomeStory/>
-      <div className="arl-wrap home-next"><MapLink/><JournalLink/><GrowthLink/></div>
-      <Trail {...{levels,next,count}}/>
-      <div className="arl-wrap course-paths home-paths">
-        <MissionLink/>
-        <ProjectLink/>
-        <EngineerLink/>
-        <ChallengeLink/>
-        <Link to="/foundations/"><small>零基础 · 预备课</small><b>第一次读 Python，怎样看懂每一行？ <Icon name="arrow" size={18}/></b></Link>
-        <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
-        <Link to="/infra/"><small>工程进阶 · 从单卡到集群</small><b>显存、通信与推理，先优化哪一项？ <Icon name="arrow" size={18}/></b></Link>
-        <Link to="/docs/advanced/sandbox/#receipts"><small>独立排障 · 回执验收</small><b>交了八份，回执为什么多了？ <Icon name="arrow" size={18}/></b></Link>
-        <Link to="/docs/labs/verl-reissue/"><small>可靠性实验 · 两版源码对照</small><b>采样中断，怎样少重跑两份答卷？ <Icon name="arrow" size={18}/></b></Link>
-        <Link to="/library/"><small>视频与教材 · 中英文导读</small><b>带着一个问题，挑一堂公开课 <Icon name="arrow" size={18}/></b></Link>
+      <Welcome next={next} resume={resume}/>
+      <Panorama {...{river,levels,next,count,berth,recent,resume}}/>
+      <LearningPath/>
+      <div className="home-shelves">
+        <Shelf icon="compass" title="需要帮助" info="新手指南、师父带练与答疑">
+          <div className="arl-wrap home-help">
+            <Link to="/?guide=1" data-guide="open">试试新手指南 <Icon name="arrow" size={16}/></Link>
+            <span>练习操作、找回错题，演练不计分。</span>
+          </div>
+          <HomeStory/>
+        </Shelf>
+        <Shelf icon="seal" title="学习记录" info={'已通关 '+count+' / 6 · 查看手记与错题'}>
+          <Trail {...{levels,next,count,resume}}/>
+          <div className="arl-wrap home-next"><JournalLink/><MapLink/><GrowthLink/></div>
+        </Shelf>
+        <Shelf icon="cube" title="进阶课程" info="工程实战、框架教程与资料">
+          <Advanced/>
+        </Shelf>
       </div>
-      <section className="home-read arl-wrap" aria-label="延伸阅读">
-        <Link to="/practice/"><small>框架实践</small><b>带着问题读 11 个框架的源码</b><Icon name="arrow"/></Link>
-        <Link to="/blog/"><small>技术博客</small><b>从训练计时到断点恢复，读三篇实验笔记</b><Icon name="arrow"/></Link>
-      </section>
     </main>
   </Layout>;
 }

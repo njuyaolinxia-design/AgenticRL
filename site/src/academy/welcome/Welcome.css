@@ -1,14 +1,7 @@
-.wg-invite,.wg-guide{background:var(--wash);border-bottom:1px solid var(--line)}
-.wg-invite,.wg-invite button,.wg-card header,.wg-card footer,.wg-card li,.wg-card header button,.wg-card footer button,.wg-routes button,.wg-finish h3{display:flex;align-items:center;gap:9px}
-.wg-invite{justify-content:center;color:var(--jade);font-size:15px;line-height:1.4}
-.wg-invite>svg{color:var(--red)}
-.wg-invite span{font-weight:600}
-.wg-invite b{font-weight:400;color:var(--ink)}
-.wg-invite button,.wg-card header button,.wg-card footer button{min-height:44px;min-width:44px;color:var(--jade);font-size:15px;font-weight:550;justify-content:center}
-.wg-invite [data-guide=open]{gap:6px;padding:0 8px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
-.wg-invite [data-guide=mentor]{display:flex;align-items:center;min-height:44px;font-weight:650;color:var(--red)}
-.wg-invite [data-guide=skip]{color:var(--muted);font-size:14px}
-.wg-invite button:hover,.wg-card header button:hover,.wg-card footer button:not(.arl-btn):hover{color:var(--red);text-decoration:underline}
+.wg-guide{background:var(--wash);border-bottom:1px solid var(--line)}
+.wg-card header,.wg-card footer,.wg-card li,.wg-card header button,.wg-card footer button,.wg-routes button,.wg-finish h3{display:flex;align-items:center;gap:9px}
+.wg-card header button,.wg-card footer button{min-height:44px;min-width:44px;color:var(--jade);font-size:15px;font-weight:550;justify-content:center}
+.wg-card header button:hover,.wg-card footer button:not(.arl-btn):hover{color:var(--red);text-decoration:underline}
 .wg-guide{padding:24px 5%;scroll-margin:0;overflow-wrap:anywhere}
 .wg-card{background:var(--sheet);width:min(640px,100%);margin:auto;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;overflow:hidden}
 .wg-card header,.wg-card ol,.wg-content{padding-inline:clamp(18px,3.8vw,34px)}
@@ -58,9 +51,6 @@
 .wg-card button.arl-btn{margin-left:auto;color:#fffdf2}
 .wg-card button.arl-btn:disabled{opacity:.58;transform:none;box-shadow:none}
 @media(max-width:640px){
-  .wg-invite{gap:6px;font-size:14px}
-  .wg-invite b{display:none}
-  .wg-invite [data-guide=open]{padding:0;gap:1px}
   .wg-guide{padding:12px 3%}
   .wg-card header,.wg-card ol,.wg-content{padding-inline:14px}
   .wg-card header{padding-block:2px}
