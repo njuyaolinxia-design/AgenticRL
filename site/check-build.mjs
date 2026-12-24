@@ -415,6 +415,16 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+const engineerPage=checkPage('engineer/',['工程师路线','故障值班','显存排查','分布式调优','异步采样','架构设计','rescore.py']);
+for(const id of ['duty','memory','distributed','async','design']){
+  assert(engineerPage.includes('station='+id+'#task'),'missing station '+id);
+}
+for(const path of ['','world/','map/','infra/','progress/','practice/','projects/verl/']){
+  assert(read(path+'index.html').includes(base.pathname+'engineer/?station=')||read(path+'index.html').includes('eng-entry'),path+' missing engineering route');
+}
+for(const file of ['pairs-events.jsonl','rescore.py']){
+  assert.equal(read('labs/'+file),readFileSync('static/labs/'+file,'utf8'));
+}
 const projectPage=checkPage('projects/verl/',['训练一个加法助手','读源码','查故障','测性能','搭系统','verl_project.py']);
 assert(projectPage.includes('id="delivery"')&&projectPage.includes('id="workbench"'));
 for(const file of ['verl-pairs.zip','verl_project.py','prepare_pairs.py','arith_tool.py','run_pairs.sh']){

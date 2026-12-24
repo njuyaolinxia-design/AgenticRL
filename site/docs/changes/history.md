@@ -4,6 +4,13 @@ sidebar_label: 更新记录
 description: 问道书院的课程、实验边界、教程依据的上游版本和复现结果。
 ---
 
+## 2026 年 12 月 24 日 · RL Infra 工程师路线
+
+- [接手加法助手](/engineer/)的训练系统。先看 [verl #2150](https://github.com/verl-project/verl/issues/2150) 的判分差异，再沿 [verl #855](https://github.com/verl-project/verl/issues/855) 的调用栈查显存不足。工单引用历史环境，课堂练习另列假设。
+- 手机可复判第一卷六步 CPU 实验的 96 份训练答卷，或选择本机完整日志。文件只在浏览器中读取。电脑可用复判脚本对照固定版本的评分函数。
+- [四卡调优](/engineer/?station=distributed)比较换网络和重排任务，[异步采样](/engineer/?station=async)追踪每组答卷的版本。[独立设计](/engineer/?station=design)用两台机器完成一次重启演练，支持比较配置和下载设计书。时间线、显存和吞吐为教学推演，尚未进行 GPU 实测。
+- [修炼手记](/progress/#engineer)记录五站验收、最近通过的方案与复练原因，关联每日任务和间隔复习。原有主线、道印及第一卷验收继续独立计分。
+
 ## 2026 年 12 月 24 日 · verl 综合实战
 
 - [训练一个加法助手](/projects/verl/)用 17 + 51 串联五处真实源码、回执故障、吞吐对照和策略训练。可在手机端完成四步，下载实验报告。

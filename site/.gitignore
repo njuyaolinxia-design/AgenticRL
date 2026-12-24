@@ -5,3 +5,4 @@ build/
 *.log
 
 /static/labs/verl-pairs.zip
+/static/labs/pairs-events.jsonl

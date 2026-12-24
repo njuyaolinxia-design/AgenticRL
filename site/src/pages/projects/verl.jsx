@@ -13,6 +13,7 @@ import StudyResult from '../../academy/StudyResult';
 import {projectProgress} from '../../academy/verlProject/route';
 import SourceTrail from '../../academy/verlProject/SourceTrail.jsx';
 import {Build,Repair,Speed} from '../../academy/verlProject/Workshops';
+import EngineerLink from '../../academy/engineer/EngineerLink';
 import Delivery from '../../academy/verlProject/Delivery';
 import '../../academy/verlProject/Project.css';
 
@@ -89,6 +90,11 @@ export default function VerlProject(){
         </aside>
       </div>
       <Delivery plan={plan}/>
+      <section aria-label="下一阶段">
+        <h2>下一阶段 · 让加法助手稳定运行</h2>
+        <p>保留电脑实验的 <code>events.jsonl</code>，下一站可以用它复查判分。没有电脑也可以用网页示例继续。</p>
+        <EngineerLink/>
+      </section>
     </main>
   </Layout>;
 }

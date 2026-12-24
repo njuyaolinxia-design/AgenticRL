@@ -15,6 +15,8 @@ const sections=[
     {to:'/infra/', label:'工程进阶', icon:'experiment', related:['/docs/advanced/']},
   ]},
   {id:'nav-practice', label:'框架与实验', links:[
+    {to:'/projects/verl/', label:'verl 综合实战', hint:'从源码到训练一个加法助手', icon:'cube'},
+    {to:'/engineer/', label:'RL Infra 工程师路线', hint:'从故障工单到架构设计', icon:'compass'},
     {to:'/practice/', label:'框架实践', icon:'cube', related:['/docs/frameworks/']},
     {to:'/docs/labs/verl-reissue/', label:'可靠性实验', icon:'experiment'},
   ]},

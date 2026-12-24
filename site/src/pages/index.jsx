@@ -1,3 +1,4 @@
+import EngineerLink from '../academy/engineer/EngineerLink';
 import ProjectLink from '../academy/verlProject/ProjectLink';
 import React from 'react';
 import Layout from '@theme/Layout';
@@ -82,6 +83,7 @@ export default function Home(){
       <div className="arl-wrap course-paths home-paths">
         <MissionLink/>
         <ProjectLink/>
+        <EngineerLink/>
         <Link to="/foundations/"><small>零基础 · 预备课</small><b>第一次读 Python，怎样看懂每一行？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/infra/"><small>工程进阶 · 从单卡到集群</small><b>显存、通信与推理，先优化哪一项？ <Icon name="arrow" size={18}/></b></Link>

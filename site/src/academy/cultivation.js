@@ -34,7 +34,7 @@ function trialsFor(saved,world,data){
 
 export function cultivation(data,saved,world,day){
   const today=dailyStatus(saved.clock,day);
-  const byKey=new Map([...data.all,...data.byGroup.modules,...data.byGroup.project].map(t=>[keyOf(t),t]));
+  const byKey=new Map([...data.all,...data.byGroup.modules,...data.byGroup.project,...data.byGroup.engineer].map(t=>[keyOf(t),t]));
   const {exams,errors,corrected}=trialsFor(saved,world,data);
   const goal=nextRank(world.passed.length,world.floor);
   for(const exam of [...exams,...errors,...corrected])byKey.set(keyOf(exam),exam);
@@ -59,8 +59,11 @@ export function cultivation(data,saved,world,day){
   if(weak.length){
     const t=weak[0];
     next={...t,action:t.group==='trials'?t.action:'再练一次',
-      reason:'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',battles:'一招',trials:'道考题'}[t.group])+
+      reason:'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',battles:'一招',trials:'道考题'}[t.group])+
         '答错过 '+(t.record.attempts-t.record.correct)+' 次。'+(t.prompt||t.hint)};
+  }else if(saved.latest?.group==='engineer'&&data.byGroup.engineer.some(t=>!t.done)&&!due.length){
+    const station=data.byGroup.engineer.find(t=>!t.done);
+    next={...station,reason:station.bridge,action:'继续工程师路线'};
   }else if(nextExam&&(nextExam.id===strand.realm||today.battle||today.count===0)){
     next={...nextExam,reason:'你已获得'+nextExam.region.reward+'。两道情境选择，一道换数手算，全对可得'+nextExam.region.place+'道印。'};
   }else if(today.count<3){

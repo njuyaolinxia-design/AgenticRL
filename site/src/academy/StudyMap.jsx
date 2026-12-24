@@ -1,4 +1,5 @@
 import {projectProgress} from './verlProject/route';
+import EngineerLink from './engineer/EngineerLink';
 import ProjectLink from './verlProject/ProjectLink';
 import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
@@ -93,6 +94,7 @@ export function StudyMap({area,plan,select}){
         </Link>
       </li>)}</ol>
       <ProjectLink realm={area.id}/>
+      <EngineerLink realm={area.id}/>
       <Readings key={area.id} region={area.region}/>
       <div className="sm-bridge">
         <div><b>{after?'下一境为什么学「'+after.label+'」？':'怎样验证自己能独立完成？'}</b>

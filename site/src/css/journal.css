@@ -181,3 +181,9 @@
 .jr-project>p{font-size:14px;color:var(--muted);margin:0 0 12px;text-wrap:pretty}
 .jr-project .jr-cpu{display:block;border-top:1px solid var(--line);margin-top:6px;padding:11px 0 3px;font-size:14px}
 @media(max-width:420px){.jr-project nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.jr-engineer nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.jr-engineer>p{font-size:14px;color:var(--muted);margin:0 0 10px;text-wrap:pretty;overflow-wrap:anywhere}
+@media(max-width:660px){
+ .jr-engineer nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jr-engineer nav a:last-child{grid-column:1/-1}
+}

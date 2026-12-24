@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import {checkProgress} from './check-progress.mjs';
 import {moduleQuiz} from './src/academy/moduleQuiz.js';
+import {checkEngineer} from './check-engineer-ui.mjs';
 import {checkProject} from './check-project-ui.mjs';
 import {checkTickets} from './check-tickets.mjs';
 
@@ -257,6 +258,7 @@ for(const id of [1,4,5])await withPage('systems/'+id+'/',async(w,doc,ready)=>{
 });
 await checkProgress(withPage,site);
 await checkProject(withPage,site);
+await checkEngineer(withPage,site);
 await checkTickets(withPage);
 for (const page of pages) {
   try{await test(page,page);}

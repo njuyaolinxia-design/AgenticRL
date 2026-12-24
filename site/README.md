@@ -16,6 +16,14 @@
 
 启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
+## 工程师路线 · 接手加法助手
+
+[五站实战](https://njuyaolinxia-design.github.io/AgenticRL/engineer/)从两张公开的 verl 工单入手，依次练习复判、显存排查、多卡调优、异步采样和两个节点上的架构设计。选择配置，比较两次运行，演练重启后交付设计书和实践记录。工程师路线与第一卷、64 项主线分别计分，可在[修炼手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/#engineer)继续上次的练习。
+
+- 执行 `python3 build-pairs.py` 生成第一卷项目包和供手机复判的教学日志。进入 `static/labs`，执行 `python3 rescore.py pairs-events.jsonl`。也可以把路径替换成自己跑出的 `pairs-cpu/events.jsonl`。隐藏答案标记前后对照严格与宽松得分，原始文件保持不变。
+- 可选参数 `--verl ../../../frameworks/verl` 会先检查固定版评分文件的摘要，再与原函数逐条核对。只执行评分代码，不会启动集群。
+- 生成示例后运行 `npm run check:engineer` 可单独检查评分、容量、版本、调度、故障恢复和学习记录。`npm run build && npm run check` 另会在生产页面完成一次五站验收和手记订正。模拟计时不能作为部署收益。
+
 ## 学习主线与实操验收
 
 - [宗门任务一 · 修复训练队列积压](https://njuyaolinxia-design.github.io/AgenticRL/missions/)先读三行日志，在浏览器里调整生成速度和训练工位。通过换数据的独立验收后可下载排障报告。可选的 `static/labs/queue_mission.py` 故意保留旧调度方案，让学习者在电脑上改好 `my_plan` 再执行 `python3 queue_mission.py --check`。项目页末尾附有参考解法。

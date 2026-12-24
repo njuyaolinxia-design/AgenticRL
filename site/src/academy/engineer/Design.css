@@ -1,0 +1,26 @@
+.arch-lab{min-width:0;font-variant-numeric:tabular-nums}
+.arch-machines,.arch-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.arch-machines>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px;border:1px solid var(--line);border-radius:7px;text-align:center}
+.arch-machines b{grid-column:1/-1;font:600 16px var(--serif);padding-bottom:4px}
+.arch-machines span,.arch-lane b{background:#245749;color:#fff9e6;line-height:1.8;font-size:14px;border-radius:3px}
+.arch-machines [data-train=true],.arch-lane:nth-child(2) b{background:#92452f}
+.arch-path{color:var(--jade);font-size:15px;text-wrap:balance;text-align:center;font-weight:600}
+.arch-lab [data-warn=true]{color:var(--red)}
+.arch-budget,.arch-finish,.arch-log,.arch-stats>div{background:var(--wash);padding:12px;border-radius:8px}
+.arch-budget span,.arch-stats strong,.arch-trace span,.arch-finish b{display:block}
+.arch-stats>div{text-align:center;font-size:14px}
+.arch-stats strong{font-size:20px}
+.arch-schedule figure{margin:14px 0}
+.arch-lane{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:4px;align-items:center;font-size:14px;margin:6px 0}
+.arch-lane>div{position:relative;height:26px;background:var(--wash);border-radius:4px}
+.arch-lane b{position:absolute;inset-block:0;line-height:26px;text-align:center;box-shadow:inset 0 0 0 .5px var(--sheet);font-size:12px;font-family:system-ui,sans-serif}
+.arch-schedule figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+.arch-lab .arch-trace,.arch-lab .arch-log{list-style:none;font-size:15px}
+.arch-lab .arch-trace{padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px}
+.arch-trace li{margin:0;padding:8px;border-left:2px solid var(--line)}
+.arch-lab .arch-options{grid-template-columns:1fr}
+.arch-comment{display:block;margin:16px 0}
+.arch-comment textarea{display:block;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:16px;background:var(--sheet);color:var(--ink);width:100%;margin-top:6px}
+.arch-comment textarea::placeholder{color:var(--muted)}
+.arch-finish{margin-top:15px}
+.arch-finish .arl-btn{letter-spacing:0;text-align:center}

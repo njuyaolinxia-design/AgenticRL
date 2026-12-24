@@ -113,6 +113,8 @@ assert.equal(journal(records,course('222222'),completeWorld).next.path,'/mission
 for(const step of route.items.flatMap(s=>s.steps))if(step.kind==='evidence')records.evidence[step.key]=true;
 assert.equal(journal(records,course('222222'),completeWorld).next.path,'/projects/verl/?stage=source');
 for(const {id} of full.byGroup.project)records.project[id]={attempts:1,correct:1,first:true,last:true};
+assert.equal(journal(records,course('222222'),completeWorld).next.path,'/engineer/?station=duty');
+for(const {id} of full.byGroup.engineer)records.engineer[id]={attempts:1,correct:1,first:true,last:true};
 assert.equal(journal(records,course('222222'),completeWorld).next.path,'/docs/advanced/capstone/');
 assert.equal(full.quiz.rate,100);
 assert.equal(full.areas.filter(t=>t.done!==t.items.length).length,0);
