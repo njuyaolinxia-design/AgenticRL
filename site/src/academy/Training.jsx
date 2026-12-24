@@ -57,7 +57,7 @@ function Reviews({plan}){
   )}</ol>;
   return <div className="ct-pane ct-review">
     <h3>间隔复习 <small>{due.length?'今天待练 '+due.length+' 项':'今天没有到期项目'}</small></h3>
-    <p>术语、课程题、知识地图自测、项目验收、工程师路线、独立挑战、实战委托、师徒回信、师父随堂练、带练复盘和破招首次答对，明天再练。到期答对后依次间隔 3、7、14、30 天。提前练习不推迟日期。考核错题也会安排复习，订正后次日再测。</p>
+    <p>术语、课程题、知识地图自测、项目验收、工程师路线、独立挑战、实战委托、师徒回信、师父随堂练、带练复盘、独立交付和破招首次答对，明天再练。到期答对后依次间隔 3、7、14、30 天。提前练习不推迟日期。考核错题也会安排复习，订正后次日再测。</p>
     <QuickReview key={plan.day} due={due}/>
     {due.length>0&&list(due.slice(0,4))}
     {due.length>4&&<details><summary>展开另外 {due.length-4} 项待练</summary>{list(due.slice(4))}</details>}

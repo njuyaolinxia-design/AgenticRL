@@ -10,11 +10,12 @@
     "serve": "docusaurus serve",
     "check:engineer": "node check-engineer-route.mjs && node check-engineer-incidents.mjs && node check-engineer-parallel.mjs && node check-engineer-design.mjs && python3 check-rescore.py",
     "check:challenge": "node check-challenge-first.mjs && node check-challenge-last.mjs && node check-challenge-model.mjs && python3 check-punctuation.py",
+    "check:project-coach": "node check-project-source-guide.mjs && node check-project-workshop-guide.mjs && node check-project-handoff.mjs && node check-project-coach.mjs",
     "check:coach": "node check-coach.mjs && node check-coach-journey.mjs && node check-coach-systems.mjs && node check-coach-infra.mjs",
     "check:tutor": "node check-tutor.mjs && node check-tutor-answers.mjs && node check-tutor-drills.mjs && node check-tutor-generator.mjs",
     "check:story": "node check-story.mjs && node check-replies.mjs",
     "check:growth": "node check-growth.mjs && node check-orders.mjs && node check-growth-skills.mjs",
-    "check": "npm run check:coach && npm run check:tutor && npm run check:story && npm run check:growth && npm run check:challenge && npm run check:engineer && node check-source-trail.mjs && node check-project-route.mjs && python3 check-verl-project.py && python3 check-verl-launch.py && node check-world.mjs && node check-module-quiz.mjs && node check-module-learning.mjs && node check-curriculum.mjs && node check-clock.mjs && node check-learning.mjs && node check-cultivation.mjs && node check-path.mjs && node check-trial-cases.mjs && node check-receipts.mjs && node check-mission.mjs && node check-oom.mjs && node check-weights.mjs && node check-recovery.mjs && node check-grpo.mjs && node check-verl.mjs && node check-platform.mjs && node check-build.mjs && node check-runtime.mjs",
+    "check": "npm run check:project-coach && npm run check:coach && npm run check:tutor && npm run check:story && npm run check:growth && npm run check:challenge && npm run check:engineer && node check-source-trail.mjs && node check-project-route.mjs && python3 check-verl-project.py && python3 check-verl-launch.py && node check-world.mjs && node check-module-quiz.mjs && node check-module-learning.mjs && node check-curriculum.mjs && node check-clock.mjs && node check-learning.mjs && node check-cultivation.mjs && node check-path.mjs && node check-trial-cases.mjs && node check-receipts.mjs && node check-mission.mjs && node check-oom.mjs && node check-weights.mjs && node check-recovery.mjs && node check-grpo.mjs && node check-verl.mjs && node check-platform.mjs && node check-build.mjs && node check-runtime.mjs",
     "check:labs": "python3 check-labs.py"
   },
   "dependencies": {

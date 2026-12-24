@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {useLearning} from '../academy/useLearning';
 import {useToday} from '../academy/useToday';
+import {projectProgress} from '../academy/verlProject/route';
 import {labCatalog} from '../academy/labCatalog';
 import {reviewDate} from '../academy/studyClock';
 import {Icon} from '../academy/common';
@@ -42,6 +43,7 @@ function Entry({lab,saved,day,current}){
 export default function Coach(){
   const saved=useLearning();
   const day=useToday();
+  const project=projectProgress(saved);
   const {lab,mode,why}=recommendLab(saved);
   const done=labCatalog.filter(l=>saved.labs[l.id]).length;
   const passed=labCatalog.filter(l=>saved.recaps[l.id]?.last).length;
@@ -64,6 +66,11 @@ export default function Coach(){
         <p>先自己试。卡住时点「给点提示」听思路，再点「指出位置」看该动哪里。想安静练习就选「自己试」。</p>
         <Link to="/tutor/">有问题？问砚舟 →</Link>
       </div>
+      <Link className="lc-practicum" to={project.next?project.path+'#workbench':'/projects/verl/#handoff'}>
+        <Icon name="cube" size={23}/><span><strong>跟师父做一个 verl 项目</strong>
+          <small>读源码、查故障、测性能，亲手恢复一次中断的训练。</small></span>
+        <b>{project.next?project.done+'/4 · '+project.next.label:'独立交付'} →</b>
+      </Link>
       <div className="lc-shelves">{shelves.map(([index,title,detail,ids])=>
         <section key={index}>
           <h2><span>{index}</span>{title}</h2><p>{detail}</p>

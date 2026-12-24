@@ -34,6 +34,17 @@ export async function checkProject(withPage,site){
 
     assert.equal(q('#delivery [download="verl-pairs.zip"]').href,site+'labs/verl-pairs.zip');
     assert(!q('.vp-report'));
+    assert(q('#handoff .pc-lock')&&!q('.vh-form'));
+    click('.pc-hint');
+    await ready(()=>q('.pc-mentor[data-help="1"]'));
+    click('.pc-hint');
+    await ready(()=>q('.vst-line[data-line="106"][data-project-aim]'));
+    click('.pc-find');
+    assert.equal(doc.activeElement.dataset.line,'106');
+    click('.pc-toggle');
+    await ready(()=>q('.pc-mentor[data-mode=solo]')&&!q('[data-project-aim]'));
+    click('.pc-toggle');
+    await ready(()=>q('.pc-mentor[data-mode=guide]'));
     for(const line of [106,504,501,398,725]){
       const s='.vst-line[data-line="'+line+'"]';
       await ready(()=>q(s));
@@ -47,6 +58,7 @@ export async function checkProject(withPage,site){
     click('.vst-submit');
     await next('repair');
 
+    assert.equal(read().practicum.source.hint,2);
     fill('select[name=duplicate]','A');
     fill('select[name=missing]','B');
     choose('repair','zero');
@@ -58,6 +70,8 @@ export async function checkProject(withPage,site){
     await ready(()=>q('.vp-earned[data-cleared=false]'));
     assert(!q('.vp-next'));
     assert.equal(read().project.repair.last,false);
+    assert(read().practicum.repair.issue);
+    assert(q('.pc-mentor[data-help="1"]'));
     choose('repair','restore');
     await ready(()=>q('[data-value=restore][aria-pressed=true]'));
     click('.vp-submit');
@@ -109,11 +123,30 @@ export async function checkProject(withPage,site){
     assert.equal(doc.querySelectorAll('.vp-tabs [data-passed=true]').length,4);
     assert.equal(read().labs.j2,true);
     assert.deepEqual(read().evidence,existing.evidence);
+    await ready(()=>q('.vh-form'));
+    click('.vh-submit');
+    await ready(()=>q('.vh-error'));
+    assert(!read().handoffs.verl);
+    for(const [key,value] of Object.entries({source:'gate',patch:'brief',design:'paired',decision:'all'})){
+      const selector='.vh-form input[name="'+key+'"][value="'+value+'"]';
+      click(selector);
+      await ready(()=>q(selector).checked);
+    }
+    fill('.vh-form input[name=median]','11.8');
+    await ready(()=>q('.vh-form input[name=median]').value==='11.8');
+    click('.vh-submit');
+    await ready(()=>read().handoffs.verl?.last===false);
+    click('.vh-form input[value=canary]');
+    await ready(()=>q('.vh-form input[value=canary]').checked);
+    click('.vh-submit');
+    await ready(()=>q('.vh-download'));
+    assert.equal(read().handoffs.verl.patch,'brief');
     assert.equal(w.localStorage.getItem('arl.world.v1'),null,'no world seal from a project');
     return {[learningKey]:w.localStorage.getItem(learningKey)};
   },{[learningKey]:JSON.stringify(existing)});
   await withPage(route,async(w,doc,ready)=>{
-    await ready(()=>doc.querySelector('.vp-report'));
+    await ready(()=>doc.querySelector('.vp-report')&&doc.querySelector('.vh-download'));
+    assert.equal(JSON.parse(w.localStorage.getItem(learningKey)).handoffs.verl.attempts,2);
     assert.equal(doc.querySelectorAll('.vp-tabs [data-passed=true]').length,4);
     assert.equal(JSON.parse(w.localStorage.getItem(learningKey)).project.repair.first,false);
   },saved);

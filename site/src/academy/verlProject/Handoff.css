@@ -1,0 +1,38 @@
+.vh-task{min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.75}
+.vh-evidence,.vh-runs,.vh-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vh-evidence>div,.vh-runs>div,.vh-options label,.vh-number input{background:var(--sheet);border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+.vh-evidence>div{padding:16px}
+.vh-evidence ul{list-style:none;padding:0;margin:0}
+.vh-evidence li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding:4px 0}
+.vh-evidence pre,.vh-evidence pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.75}
+.vh-evidence pre{margin:8px 0;padding:12px;background:#193931;color:#f8f1dd}
+.vh-evidence small{font-size:14px}
+.vh-form fieldset{padding:0;border:0;min-width:0;margin:22px 0}
+.vh-form legend{font-size:16px;font-weight:600;margin-bottom:8px;padding:0}
+.vh-form legend span{display:inline-block;color:var(--jade);margin-right:12px}
+.vh-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vh-options label{min-height:46px;padding:10px 12px;display:flex;gap:10px;cursor:pointer;align-items:flex-start}
+.vh-options label[data-picked=true]{border-color:var(--jade);background:var(--wash)}
+.vh-options input{accent-color:var(--jade);width:17px;height:17px;flex:none;margin:5px 0 0;scroll-margin-block:150px}
+.vh-options label:focus-within,.vh-number input:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.vh-error{font-weight:550;margin-top:7px;color:var(--red)}
+.vh-retest{padding:16px;border-radius:8px;background:var(--wash)}
+.vh-retest p:last-child{margin:10px 0 0}
+.vh-runs>div{display:grid;align-content:center;padding:10px 14px}
+.vh-runs b{color:var(--jade)}
+.vh-number{display:block;margin-top:14px;font-weight:600}
+.vh-number input{font:400 16px/1.6 var(--ifm-font-family-base);min-height:46px;width:8em;padding:7px 10px;margin-left:10px}
+.vh-form .vp-row{justify-content:flex-start}
+.vh-task .vh-download{display:inline-flex;align-items:center;min-height:46px}
+.vh-task>.vh-download{margin-bottom:12px}
+@media(max-width:800px){
+  .vh-options,.vh-evidence{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:580px){
+  .vh-runs{grid-template-columns:minmax(0,1fr);gap:7px}
+  .vh-evidence>div,.vh-retest,.vh-runs>div{padding:11px}
+  .vh-form legend span,.vh-number input{display:block}
+  .vh-number input{margin:4px 0 0}
+  .vh-options label{padding:9px}
+  .vh-form .vh-submit{width:100%}
+}

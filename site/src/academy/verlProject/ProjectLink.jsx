@@ -13,7 +13,7 @@ export default function ProjectLink({realm}){
   const state=record?.last===false?'待订正':record?.last?'已通过':'';
   return <Link className="pairs-entry" to={item?.path||plan.path}>
     <Icon name="cube" size={22}/>
-    <span><small>verl 综合实战 · {plan.done}/4 {state&&' · '+state}</small>
+    <span><small>verl 综合实战 · 师父带练 {plan.done}/4 {state&&' · '+state}</small>
       <b>{item?pad(item.number)+' '+item.label+' · '+item.title:'四步已通过 · 查看实验报告'}</b></span>
     <Icon name="arrow" size={18}/>
   </Link>;

@@ -1,4 +1,6 @@
 import React,{useRef,useState} from 'react';
+import {useProjectCoach} from './ProjectCoach';
+import {sourceGuide} from './sourceGuide';
 import {trail,sourceURL,revision,inspectTrace} from './sourceTrail.js';
 import './SourceTrail.css';
 
@@ -13,6 +15,7 @@ export default function SourceTrail({passed,onSubmit}){
   const [index,setIndex]=useState(0);
   const [count,setCount]=useState('');
   const [result,show]=useState(null);
+  const {coach,submit}=useProjectCoach('source',{index,picks,count,result},sourceGuide,onSubmit);
   const pane=useRef(null);
   const stop=trail[index];
   const selected=stop.lines.find(row=>row[0]===picks[index]);
@@ -39,7 +42,7 @@ export default function SourceTrail({passed,onSubmit}){
     const verdict=inspectTrace(picks,count);
     show(verdict);
     if(!verdict.ok&&verdict.broken<trail.length)move(verdict.broken);
-    onSubmit(verdict.ok);
+    submit(verdict.ok,verdict.message);
   }
   function reset(){
     setPicks([]);setCount('');show(null);move(0);
@@ -48,9 +51,10 @@ export default function SourceTrail({passed,onSubmit}){
     <p>把这道题交给模型，要求它调用一次 <code>add_pair</code> 算出 17 + 51，再写下最终答案。我们沿着五个关键位置，看看题目怎么变成训练数据。</p>
     <p className="vst-tip">给每处选一行想让程序暂停检查的代码，这叫设断点。点行号或代码就有白话解释。这里摘录了 verl {revision.slice(0,7)} 的原行，跳号处已省略。网页只做走读练习。</p>
     <div className="vst-pane" ref={pane} tabIndex={-1}>
+      {coach}
       <nav className="vst-stops" aria-label="查看五个源码断点">
         {trail.map((item,i)=><button type="button" key={item.label} aria-pressed={i===index}
-          data-error={result?.broken===i} onClick={()=>move(i)}>
+          data-aim={'stop-'+i} data-error={result?.broken===i} onClick={()=>move(i)}>
           <b>{item.label}</b><small>{picks[i]?'行 '+picks[i]:'待选'}</small>
         </button>)}
       </nav>

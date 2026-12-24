@@ -32,11 +32,11 @@ function HomeStory(){
 }
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,handoffs,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps].filter(Boolean).flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,handoffs].filter(Boolean).flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>

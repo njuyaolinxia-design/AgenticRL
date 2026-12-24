@@ -4,7 +4,7 @@ import {chapters,storyPlan} from './story/route.js';
 import {orderPlan} from './growth/route.js';
 import {tickets} from './challenge/route.js';
 import {stations} from './engineer/route.js';
-import {stages as projectStages,projectProgress} from './verlProject/route.js';
+import {stages as projectStages,projectProgress,canDeliver,handoffTask} from './verlProject/route.js';
 import {lessons} from './lessons.js';
 import {glossary} from './glossary.js';
 import {labCatalog} from './labCatalog.js';
@@ -33,7 +33,7 @@ const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic
   items[column].split(' ').map(id=>[id,topic])));
 const termTopics=topics(0),labTopics=topics(1);
 const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
-export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘'};
+export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘',handoffs:'独立交付'};
 export const termPath=id=>'/glossary/?test='+id+'#'+id;
 export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
 export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
@@ -92,7 +92,10 @@ export function journal(saved,course,world){
   // Map mastery has its own denominator. It shares the correction queue
   // without changing the original course score or the 92 activity totals.
   byGroup.modules=mapChecks.map(t=>track('modules',t,saved));
-  byGroup.project=projectStages.map(t=>track('project',{...t,title:'verl · '+t.title},saved));
+  byGroup.project=projectStages.map(t=>track('project',{...t,title:'verl · '+t.title,
+    hint:saved.practicum?.[t.id]?.issue||t.hint,advice:saved.practicum?.[t.id]},saved));
+  byGroup.handoffs=canDeliver(saved)?[track('handoffs',{...handoffTask,
+    hint:saved.handoffs?.verl?.message||handoffTask.hint},saved)]:[];
   byGroup.engineer=stations.map(t=>track('engineer',{...t,title:t.label+' · '+t.title,
     hint:saved.engineer?.[t.id]?.message||t.hint},saved));
   byGroup.challenge=tickets.map(t=>track('challenge',{...t,hint:saved.challenge?.[t.id]?.message||t.hint},saved));
@@ -103,7 +106,7 @@ export function journal(saved,course,world){
     id:t.id,topic:t.topic,lab:t.id,title:t.title+' · 复盘',guide:labLink(t.id),path:labLink(t.id,'review'),
     hint:saved.recaps?.[t.id]?.message||t.goal,
   },saved));
-  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps);
+  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps,byGroup.handoffs);
   const weak=scored.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
     (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
   const fixed=scored.filter(t=>t.fixed);
@@ -123,7 +126,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(weak.length){
     const task=weak[0];
     const misses=task.record.attempts-task.record.correct;
-    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',recaps:'道复盘题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',recaps:'道复盘题',handoffs:'份交付单',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
   }
   const {labs,quizzes,terms,battles}=byGroup;
   const latest=all.find(i=>i.recent);

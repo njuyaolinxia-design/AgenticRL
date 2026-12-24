@@ -11,7 +11,7 @@ import {coachLink} from '../academy/tutor/catalog';
 import {storyPlan} from '../academy/story/route';
 import {challengeProgress,tickets,draftName} from '../academy/challenge/route';
 import {engineerProgress} from '../academy/engineer/route';
-import {projectProgress} from '../academy/verlProject/route';
+import {projectProgress,guidanceLabels} from '../academy/verlProject/route';
 import {missions} from '../academy/missions.js';
 import Training from '../academy/Training';
 import {useToday} from '../academy/useToday';
@@ -47,7 +47,7 @@ function Offer({next,weak}){
 
 const trainingViews=['daily','review','trials'];
 const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
-  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘'};
+  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘',handoffs:'独立交付'};
 function Metrics({data,world,view,select}){
   const {byGroup:g,completed:c,quiz:q}=data;
   const rows=[
@@ -77,7 +77,8 @@ function Checklist({items}){
       <div><small>{kinds[group]||'考核'} · {byId(t.topic).skill}</small><b>{t.title}</b>
         {t.prompt&&<span>{t.prompt}</span>}
         {description&&<span>{description}</span>}
-        {['engineer','challenge','orders','letters','drills','recaps'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
+        {group==='project'&&t.advice&&<span>上次{guidanceLabels[t.advice.hint]}{t.advice.solo?' · 曾独立通过':''}</span>}
+        {['engineer','challenge','orders','letters','drills','recaps','handoffs'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
         {wrong&&<span className="jr-hint">{t.hint}</span>}
       </div>
       <strong>{label}{(!locked||group==='orders')&&<Icon name="arrow" size={16}/>}</strong>
@@ -117,10 +118,10 @@ function Areas({areas,world}){
 
 function Review({data,world,view,select,heading}){
   const {weak,fixed,all,byGroup,areas}=data;
-  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps).filter(t=>!t.done&&!t.wrong);
+  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps,byGroup.handoffs).filter(t=>!t.done&&!t.wrong);
   const lists={weak,fixed,todo,...byGroup};
   const items=lists[view];
-  const stats=['terms','quizzes','battles','modules','project','engineer','challenge','orders','letters','drills','recaps'].includes(view)&&accuracy(items);
+  const stats=['terms','quizzes','battles','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs'].includes(view)&&accuracy(items);
   const info={
     all:'这里按复习主题归类术语、实验、课程题和招式。知识地图按上课顺序安排，自测单独统计。',
     weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
@@ -128,6 +129,7 @@ function Review({data,world,view,select,heading}){
     todo:'还没完成的基础练习、知识自测、师徒回信、师父随堂练、带练复盘和项目验收。按关卡顺序解锁的题目和招式会标明前置步骤。',
     labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
     quizzes:'含六关的 12 道题和 verl、Uni-Agent 的 2 道框架题。每题仅第一次作答计入首答正确率。',
+    handoffs:'四步通过后，提交独立交付方案。只记完整提交，修订后仍保留首答。',
     recaps:'每个实验完成后解锁一道复盘题。首答和订正分开记录，答错可以回去重新操作。',
     drills:'八境各三阶。按境地和难度记一项，换题不重复增加项目。错题保留上次的题目，答对后安排复习。',
     letters:'每章一封。点开记录就能回到回信题。答对一次，这一步就算完成。再练时答错会列为待复练，已完成的步骤保留。',
@@ -187,8 +189,8 @@ function Project({saved,select,view}){
   const plan=projectProgress(saved);
   return <section className="jr-route jr-project" id="project" aria-label="verl 综合实战">
     <div><Link to={plan.path}><Icon name="cube" size={19}/> verl · 训练加法助手</Link>
-      <span>独立验收 {plan.done} / 4 步</span></div>
-    <p>跟着 17 + 51，从读一行源码到跑六步训练。通过任一步可完成今日「知」，四步单独记分。</p>
+      <span>验收 {plan.done}/4 · 独立通过 {plan.rows.filter(t=>t.advice?.solo).length}/4</span></div>
+    <p>师父陪你读源码、查故障、测性能，再跑六步训练。全程自己练且首次验收通过，记为独立通过。</p>
     <nav aria-label="选择实战阶段">{plan.rows.map(s=>
       <Link key={s.id} data-part={s.id} to={s.path} data-state={s.retry?'retry':s.passed?'done':s===plan.next?'current':'open'}>
         {s.label}<small>{s.retry?'待订正':s.passed?'已通过':'待练习'}</small>
@@ -196,6 +198,12 @@ function Project({saved,select,view}){
     <div><Link to={plan.path}>{plan.next?(plan.next.retry?'先订正':'接着做')+' · '+plan.next.label:'下载报告'} <Icon name="arrow" size={16}/></Link>
       <button type="button" data-group="project" aria-pressed={view==='project'} onClick={()=>select('project',true)}>验收记录 <Icon name="arrow" size={16}/></button>
     </div>
+    {plan.complete&&<div>
+      <Link to="/projects/verl/#handoff">独立交付 · {plan.handoff?.last?'已通过':plan.handoff?'待修订':'接新工单'} →</Link>
+      <button type="button" data-group="handoffs" aria-pressed={view==='handoffs'} onClick={()=>select('handoffs',true)}>评审记录 →</button>
+    </div>}
+    {plan.handoff&&<p>{plan.handoff.last?plan.handoff.proof:plan.handoff.message}</p>}
+    <Link className="jr-cpu" to="/projects/verl/#trace">回放 CPU 训练日志 · 跟踪一份答卷 →</Link>
     <Link className="jr-cpu" to="/projects/verl/#delivery">{plan.cpu?'CPU 报告已核对 · 查看双卡实验':'电脑练习 · 下载项目包或核对 CPU 报告'} →</Link>
   </section>;
 }
@@ -341,10 +349,10 @@ function Storage({saved,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、师徒回信、师父随堂练、带练与复盘、实战委托及配饰、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、师徒回信、师父随堂练、带练与复盘、独立交付、实战委托及配饰、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge','orders','letters','drills','recaps'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){

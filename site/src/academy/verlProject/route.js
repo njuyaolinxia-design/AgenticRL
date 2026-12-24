@@ -15,14 +15,20 @@ export const stages=[
    realms:['lake','peak'],hint:'让模型同题试两次，按最终答案给分，存下第三步再继续训练。',
    proof:'核对断点续跑与连续训练的结果，并用留出的题目复测。',guide:'/missions/grpo/'},
 ].map((s,i)=>({...s,number:i+1,path:projectPath(s.id)}));
+export const handoffTask={
+  id:'verl',title:'verl · 独立交付',path:projectUrl+'#handoff',guide:projectPath('source')+'#workbench',
+  topic:'bamboo',lab:'s1',hint:'对照词元预算、工具回信和复测结果，决定是否试行。',
+};
+export const canDeliver=state=>stages.every(s=>state.project?.[s.id]?.correct>0);
+export const guidanceLabels=['未看提示','看过思路','看过操作'];
 export const stageFor=realm=>stages.find(s=>s.realms.includes(realm));
 export function projectProgress(saved){
   const rows=stages.map(s=>{
     const record=saved.project?.[s.id];
-    return {...s,record,passed:!!record?.correct,retry:record?.last===false};
+    return {...s,record,advice:saved.practicum?.[s.id],passed:!!record?.correct,retry:record?.last===false};
   });
   const done=rows.filter(r=>r.passed).length;
   const next=rows.find(r=>r.retry)||rows.find(r=>!r.passed);
-  return {rows,done,next,started:rows.some(r=>r.record),complete:done===rows.length,
+  return {rows,done,next,handoff:saved.handoffs?.verl,started:rows.some(r=>r.record),complete:done===rows.length,
     path:next?.path||projectUrl+'#delivery',cpu:!!saved.evidence?.paircpu};
 }

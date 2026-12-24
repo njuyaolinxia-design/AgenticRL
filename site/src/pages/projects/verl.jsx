@@ -1,5 +1,5 @@
 import Companion from '../../academy/story/Companion';
-import React from 'react';
+import React,{useState} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
@@ -11,7 +11,10 @@ import {routeTo} from '../../academy/curriculum';
 import {recordAttempt} from '../../academy/learning';
 import {useLearning} from '../../academy/useLearning';
 import StudyResult from '../../academy/StudyResult';
-import {projectProgress} from '../../academy/verlProject/route';
+import {ProjectMode} from '../../academy/verlProject/ProjectCoach';
+import TraceDesk from '../../academy/verlProject/TraceDesk';
+import Handoff from '../../academy/verlProject/Handoff.jsx';
+import {projectProgress,guidanceLabels} from '../../academy/verlProject/route';
 import SourceTrail from '../../academy/verlProject/SourceTrail.jsx';
 import {Build,Repair,Speed} from '../../academy/verlProject/Workshops';
 import EngineerLink from '../../academy/engineer/EngineerLink';
@@ -25,7 +28,7 @@ const transfers={
   speed:'先记住这次对照的条件。接下来要验证，调好系统后，模型本身有没有变化。',
   build:'浏览器已经完成一次更新与恢复实验。打开交付区，用自己的电脑复现。',
 };
-function Milestone({step,plan}){
+function Milestone({step,plan,solo,reset}){
   const next=plan.next;
   const {record}=step;
   if(!record)return <Companion stage="work" activity={'project.'+step.id}/>;
@@ -33,16 +36,48 @@ function Milestone({step,plan}){
     <div><b>{record.last?'本步已通过':'本步待订正'} · 验收通过 {record.correct} / {record.attempts} 次</b>
       <StudyResult item={'project.'+step.id}/></div>
     <Companion stage="work" activity={'project.'+step.id} help={!record.last}/>
-    <p>{record.last?(plan.complete&&!next?'四步都已通过，报告已备好。':transfers[step.id]):step.hint}</p>
-    {record.last?(next?<Link className="arl-btn vp-next" to={next.path+'#workbench'}>
+    {step.advice&&<small>最近验收 · {guidanceLabels[step.advice.hint]}{step.advice.solo?' · 曾独立通过':''}</small>}
+    <p>{record.last?(plan.complete&&!next?'报告已备好。你可以接一份新工单，独立判断修复方案能否上线。':transfers[step.id]):step.advice?.issue||step.hint}</p>
+    {record.last?(next?<Link className="arl-btn vp-next" to={next.path+(solo?'&coach=solo':'')+'#workbench'}>
       {next.retry?'回去订正':'继续'} · {next.label}<Icon name="arrow" size={16}/></Link>:
       <a href="#delivery" className="arl-btn vp-next">查看报告与项目包 <Icon name="arrow" size={16}/></a>):
       <Link className="arl-link" to={step.guide}>先回看相关课程 <Icon name="book" size={16}/></Link>}
+    {plan.complete&&<a className="arl-link pc-handoff-link" href="#handoff">接独立交付工单 →</a>}
+    <button type="button" className="arl-link pc-restart" onClick={reset}>
+      {solo?'重新独立练习':'关闭带练，独立重做本步'} →</button>
+  </section>;
+}
+
+function Workshop({step,plan,solo}){
+  const [active,setActive]=useState(!solo);
+  const [round,restart]=useState(0);
+  const Lab=labs[step.id];
+  function reset(){
+    setActive(false);
+    restart(n=>n+1);
+    document.getElementById('workbench')?.scrollIntoView({block:'start'});
+  }
+  return <ProjectMode.Provider value={{active,setActive}}>
+    <Lab key={round} passed={step.passed} onSubmit={(ok,meta)=>recordAttempt('stage',step.id,ok,meta)}/>
+    <Milestone step={step} plan={plan} solo={!active} reset={reset}/>
+  </ProjectMode.Provider>;
+}
+
+function SignOff({plan}){
+  return <section className="pc-handoff" id="handoff" aria-labelledby="pc-sign">
+    <div className="arl-kicker">换一道题<em/>师父只做评审</div>
+    <h2 id="pc-sign">独立交付</h2>
+    {plan.complete?<Handoff plan={plan} record={plan.handoff}
+      onSubmit={(ok,meta)=>recordAttempt('handoff','verl',ok,meta)}/>:
+      <div className="pc-lock">
+        <p>工具已经算对了，助手却没能交卷。完成四步后，你会拿到这份新工单，自己查代码、设计对照实验并交一份上线建议。</p>
+        <Link to={plan.next.path+'#workbench'}>已通过 {plan.done} / 4 步 · 继续{plan.next.label} →</Link>
+      </div>}
   </section>;
 }
 export default function VerlProject(){
   const anchors=useBrokenLinks();
-  for(const id of ['workbench','delivery'])anchors.collectAnchor(id);
+  for(const id of ['workbench','delivery','handoff','trace'])anchors.collectAnchor(id);
   const saved=useLearning();
   const plan=projectProgress(saved);
   const {search}=useLocation();
@@ -50,8 +85,7 @@ export default function VerlProject(){
   const id=browser?new URLSearchParams(search).get('stage'):null;
   // Stable first visit. Saved scores never move the reader while submitting.
   const step=plan.rows.find(s=>s.id===id)||plan.rows[0];
-  const Lab=labs[step.id];
-  function submit(ok){recordAttempt('stage',step.id,ok);}
+  const solo=browser&&new URLSearchParams(search).get('coach')==='solo';
   return <Layout title="verl 实战 · 训练一个会用工具的加法助手" description="跟着同一道加法题，读懂 verl 源码、排查回信丢失、比较吞吐、训练一个可恢复的小策略，再接入真实双卡实验。">
     <main className="arl-wrap vp-page">
       <header className="vp-banner">
@@ -59,6 +93,9 @@ export default function VerlProject(){
         <h1>训练一个加法助手</h1>
         <p>计算器返回 17 + 51 = 68，模型交卷时却写了 69。跟着这道题找出原因，再训练它正确使用计算结果。</p>
         <div className="vp-row">
+          <a href="#workbench"><Icon name="experiment" size={16}/> {solo?'独立练习':'师父带做项目'}</a>
+          <a href="#handoff"><Icon name="quiz" size={16}/> 独立交付{plan.handoff?.last?' · 已通过':plan.handoff?' · 待订正':''}</a>
+          <a href="#trace">回放 CPU 日志</a>
           <a href="#delivery"><Icon name="cube" size={16}/> 下载项目包</a>
           <Link to="/progress/#project"><Icon name="book" size={16}/> 修炼手记 · {plan.done}/4</Link>
         </div>
@@ -66,7 +103,7 @@ export default function VerlProject(){
       {saved.temporary&&<p role="alert">当前浏览器无法可靠保存记录，请在离开前下载已完成的报告。</p>}
       <nav className="vp-tabs" aria-label="verl 实战四步">{plan.rows.map(s=>
         <Link key={s.id} data-stage={s.id} aria-current={s.id===step.id?'step':undefined}
-          to={s.path+'#workbench'} data-passed={s.passed}>
+          to={s.path+(solo?'&coach=solo':'')+'#workbench'} data-passed={s.passed}>
           <span>{s.passed?<Icon name="check" size={16}/>:pad(s.number)}</span>
           <div><b>{s.label}</b><small>{s.retry?'待订正':s.passed?'已通过':s.title}</small></div>
         </Link>)}</nav>
@@ -74,12 +111,16 @@ export default function VerlProject(){
         <article className="vp-main" data-stage={step.id}>
           <div className="arl-kicker">第 {step.number} / 4 步<em/>{step.label}</div>
           <h2>{step.title}</h2>
-          <Lab key={step.id} passed={step.passed} onSubmit={submit}/>
-          <Milestone step={step} plan={plan}/>
+          <Workshop key={step.id+solo} {...{step,plan,solo}}/>
         </article>
         <aside className="vp-side">
           <section><h3>这一步交什么？</h3><p>{step.proof}</p>
             <Link className="arl-link" to={step.guide}>先补一课 <Icon name="arrow" size={15}/></Link></section>
+          <section><h3>{solo?'独立练习':'师父带做项目'}</h3>
+            <p>跟练时先想再点「给点思路」。整轮独立练习且首次验收通过，会在手记留下独立通过记录。</p>
+            <Link className="arl-link pc-mode" to={step.path+(solo?'':'&coach=solo')+'#workbench'}>
+              {solo?'重新跟师父练':'从头独立练本步'} →</Link>
+          </section>
           <section><h3>回到八境练一练</h3>
             {step.realms.map(realm=><div key={realm} className="vp-realm">
               <Link to={routeTo(realm)}><Icon name="map" size={16}/> {byId(realm).place} · {byId(realm).skill}</Link>
@@ -91,6 +132,8 @@ export default function VerlProject(){
             {!plan.next&&<a href="#delivery" className="arl-link">领取报告 →</a>}</section>
         </aside>
       </div>
+      <SignOff plan={plan}/>
+      <TraceDesk/>
       <Delivery plan={plan}/>
       <section aria-label="下一阶段">
         <h2>下一阶段 · 让加法助手稳定运行</h2>

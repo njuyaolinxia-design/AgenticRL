@@ -462,7 +462,7 @@ for(const path of ['','world/','map/','infra/','progress/','practice/','projects
 for(const file of ['pairs-events.jsonl','rescore.py']){
   assert.equal(read('labs/'+file),readFileSync('static/labs/'+file,'utf8'));
 }
-const projectPage=checkPage('projects/verl/',['训练一个加法助手','读源码','查故障','测性能','搭系统','verl_project.py']);
+const projectPage=checkPage('projects/verl/',['训练一个加法助手','读源码','查故障','测性能','搭系统','砚舟带你做项目','独立交付','跟着师父读 CPU 日志','verl_project.py']);
 assert(projectPage.includes('id="delivery"')&&projectPage.includes('id="workbench"'));
 for(const file of ['verl-pairs.zip','verl_project.py','prepare_pairs.py','arith_tool.py','run_pairs.sh']){
   assert(readFileSync('static/labs/'+file).equals(readFileSync('build/labs/'+file)),file+' must match source');

@@ -1,7 +1,7 @@
 import {commissions} from './growth/route.js';
 import {tickets} from './challenge/route.js';
 import {stations} from './engineer/route.js';
-import {stages as projectStages} from './verlProject/route.js';
+import {stages as projectStages,handoffTask} from './verlProject/route.js';
 import {glossary} from './glossary.js';
 import {lessons} from './lessons.js';
 import {labCatalog} from './labCatalog.js';
@@ -35,6 +35,7 @@ for(const id of ['verl','uni'])register('quizzes',id,'know');
 for(const order of commissions)register('orders',order.id,'know');
 for(const t of tickets)register('challenge',t.id,'know');
 for(const station of stations)register('engineer',station.id,'know');
+register('handoffs',handoffTask.id,'know');
 for(const stage of projectStages)register('project',stage.id,'know');
 for(const unit of syllabus)for(const n of unit.modules)register('modules','m'+n,'know');
 export const validModuleId=id=>typeof id==='string'&&slots.has('modules.'+id);

@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {Icon} from '../common';
+import {guidanceLabels} from './route';
 import {recordEvidence} from '../learning';
 import {checkReport,reference,pct} from './training';
 import {revision,sourceURL,trail} from './sourceTrail';
@@ -18,7 +19,9 @@ function reportText(plan){
     '','## 浏览器训练 · 固定种子','按最终答案给分，每题两份，保存第 3 步后从第 4 步续跑。与连续运行的最终参数一致。','',
     '| 步数 | 当步答对 | 有差异的组 | 照抄概率 |','|---|---:|---:|---:|',...reference.history.map(s=>'| '+[s.step,s.correct+'/16',s.signal_groups+'/8',pct(s.after)].join(' | ')+' |'),
     '','留出集从 9/16 到 15/16。模型学会更常采纳工具结果。仅为固定小样本，不代表独立算术能力。','',
-    '## 本机进度',...plan.rows.map(s=>'- '+s.label+' · 共提交 '+s.record.attempts+' 次，最近一次'+(s.retry?'需要订正':'通过')),
+    '## 本机进度',...plan.rows.map(s=>'- '+s.label+' · 共提交 '+s.record.attempts+' 次，最近一次'+(s.retry?'需要订正':'通过')+
+      (s.advice?' · '+guidanceLabels[s.advice.hint]+(s.advice.solo?' · 曾独立通过':''):'')+(s.advice?.issue?' · '+s.advice.issue:'')),
+    plan.handoff?'- 独立交付 · '+(plan.handoff.last?plan.handoff.proof:'待订正 · '+plan.handoff.message):'- 尚未提交独立交付工单。',
     plan.cpu?'- 导入的 CPU 报告与预期数字一致，未验证文件来源。':'- 尚未在网页核对 CPU 报告。','',
     '## 下一轮真实实验 · 待填写','- 设备、软件版本、模型、题集与镜像摘要','- 加法工具实际调用证据、失败数与正确数','- 至少三轮基线与三轮改动的第 2 至 5 步时间、吞吐和波动','- 检查点重载结果、改动取舍及回滚方法','',
     '[双卡步骤](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/capstone/)'];

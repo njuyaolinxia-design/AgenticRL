@@ -6,6 +6,13 @@
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
 
+## 砚舟带做项目与独立交付
+
+- 从 `/projects/verl/#workbench` 开始。源码、回执、性能与训练四步各有实时观察、问题、思路和控件定位。验收和重试沿用原有判定，单纯打开提示不提交答案。选择「从头独立练本步」重开一轮，保持带练关闭并首次提交通过才记为独立通过。
+- `/projects/verl/#trace` 回放项目内 CPU 脚本真正生成的 301 行日志。首步故意漏发一条、重复一条。回放器只接受本练习的连续六步日志，核对编号、算式、回信、判分与汇总。核对在本地完成，不验证文件来源，也不发放 CPU 报告验收标记。
+- 四步均通过后，`/projects/verl/#handoff` 开放教学工单 V-128。按固定版代码核查长度上限、选择单变量实验、对照计时和质量，组装一份可下载的交接单。不会触发真实发布。完整提交进入手记、错题与间隔复习，不改变四步验收分母。
+- `npm run check:project-coach` 运行分步提示、工单、日志和进度测试。`npm run check` 同时验证打包后的操作流程。
+
 ## 综合实战 · 训练一个加法助手
 
 [打开 verl 实战](https://njuyaolinxia-design.github.io/AgenticRL/projects/verl/)。同一道加法题从调用工具、丢失回信、调度对照走到六步更新。每一境都能进入相应阶段，修炼手记保留首次与最近结果、订正和到期复习。通过任一步计入当日「知」，不替代原来的 64 项学习任务和八枚道印。

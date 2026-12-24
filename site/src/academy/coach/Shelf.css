@@ -56,3 +56,11 @@
   .lc-intro p {max-width:100%}
   .lc-banner b {font-size:15px}
 }
+.lc-shelf .lc-practicum {display:flex;align-items:center;gap:15px;margin:0 0 20px;background:var(--wash);border-radius:10px;padding:14px 18px;border:1px solid var(--paper-fold)}
+.lc-practicum small {display:block;color:var(--muted);font-size:14px;text-wrap:pretty}
+.lc-practicum strong {font:650 18px/1.55 var(--serif)}
+.lc-practicum b {margin-left:auto;flex:none;font-size:15px}
+@media(max-width:640px){
+  .lc-shelf .lc-practicum {display:grid;grid-template-columns:24px 1fr;gap:4px 10px;padding:12px 14px}
+  .lc-practicum b {grid-column:2;justify-self:start;margin:0}
+}

@@ -2,6 +2,8 @@ import React,{useEffect,useState} from 'react';
 import {Icon} from '../common';
 import {requests,received,inspect,repair,keyFor,assessSpeed,phases,runs,compare,measureLookup} from './bench.js';
 import {train,reference,pct} from './training.js';
+import {useProjectCoach} from './ProjectCoach';
+import {repairGuide,speedGuide,buildGuide} from './workshopGuide';
 
 function Feedback({error,children}){
   return <div className="vp-message" data-failed={!!error} role="status">
@@ -27,17 +29,19 @@ export function Repair({onSubmit}){
   const ok=out&&!out.error;
   const ledger=ok?out.restored:received;
   const info=inspect(ledger);
+  const {coach,submit:notify}=useProjectCoach('repair',{duplicate,missing,action,out,show,archive},repairGuide,onSubmit);
   function submit(){
     const result=repair({duplicate,missing,action});
-    set(result);onSubmit(!result.error);
+    set(result);notify(!result.error,result.error);
   }
   return <>
     <p>8 道题，每题试 2 次。明明收到了 16 行回信，训练程序却在等。现在你值班，先找出哪一次尝试没有回来。</p>
     <div className="vp-callout"><b>先认编号</b>　A 和 B 都在算 17 + 51。两次尝试要各有一份回信。
       <code>A:2:0:1</code> 依次表示请求 A、第 2 轮、本轮第 0 号工具、第 1 次执行。本例后三项相同，下面只显示首字母。</div>
+    {coach}
     <section className="vp-panel">
       <div className="vp-row"><h3>查收发记录</h3><small>教学日志 · 第 1 步</small></div>
-      <div className="vp-row"><b>发出 · 16 次</b><button type="button" className="arl-link" aria-pressed={show} onClick={()=>mark(!show)}>{show?'隐藏计数':'按编号数一数'}</button></div>
+      <div className="vp-row"><b>发出 · 16 次</b><button type="button" data-aim="count" className="arl-link" aria-pressed={show} onClick={()=>mark(!show)}>{show?'隐藏计数':'按编号数一数'}</button></div>
       <div className="vp-ledger">{requests.map(id=>{
         const n=ledger.filter(v=>v===id).length;
         return <span key={id} data-error={show&&n!==1}>{id}{show&&<small>×{n}</small>}</span>;
@@ -47,7 +51,7 @@ export function Repair({onSubmit}){
         <span key={i} data-error={show&&info.duplicate.includes(id)}><small>{i+1}</small>{id}</span>)}</div>
       <p>按编号去重后有 <strong>{info.unique}</strong> 份。先后顺序可以变，每个编号都要能对上。</p>
       <details onToggle={e=>{if(e.currentTarget.open)open(true);}}>
-        <summary>查执行端的原始回执</summary>
+        <summary data-aim="archive">查执行端的原始回执</summary>
         <code>returned A:2:0:1 sum=68</code><br/><code>returned B:2:0:1 sum=68</code>
         <p>执行端保存了两份原件。再对比接收表，故障发生在工具算完之后、训练收齐之前。</p>
       </details>
@@ -115,15 +119,17 @@ export function Speed({onSubmit}){
   const [seen,seenRuns]=useState([0]);
   const current=runs[run];
   const inScope=seen.length===3;
+  const {coach,submit:notify}=useProjectCoach('speed',{run,answers,result,seen},speedGuide,onSubmit);
   function choose(i){pick(i);seenRuns(old=>old.includes(i)?old:[...old,i]);}
   function field(k,v){set(null);change(a=>({...a,[k]:v}));}
   function submit(){
     const error=assessSpeed(answers);
-    set(error);onSubmit(!error);
+    set(error);notify(!error,error);
   }
   return <>
     <p>现在每步都能收齐 16 份，能让训练更快吗？先找出最花时间的一段，再试着调小生成引擎每轮能处理的文字片段上限。</p>
     <div className="vp-callout"><b>先约好怎么比</b>　每次跑 6 步，跳过预热的第 1 步和存档、验证的第 6 步。只比第 2～5 步，共 4 × 16 = 64 次尝试。固定题目、设备和模型，只改调度上限。</div>
+    {coach}
     <section className="vp-panel">
       <div className="vp-row"><h3>计时对照</h3><small>模拟数据 · 非硬件实测</small></div>
       <div className="vp-switch">{runs.map((r,i)=><button type="button" key={r.id} data-run={r.id} onClick={()=>choose(i)}
@@ -197,26 +203,30 @@ export function Build({onSubmit}){
   function resume(){
     const snapshot=JSON.parse(job.snapshot);
     if(restart!==snapshot.history.length+1){
-      fail(restart===3?'第 3 步的更新已经写入存档，再做一遍会重复学习。':'第 4 步还没有提交，跳过它会漏掉一批数据。');
-      onSubmit(false);return;
+      const reason=restart===3?'第 3 步的更新已经写入存档，再做一遍会重复学习。':'第 4 步还没有提交，跳过它会漏掉一批数据。';
+      fail(reason);notify(false,reason);return;
     }
     save({phase:'evaluate',run:train(config,6,snapshot)});
     fail('');
   }
   function submit(){
     if(answer!=='policy'){
-      fail('两种策略用的是同一个加法工具。模型只在“照抄结果”和“多报 1”之间选择。它究竟学到了什么？');onSubmit(false);return;
+      const reason=answer==='gpu'?'这一步只测了回答是否正确，没有在双卡上计时。上一步的 25% 来自模拟对照。':
+        '两种策略用的是同一个加法工具。模型只在“照抄结果”和“多报 1”之间选择。它究竟学到了什么？';
+      fail(reason);notify(false,reason);return;
     }
-    save({...job,phase:'passed'});fail('');onSubmit(true);
+    save({...job,phase:'passed'});fail('');notify(true,'');
   }
   const paused=job?.phase==='paused';
   const live=paused?JSON.parse(job.snapshot):job?.run;
   const evaluated=job?.phase==='evaluate'||done;
+  const {coach,submit:notify}=useProjectCoach('build',{config,job,restart,error,answer,live},buildGuide,onSubmit);
   return <>
     <p>把各环节接起来。现在训练的是一个只有一个参数的小模型。它读到工具回信后，可以照抄，也可以多报 1。初始两种动作各有一半机会。</p>
     <ol className="vp-flow">{['取 8 道题','同题采样','工具回信','检查得分','更新策略','存档复测'].map((s,i)=>
       <li key={s}><span>{i+1}</span>{s}</li>)}</ol>
     <div className="vp-callout">沿用第 2 步补齐的回信。A 和 B 都收到了 68，A 最后写 68，B 写 69。现在需要让模型知道这两份答案有区别。</div>
+    {coach}
     {!job||job.phase==='flat'?<>
       <Choices id="copies" legend="每道题尝试几次，才能在同一道题里比较？" options={[[1,'只做 1 次'],[2,'独立做 2 次']]} value={config.copies} change={v=>field('copies',v)}/>
       <Choices id="reward" legend="给 1 分的条件" options={[['tool','工具成功返回'],['answer','最终答案正确']]} value={config.reward} change={v=>field('reward',v)}/>

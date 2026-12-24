@@ -32,6 +32,7 @@ function Path({plan,minutes,setMinutes}){
       <progress value={row.done} max="5" aria-label="本章进度"/>
       <Link to={labLink(lab.id)}>师父带练 · {lab.title} →</Link>
       <Link to="/coach/">全部 17 项实验 →</Link>
+      <Link to="/projects/verl/#workbench">师父带做项目 · verl →</Link>
       <Link to={row.chapter}>八境来信 · {row.name} →</Link>
     </div>
     <div className="yt-counts">
