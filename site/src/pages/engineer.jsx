@@ -12,6 +12,7 @@ import {byId} from '../academy/world/regions';
 import {recordAttempt} from '../academy/learning';
 import {useLearning} from '../academy/useLearning';
 import StudyResult from '../academy/StudyResult';
+import ChallengeLink from '../academy/challenge/ChallengeLink';
 import {engineerProgress,logbook} from '../academy/engineer/route';
 import {Duty,Memory} from '../academy/engineer/Incidents.jsx';
 import {Distributed,AsyncSampling} from '../academy/engineer/Parallel.jsx';
@@ -158,6 +159,7 @@ export default function Engineer(){
         <Support step={step} plan={plan}/>
       </div>
       <Portfolio plan={plan}/>
+      <ChallengeLink/>
     </main>
   </Layout>;
 }

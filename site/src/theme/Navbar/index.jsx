@@ -8,6 +8,7 @@ import './navigation.css';
 
 const sections=[
   {id:'nav-learn', label:'学习路径', links:[
+    {to:'/?guide=1', label:'新手指南', hint:'第一次来，先试三个小任务', icon:'book'},
     {to:'/journey/', label:'入门六关', hint:'零基础，跟着小船学原理', icon:'compass', related:['/crossing/','/docs/start/']},
     {to:'/world/', label:'山河问道 · 八境历练', hint:'御剑闯关，检验所学', icon:'map'},
     {to:'/progress/', label:'修炼手记 · 薄弱点与推荐', icon:'book'},
@@ -17,6 +18,7 @@ const sections=[
   {id:'nav-practice', label:'框架与实验', links:[
     {to:'/projects/verl/', label:'verl 综合实战', hint:'从源码到训练一个加法助手', icon:'cube'},
     {to:'/engineer/', label:'RL Infra 工程师路线', hint:'从故障工单到架构设计', icon:'compass'},
+    {to:'/challenge/', label:'工程师独立挑战', hint:'看日志、做实验、交修复方案', icon:'search'},
     {to:'/practice/', label:'框架实践', icon:'cube', related:['/docs/frameworks/']},
     {to:'/docs/labs/verl-reissue/', label:'可靠性实验', icon:'experiment'},
   ]},

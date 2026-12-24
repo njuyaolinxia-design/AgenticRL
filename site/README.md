@@ -16,6 +16,12 @@
 
 启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
+## 新手指南与工程师独立挑战
+
+第一次来可从[三步演练](https://njuyaolinxia-design.github.io/AgenticRL/?guide=1)认识课程、地图与手记。完成工程师路线后，试着独立处理[四张故障工单](https://njuyaolinxia-design.github.io/AgenticRL/challenge/)。先查日志、引用源码，再做对照实验，交付修复、验收和回滚方案。网页按结构化选择和复测结果判分，自述留给自己或同伴复核。草稿和成绩只存于当前浏览器，可导出交接单。
+
+解压[实验包](https://njuyaolinxia-design.github.io/AgenticRL/labs/incident-lab.zip)后，进入 incident 目录运行 `python3 punctuation.py pairs-events.jsonl`，在 96 份 CPU 训练答卷上注入标点变化并检查反例。其余三案用教学模型推演运行条件，未在 GPU 集群复现。运行 `npm run check:challenge` 可检查四案规则、复习与复判脚本。
+
 ## 工程师路线 · 接手加法助手
 
 [五站实战](https://njuyaolinxia-design.github.io/AgenticRL/engineer/)从两张公开的 verl 工单入手，依次练习复判、显存排查、多卡调优、异步采样和两个节点上的架构设计。选择配置，比较两次运行，演练重启后交付设计书和实践记录。工程师路线与第一卷、64 项主线分别计分，可在[修炼手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/#engineer)继续上次的练习。

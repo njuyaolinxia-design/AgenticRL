@@ -1,3 +1,5 @@
+import Welcome from '../academy/welcome/Welcome';
+import ChallengeLink from '../academy/challenge/ChallengeLink';
 import EngineerLink from '../academy/engineer/EngineerLink';
 import ProjectLink from '../academy/verlProject/ProjectLink';
 import React from 'react';
@@ -16,11 +18,11 @@ import {useCurriculum} from '../academy/useCurriculum';
 import Panorama from '../academy/Panorama';
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,project,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules,project].flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge].filter(Boolean).flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
@@ -77,6 +79,7 @@ export default function Home(){
   return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
+      <Welcome next={next} levels={levels}/>
       <Panorama {...{river,levels,next,count,berth,started,recent}}/>
       <div className="arl-wrap home-next"><MapLink/><JournalLink/></div>
       <Trail {...{levels,next,count}}/>
@@ -84,6 +87,7 @@ export default function Home(){
         <MissionLink/>
         <ProjectLink/>
         <EngineerLink/>
+        <ChallengeLink/>
         <Link to="/foundations/"><small>零基础 · 预备课</small><b>第一次读 Python，怎样看懂每一行？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/infra/"><small>工程进阶 · 从单卡到集群</small><b>显存、通信与推理，先优化哪一项？ <Icon name="arrow" size={18}/></b></Link>

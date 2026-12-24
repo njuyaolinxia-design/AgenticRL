@@ -115,6 +115,8 @@ assert.equal(journal(records,course('222222'),completeWorld).next.path,'/project
 for(const {id} of full.byGroup.project)records.project[id]={attempts:1,correct:1,first:true,last:true};
 assert.equal(journal(records,course('222222'),completeWorld).next.path,'/engineer/?station=duty');
 for(const {id} of full.byGroup.engineer)records.engineer[id]={attempts:1,correct:1,first:true,last:true};
+assert.equal(journal(records,course('222222'),completeWorld).next.path,'/challenge/?case=signal');
+for(const {id} of full.byGroup.challenge)records.challenge[id]={attempts:1,correct:1,first:true,last:true};
 assert.equal(journal(records,course('222222'),completeWorld).next.path,'/docs/advanced/capstone/');
 assert.equal(full.quiz.rate,100);
 assert.equal(full.areas.filter(t=>t.done!==t.items.length).length,0);

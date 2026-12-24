@@ -415,6 +415,17 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+const challengePage=checkPage('challenge/',['工程师独立挑战','现场材料','评分异常','权重同步','存档恢复','下载复现实验包']);
+assert(challengePage.includes('href="'+base.pathname+'labs/incident-lab.zip"'),'missing incident download URL');
+for(const id of ['signal','memory','stream','restore']){
+  assert(challengePage.includes('case='+id+'#board'),'missing incident '+id);
+}
+for(const path of ['','world/','map/','infra/','engineer/']){
+  assert(read(path+'index.html').includes('challenge-entry'),path+' missing challenge link');
+}
+for(const file of ['incident-lab.zip','punctuation.py']){
+  assert(readFileSync('static/labs/'+file).equals(readFileSync('build/labs/'+file)),file+' must match source');
+}
 const engineerPage=checkPage('engineer/',['工程师路线','故障值班','显存排查','分布式调优','异步采样','架构设计','rescore.py']);
 for(const id of ['duty','memory','distributed','async','design']){
   assert(engineerPage.includes('station='+id+'#task'),'missing station '+id);

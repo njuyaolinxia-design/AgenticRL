@@ -5,6 +5,7 @@ import {useHistory,useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {cultivation} from '../academy/cultivation';
 import {curriculum,foundations,routeTo} from '../academy/curriculum';
+import {challengeProgress,tickets,draftName} from '../academy/challenge/route';
 import {engineerProgress} from '../academy/engineer/route';
 import {projectProgress} from '../academy/verlProject/route';
 import {missions} from '../academy/missions.js';
@@ -41,7 +42,7 @@ function Offer({next,weak}){
 
 const trainingViews=['daily','review','trials'];
 const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
-  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线'};
+  terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线',challenge:'独立挑战'};
 function Metrics({data,world,view,select}){
   const {byGroup:g,completed:c,quiz:q}=data;
   const rows=[
@@ -71,7 +72,7 @@ function Checklist({items}){
       <div><small>{kinds[group]||'考核'} · {byId(t.topic).skill}</small><b>{t.title}</b>
         {t.prompt&&<span>{t.prompt}</span>}
         {description&&<span>{description}</span>}
-        {group==='engineer'&&!wrong&&record?.proof&&<span>{record.proof}</span>}
+        {['engineer','challenge'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
         {wrong&&<span className="jr-hint">{t.hint}</span>}
       </div>
       <strong>{label}{!locked&&<Icon name="arrow" size={16}/>}</strong>
@@ -110,10 +111,10 @@ function Areas({areas,world}){
 
 function Review({data,world,view,select,heading}){
   const {weak,fixed,all,byGroup,areas}=data;
-  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer).filter(t=>!t.done&&!t.wrong);
+  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge).filter(t=>!t.done&&!t.wrong);
   const lists={weak,fixed,todo,...byGroup};
   const items=lists[view];
-  const stats=['terms','quizzes','battles','modules','project','engineer'].includes(view)&&accuracy(items);
+  const stats=['terms','quizzes','battles','modules','project','engineer','challenge'].includes(view)&&accuracy(items);
   const info={
     all:'这里按复习主题归类术语、实验、课程题和招式。知识地图按上课顺序安排，自测单独统计。',
     weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
@@ -121,6 +122,7 @@ function Review({data,world,view,select,heading}){
     todo:'还没完成的基础练习、知识自测和项目验收。按关卡顺序解锁的题目和招式会标明前置步骤。',
     labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
     quizzes:'含六关的 12 道题和 verl、Uni-Agent 的 2 道框架题。每题仅第一次作答计入首答正确率。',
+    challenge:'每份工单首次提交计入首答率。新一轮不看提示且一次通过，会留下独立通过记录。手记保留以往通过的方案，重练出错后仍可订正。',
     engineer:'每站提交验收后才计分。这里保留最近通过时的方案，重练答错会提示具体原因和复练入口。',
     project:'四个阶段分别验收。重练出错会进入待复练，保留此前通过的成绩。CPU 文件核对不参与正确率。',
     modules:'每个知识点有一道新情境题。首答只统计一次，最近答错会进入待复练，订正后更新地图进度。',
@@ -206,6 +208,24 @@ function Engineering({saved,select,view}){
   </section>;
 }
 
+function Challenges({saved,select,view}){
+  const plan=challengeProgress(saved);
+  const action=plan.next?(plan.next.retry?'订正':'接单')+' · '+plan.next.label:
+    plan.repeat?'换题复测 · '+plan.repeat.label:'回看四案';
+  return <section className="jr-route jr-cases" id="challenge" aria-label="工程师独立挑战">
+    <div><Link to={plan.path}><Icon name="search" size={19}/> 工程师独立挑战</Link>
+      <span>通过 {plan.done}/4 · 独立通过 {plan.solo}/4</span></div>
+    <p>找证据，做对照，提交修复。可随时求助。新一轮不看提示且首次提交就通过，记为独立通过。</p>
+    <nav aria-label="四份故障工单">{plan.rows.map(t=>
+      <Link key={t.id} data-case={t.id} to={t.path} data-state={t.retry?'retry':t.passed?'done':t===plan.next?'current':'open'}>
+        {t.label}<small>{t.status}</small>
+      </Link>)}</nav>
+    {plan.next?.retry&&<p>{plan.next.record.message}</p>}
+    <div><Link to={plan.path}>{action} <Icon name="arrow" size={16}/></Link>
+      <button type="button" data-group="challenge" aria-pressed={view==='challenge'} onClick={()=>select('challenge',true)}>工单明细 <Icon name="arrow" size={16}/></button></div>
+  </section>;
+}
+
 const checks=[
   ...foundations,
   ...missions.map(m=>[m.id,m.label+' · '+m.name,m.task,m.path]),
@@ -235,7 +255,12 @@ function Evidence({evidence}){
   </section>;
 }
 
+function hasDraft(){
+  try{return tickets.some(t=>!!window.localStorage.getItem(draftName(t.id)));}
+  catch{return false;}
+}
 function Storage({saved,temporary}){
+  const browser=useIsBrowser();
   const [confirm,ask]=useState(false);
   return <details className="jr-storage">
     <summary>记录规则与本机存档</summary>
@@ -243,10 +268,10 @@ function Storage({saved,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){
@@ -255,6 +280,7 @@ export default function Journal(){
   links.collectAnchor('evidence');
   links.collectAnchor('project');
   links.collectAnchor('engineer');
+  links.collectAnchor('challenge');
   const day=useToday();
   const history=useHistory();
   const {pathname,search}=useLocation();
@@ -279,7 +305,7 @@ export default function Journal(){
   return <Layout title="修炼手记" description="看懂自己的术语小测、实验操作、答题正确率和八境修炼进度，找到下一步该练的内容。">
     <main className="arl-wrap jr-page">
       <header className="jr-header"><h1 className="arl-brush">修炼手记</h1>
-        <div><Link to="/journey/">点灯 {course.count}/6</Link><i/><Link to="/world/">{world.level} · 道印 {world.passed.length}/8</Link></div>
+        <div><Link to="/?guide=1">新手指南</Link><i/><Link to="/journey/">点灯 {course.count}/6</Link><i/><Link to="/world/">{world.level} · 道印 {world.passed.length}/8</Link></div>
       </header>
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
       <Offer next={data.next} weak={data.weak}/>
@@ -287,6 +313,7 @@ export default function Journal(){
       <RouteProgress route={curriculum(saved,course,world)} {...{view,select}}/>
       <Project {...{saved,select,view}}/>
       <Engineering {...{saved,select,view}}/>
+      <Challenges {...{saved,select,view}}/>
       <Evidence evidence={saved.evidence}/>
       <Metrics {...{data,world,view,select}}/>
       <Review {...{data,world,view,select,heading}}/>

@@ -1,0 +1,12 @@
+.arl-wrap a.challenge-entry{display:flex;flex-direction:row;align-items:center;gap:14px;background:var(--wash);border-left:3px solid var(--jade);color:var(--jade);padding:15px 19px;margin:14px 0 18px;line-height:1.6;grid-column:1/-1}
+.arl-wrap a.challenge-entry:hover{background:var(--mist);text-decoration:none}
+.challenge-entry small{display:block;font-size:14px;color:var(--red)}
+.challenge-entry b{font:600 19px/1.5 var(--serif);text-wrap:balance;color:var(--ink)}
+.challenge-entry svg:last-child{margin-left:auto}
+.home-paths a.challenge-entry{margin:0}
+.wd-study a.challenge-entry{margin:12px 0}
+@media(max-width:600px){
+ .arl-wrap a.challenge-entry{gap:8px;padding:11px 12px}
+ .challenge-entry b{font-size:16px}
+ .challenge-entry small{font-size:13px}
+}

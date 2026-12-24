@@ -1,3 +1,4 @@
+import ChallengeLink from '../challenge/ChallengeLink';
 import EngineerLink from '../engineer/EngineerLink';
 import ProjectLink from '../verlProject/ProjectLink';
 import React, {useRef} from 'react';
@@ -159,6 +160,7 @@ function Study({region,item,curriculum,start}) {
     </div>
     <ProjectLink realm={region.id}/>
     <EngineerLink realm={region.id}/>
+    <ChallengeLink realm={region.id}/>
     {courses.size>0&&<details><summary>更多相关课程与源码</summary>
       <div className="wd-links">
         {Array.from(courses,([path,title])=><Link key={path} to={path}>{title}</Link>)}

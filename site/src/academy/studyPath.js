@@ -31,10 +31,10 @@ export const strands=[
 ].map(([lab,realm,title,ids,prompt])=>({lab,realm,title,ids:ids.split(' '),prompt}));
 
 const track=new Map(strands.flatMap(unit=>unit.ids.map(id=>[id,unit])));
-const isKnow=t=>t.group==='terms'||t.group==='quizzes'||t.group==='modules'||t.group==='project'||t.group==='engineer';
+const isKnow=t=>t.group==='terms'||t.group==='quizzes'||t.group==='modules'||t.group==='project'||t.group==='engineer'||t.group==='challenge';
 // A map answer can set today's theme or come up for review. Keep new
 // material on the original path when the learner hasn't chosen the map.
-const unitOf=t=>['modules','project','engineer'].includes(t.group)?
+const unitOf=t=>['modules','project','engineer','challenge'].includes(t.group)?
   {lab:t.lab,realm:t.topic,title:t.title,prompt:t.hint}:track.get(t.id);
 const isBattle=t=>t.group==='battles'||t.group==='trials';
 const keyOf=t=>t.group+'.'+t.id;
@@ -76,7 +76,7 @@ export function dailyPlan({data,world,today,day,due,exams,byKey,weak}){
   const fight=finishedBattle||retry||familiar||exam||nextMove||due.find(matches)||moves[day%moves.length];
   const lab=byKey.get(today.lab)||labs.find(t=>t.id===strand.lab);
   const goals=[
-    ['know','知','答对一题',know.group==='engineer'?'工程验收':know.group==='project'?'项目验收':know.group==='terms'?'术语小测':know.group==='modules'?'知识自测':'课程题',know],
+    ['know','知','答对一题',know.group==='challenge'?'工单验收':know.group==='engineer'?'工程验收':know.group==='project'?'项目验收':know.group==='terms'?'术语小测':know.group==='modules'?'知识自测':'课程题',know],
     ['lab','行','完成实验',lab.done?'再做一次':'动手验证',lab],
     ['battle','战',fight.group==='trials'?'突破考核':'挑战灵兽',fight.group==='trials'?'三问全对':'破一招',fight],
   ].map(([key,stamp,title,rule,task])=>({
@@ -84,7 +84,7 @@ export function dailyPlan({data,world,today,day,due,exams,byKey,weak}){
     review:due.some(t=>keyOf(t)===keyOf(task)),
   }));
   const chapter=labs.find(t=>t.id===strand.lab).path.split('#')[0];
-  const reading=['modules','project','engineer'].includes(know.group)?know.guide:['verl','uni'].includes(know.id)?know.path.split('#')[0]:
+  const reading=['modules','project','engineer','challenge'].includes(know.group)?know.guide:['verl','uni'].includes(know.id)?know.path.split('#')[0]:
     ['ppo','grpo'].includes(know.id)?'/docs/advanced/objectives/':chapter;
   return {goals,strand,reading,newTask,deferFerry};
 }

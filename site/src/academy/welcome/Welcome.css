@@ -1,0 +1,85 @@
+.wg-invite,.wg-guide{background:var(--wash);border-bottom:1px solid var(--line)}
+.wg-invite,.wg-invite button,.wg-card header,.wg-card footer,.wg-card li,.wg-card header button,.wg-card footer button,.wg-routes button,.wg-finish h3{display:flex;align-items:center;gap:9px}
+.wg-invite{justify-content:center;color:var(--jade);font-size:15px;line-height:1.4}
+.wg-invite>svg{color:var(--red)}
+.wg-invite span{font-weight:600}
+.wg-invite b{font-weight:400;color:var(--ink)}
+.wg-invite button,.wg-card header button,.wg-card footer button{min-height:44px;min-width:44px;color:var(--jade);font-size:15px;font-weight:550;justify-content:center}
+.wg-invite [data-guide=open]{gap:6px;padding:0 8px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.wg-invite [data-guide=skip]{color:var(--muted);font-size:14px}
+.wg-invite button:hover,.wg-card header button:hover,.wg-card footer button:not(.arl-btn):hover{color:var(--red);text-decoration:underline}
+.wg-guide{padding:24px 5%;scroll-margin:0;overflow-wrap:anywhere}
+.wg-card{background:var(--sheet);width:min(640px,100%);margin:auto;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;overflow:hidden}
+.wg-card header,.wg-card ol,.wg-content{padding-inline:clamp(18px,3.8vw,34px)}
+.wg-card header{padding-block:6px;border-bottom:1px solid var(--line);color:var(--jade);line-height:1.45}
+.wg-card header strong{font:600 21px/1.4 var(--serif)}
+.wg-card header span,.wg-muted{color:var(--muted);font-size:14px}
+.wg-card header button{margin-left:auto;gap:4px}
+.wg-card ol{display:flex;justify-content:space-between;margin:0;padding-block:14px;gap:6px}
+.wg-card li{position:relative;font-size:15px;line-height:1.3;color:var(--muted);margin:0;gap:7px}
+.wg-card li+li{flex:1}
+.wg-card li+li::before{content:'';flex:1;height:1px;background:var(--line);margin-inline:3px}
+.wg-card li span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--wash);font:600 15px Georgia,serif}
+.wg-card li[aria-current]{color:var(--red);font-weight:600}
+.wg-card li[aria-current] span{color:var(--paper);background:var(--red);border-color:var(--red)}
+.wg-card li[data-complete=true]{color:var(--jade)}
+.wg-card li[data-complete=true] span{color:var(--sheet);background:var(--jade);border-color:var(--jade)}
+.wg-content{padding-bottom:22px}
+.wg-content h2{font:600 clamp(21px,3vw,26px)/1.5 var(--serif);text-wrap:balance;margin:0 0 6px}
+.wg-content h2:focus{outline:none}
+.wg-content p{font-size:15px;line-height:1.7;text-wrap:pretty;margin:6px 0 12px}
+.wg-content .wg-muted p{font-size:14px;margin-bottom:0}
+.wg-content .wg-muted a{text-decoration:underline;text-underline-offset:3px}
+.wg-routes,.wg-pick{display:grid;gap:10px;margin:12px 0}
+.wg-routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wg-routes button,.wg-pick button{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:46px;font-size:15px;line-height:1.6}
+.wg-routes button{text-align:left;font-size:14px}
+.wg-routes b{display:block;font:600 19px/1.6 var(--serif)}
+.wg-routes button:hover,.wg-pick button:hover{border-color:var(--jade)}
+.wg-routes button[aria-pressed=true],.wg-pick button[aria-pressed=true]{color:var(--sheet);background:var(--jade);border-color:var(--jade)}
+.wg-pick{border:none;min-width:0;padding:0;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.wg-pick legend{margin:0 0 10px;font-weight:600;font-size:16px;line-height:1.6;padding:0}
+.wg-river{display:block;width:100%;max-height:155px;border-radius:6px;background:#c0d9ca}
+.wg-boat{transform:translate(62px,66px)}
+.wg-boat[data-move=straight]{transform:translate(157px,66px)}
+.wg-boat[data-move=right]{transform:translate(345px,66px)}
+@media(prefers-reduced-motion:no-preference){
+  .wg-boat[data-move=straight]{animation:wg-hit .45s ease-out}
+  .wg-boat[data-move=right]{animation:wg-pass .78s ease-in-out}
+  @keyframes wg-hit{from{transform:translate(62px,66px)}90%{transform:translate(161px,66px) rotate(-4deg)}}
+  @keyframes wg-pass{from{transform:translate(62px,66px)}36%{transform:translate(157px,91px) rotate(5deg)}55%{transform:translate(220px,95px)}72%{transform:translate(278px,82px) rotate(-8deg)}}
+}
+.wg-tip{padding:11px 15px;border-left:3px solid var(--jade);background:var(--wash)}
+.wg-tip[data-error=true]{border-color:var(--red)}
+.wg-finish{border-block:1px solid var(--line);padding:13px 0}
+.wg-finish h3{color:var(--red);font:600 20px/1.5 var(--serif);margin:0}
+.wg-card footer{justify-content:space-between;padding-top:6px}
+.wg-card button.arl-btn{margin-left:auto;color:#fffdf2}
+.wg-card button.arl-btn:disabled{opacity:.58;transform:none;box-shadow:none}
+@media(max-width:640px){
+  .wg-invite{gap:6px;font-size:14px}
+  .wg-invite b{display:none}
+  .wg-invite [data-guide=open]::before{content:'三步';margin-right:-6px}
+  .wg-guide{padding:12px 3%}
+  .wg-card header,.wg-card ol,.wg-content{padding-inline:14px}
+  .wg-card header{padding-block:2px}
+  .wg-card header strong{font-size:18px}
+  .wg-card header span,.wg-card li{font-size:13px}
+  .wg-card li,.wg-card ol,.wg-routes,.wg-pick{gap:6px}
+  .wg-card li span{width:23px;height:23px;font-size:14px}
+  .wg-card ol{padding-block:12px}
+  .wg-routes button{justify-content:center;text-align:center;padding:10px 2px}
+  .wg-routes svg{display:none}
+  .wg-routes b{font-size:17px}
+  .wg-pick button{padding:8px 3px;font-size:14px}
+  .wg-content .arl-btn{letter-spacing:0;padding:9px 14px;gap:9px;font-size:15px}
+  .wg-content{padding-bottom:14px}
+  .wg-finish h3{font-size:18px;gap:6px}
+}
+@media(max-width:360px){
+  .wg-card li+li::before{margin-inline:0}
+  .wg-card li,.wg-card ol{gap:4px}
+  .wg-card header span,.wg-routes button{font-size:12px}
+  .wg-routes b{font-size:16px}
+  .wg-card header button{font-size:14px}
+}

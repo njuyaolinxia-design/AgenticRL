@@ -169,6 +169,7 @@
 .jr-route nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-block:8px}
 .jr-route nav a{text-align:center;font-size:15px;padding:8px 3px;line-height:1.5;border-radius:5px;background:var(--wash);border:1px solid transparent}
 .jr-route nav a small{display:block}
+.jr-route nav a:is([data-state=done],[data-state=retry]) small{color:inherit}
 .jr-route a[data-state=current],.jr-route nav a:hover{border-color:var(--jade)}
 .jr-route a[data-state=done]{background:var(--jade);color:var(--paper)}
 .jr-route a[data-state=retry]{border-color:var(--red);color:var(--red)}
@@ -187,3 +188,6 @@
  .jr-engineer nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  .jr-engineer nav a:last-child{grid-column:1/-1}
 }
+.jr-cases nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.jr-cases>p{font-size:14px;color:var(--muted);margin:0 0 10px;text-wrap:pretty;overflow-wrap:anywhere}
+@media(max-width:560px){.jr-cases nav{grid-template-columns:repeat(2,minmax(0,1fr))}.jr-header>div{flex-wrap:wrap}}
