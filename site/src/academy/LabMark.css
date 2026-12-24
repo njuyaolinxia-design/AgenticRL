@@ -29,3 +29,13 @@
   white-space:nowrap;
   font-weight:550;
 }
+.lab-quest{
+  display:flex;flex:1 1 100%;align-items:center;justify-content:space-between;
+  gap:6px 16px;flex-wrap:wrap;border-left:3px solid var(--jade);
+  padding:9px 14px;background:var(--wash);margin-block:6px
+}
+.lab-quest span{font:600 16px/1.5 var(--serif)}
+.lab-quest a,.study-page .system-start{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;
+  font-size:15px;color:var(--jade);text-decoration:underline;text-underline-offset:5px
+}

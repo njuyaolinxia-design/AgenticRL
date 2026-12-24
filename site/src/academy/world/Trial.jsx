@@ -1,4 +1,7 @@
 import Companion from '../story/Companion';
+import {useCurriculum} from '../useCurriculum';
+import {mainQuest} from '../mainQuest';
+import {useLocation} from '@docusaurus/router';
 import StudyResult from '../StudyResult';
 import React, {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
@@ -42,6 +45,8 @@ function Calculation({q,answer,choose}){
 }
 
 function Report({region, progress, bank, answers, result, retry, onSelect}) {
+  const task=mainQuest(useCurriculum());
+  const guided=new URLSearchParams(useLocation().search).get('mentor')===region.id;
   const failed = answers.filter(a=>!a.ok);
   const count = progress.passed.length;
   const {first, previous, level, passed} = result;
@@ -74,9 +79,13 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
         <Link className="arl-link" to={q.guide}>回看这道题的知识点 <Icon name="arrow" size={16}/></Link>
       </div>;
     })}
+    {passed&&!guided&&<div className="wt-main">
+      <Link className="wd-btn wd-primary wd-main-task" to={task.path}>{task.action} <Icon name="arrow" size={16}/></Link>
+      <span>{task.title}</span>
+    </div>}
     <div className="wd-actions">
       {!passed&&<button className="wd-btn wd-primary wt-retry" onClick={retry}>重新考核 <Icon name="refresh" size={17}/></button>}
-      {passed&&target&&<button className="wd-btn wd-primary wt-travel" onClick={()=>onSelect(target)}>
+      {passed&&target&&<button className="wd-btn wt-travel" onClick={()=>onSelect(target)}>
         前往{byId(target).place} <Icon name="arrow" size={17}/>
       </button>}
       <Link to="/progress/" className="wd-btn"><Icon name="book" size={17}/>修炼手记</Link>

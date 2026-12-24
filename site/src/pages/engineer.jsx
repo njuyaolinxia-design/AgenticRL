@@ -15,6 +15,7 @@ import {useLearning} from '../academy/useLearning';
 import StudyResult from '../academy/StudyResult';
 import {commissions} from '../academy/growth/route';
 import ChallengeLink from '../academy/challenge/ChallengeLink';
+import {challengeProgress,challengeUrl} from '../academy/challenge/route';
 import {engineerProgress,logbook} from '../academy/engineer/route';
 import {Duty,Memory} from '../academy/engineer/Incidents.jsx';
 import {Distributed,AsyncSampling} from '../academy/engineer/Parallel.jsx';
@@ -67,7 +68,15 @@ function Support({step,plan}){
   </aside>;
 }
 
-function Station({step,plan}){
+function NextCase({ticket,primary=false}){
+  return <Link className={primary?'eng-submit eng-next':undefined}
+    to={ticket?ticket.path+'#board':challengeUrl+'#review'}>
+    {ticket?'独立挑战 · '+(ticket.retry?'订正':'')+ticket.label:'四案已结 · 回看值班记录'}
+    <Icon name="arrow" size={16}/>
+  </Link>;
+}
+
+function Station({step,plan,ticket}){
   const unlock=commissions.find(t=>t.station===step.id);
   const {id,number,record}=step;
   const Lesson=lessons[id];
@@ -90,7 +99,8 @@ function Station({step,plan}){
     <div className="eng-terms">点开看词义{step.terms.map(t=><Term key={t} id={t}/>)}</div>
     {record&&!submitted&&<div className="eng-note eng-previous">
       <strong>{step.retry?'上次待订正':'上次已通过'}</strong>　{record.message||record.proof||step.hint}
-      {step.passed&&!step.retry&&plan.next&&<Link to={plan.next.path+'#task'}>继续 · {plan.next.label} →</Link>}
+      {step.passed&&!step.retry&&(plan.next?<Link to={plan.next.path+'#task'}>继续 · {plan.next.label} →</Link>:
+        <NextCase ticket={ticket}/>)}
     </div>}
     {id==='design'&&<details className="eng-notes">
       <summary>设计前，带上前四站的记录</summary>
@@ -108,7 +118,7 @@ function Station({step,plan}){
       <div className="eng-row">
         {submitted.ok?plan.next?<Link className="eng-submit eng-next" to={plan.next.path+'#task'}>
           {plan.next.retry?'回去订正':'继续'} · {plan.next.label} <Icon name="arrow" size={17}/></Link>:
-          <a className="eng-submit eng-next" href="#portfolio">五站已通过 · 查看记录</a>:
+          <><NextCase ticket={ticket} primary/><a href="#portfolio">五站已通过 · 查看记录</a></>:
           <a className="eng-action" href="#task">回到本题检查</a>}
         <Link to="/progress/#engineer">查看手记 <Icon name="arrow" size={16}/></Link>
       </div>
@@ -161,7 +171,7 @@ export default function Engineer(){
         <p>先读证据，亲手改变一个条件，再提交你的判断。五站可以自由切换。工单来自不同的历史环境，各站的实验都有自己的设备条件。</p>
       </details>
       <div id="task" className="eng-layout">
-        <Station key={step.id} step={step} plan={plan}/>
+        <Station key={step.id} step={step} plan={plan} ticket={challengeProgress(saved).next}/>
         <Support step={step} plan={plan}/>
       </div>
       <Portfolio plan={plan}/>

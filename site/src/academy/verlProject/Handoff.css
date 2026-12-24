@@ -24,7 +24,7 @@
 .vh-number input{font:400 16px/1.6 var(--ifm-font-family-base);min-height:46px;width:8em;padding:7px 10px;margin-left:10px}
 .vh-form .vp-row{justify-content:flex-start}
 .vh-task .vh-download{display:inline-flex;align-items:center;min-height:46px}
-.vh-task>.vh-download{margin-bottom:12px}
+.vh-task .vh-receipt{justify-content:flex-start;margin-bottom:12px}
 @media(max-width:800px){
   .vh-options,.vh-evidence{grid-template-columns:minmax(0,1fr)}
 }
@@ -34,5 +34,5 @@
   .vh-form legend span,.vh-number input{display:block}
   .vh-number input{margin:4px 0 0}
   .vh-options label{padding:9px}
-  .vh-form .vh-submit{width:100%}
+  .vh-form .vh-submit,.vh-receipt .vh-next{width:100%}
 }

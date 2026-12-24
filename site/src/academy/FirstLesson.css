@@ -20,12 +20,11 @@
 .first-lesson .exp-slip > span:first-child { text-wrap: balance; }
 .first-lesson .exp-slip[aria-pressed=true] { background: var(--wash); }
 .first-quiz-step { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
-.first-quiz-step small { color: var(--muted); font-size: 14px; text-wrap: pretty; }
-.first-quiz-step:not(:has(~ .lc-result)) small { display: none; }
+.first-quiz-step small { flex-basis: 100%; color: var(--muted); font-size: 14px; text-wrap: pretty; }
+.first-lesson .first-quiz-step:not(:has(~ .lc-result)) small { display: none; }
 .first-quiz-link { scroll-margin-block: 90px; }
 .first-one-left { display: block; margin-top: 4px; }
 .first-lesson #worked h2 { font-size: 21px; line-height: 1.45; margin: 32px 0 12px; }
-.first-lesson #quiz:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
 
 @media (max-width: 930px) {
   .study-shell.first-lesson { gap: 12px; padding-top: 14px; }
@@ -39,5 +38,66 @@
   .first-lesson .exp-head { font-size: 15px; }
   .first-lesson .exp-slip { font-size: 14px; padding-inline: 2px; }
   .first-lesson .exp-slip > span:first-child { align-self: center; }
-  .first-lesson .first-quiz-link, .first-lesson #quiz > .arl-btn { width: 100%; padding-inline: 10px; }
+}
+
+/* A single hands-on entry beside the reading links in lessons 2–6. */
+.study-page .lesson-entry {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 0 8px;
+  padding: 0;
+  border-top: none;
+  margin-block: 18px;
+}
+.lesson-entry > a { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+.lesson-entry .lesson-lab-link {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 16px;
+  line-height: 1.65;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.lesson-entry .lesson-lab-link:hover { text-decoration: none; border-color: var(--jade); }
+.lesson-lab-link strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 7px 12px;
+  color: var(--sheet);
+  background: var(--jade);
+  border-radius: 5px;
+}
+.study-page :is(#lab,#quiz):focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.exp-lab button[data-aim="receive"].exp-action, .exp-lab button[data-aim="receive"].exp-action:enabled:hover {
+  color: var(--jade);
+  background: var(--sheet);
+  border-color: var(--exp-edge);
+  font-weight: 500;
+}
+.first-quiz-step a { min-height: 44px; display: inline-flex; align-items: center; }
+/* Completed lessons may show the optional recap above a long simulator. */
+.lc-mentor[data-mode="off"]:has(~ .first-quiz-step .arl-btn) .lc-name small { display: none; }
+.lc-mentor[data-mode="off"]:has(~ .first-quiz-step .arl-btn) .lc-name::after {
+  content: "去下方答题点灯";
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lc-mentor[data-mode="off"]:has(~ .first-quiz-step) .lc-row .lc-start {
+  color: var(--jade);
+  background: var(--sheet);
+}
+@media (max-width: 640px) {
+  .lesson-entry .lesson-lab-link { padding: 10px 12px; gap: 10px; }
+  .lesson-lab-link strong { padding-inline: 9px; gap: 4px; }
+  .first-quiz-step { justify-content: center; row-gap: 0; }
+  .first-quiz-step .first-quiz-link, .quiz-block#quiz > .arl-btn { width: 100%; padding-inline: 10px; }
+  .first-quiz-step small { text-align: center; }
 }

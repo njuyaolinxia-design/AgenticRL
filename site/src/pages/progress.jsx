@@ -4,6 +4,7 @@ import Layout from '@theme/Layout';
 import {useHistory,useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {cultivation} from '../academy/cultivation';
+import {mainQuest} from '../academy/mainQuest';
 import {curriculum,foundations,routeTo} from '../academy/curriculum';
 import {orderPlan} from '../academy/growth/route';
 import {labLink,recommendLab} from '../academy/coach/model';
@@ -31,8 +32,14 @@ function Portrait({region}){
   </span>;
 }
 
-function Offer({next,weak}){
+function Offer({next,weak,quest}){
   const region=byId(next.topic);
+  if(quest)return <section className="jr-offer" aria-labelledby="jr-goal">
+    <div className="arl-kicker">主线任务<em/>{quest.label}</div>
+    <h2 id="jr-goal">{quest.title}</h2>
+    <p>{quest.progress} · {quest.hint}</p>
+    <div className="jr-actions"><Link className="arl-btn" to={quest.path}>{quest.action}<Icon name="arrow" size={18}/></Link></div>
+  </section>;
   return <section className="jr-offer" aria-labelledby="jr-goal">
     <div className="arl-kicker">{weak.length?'优先复练':next.spaced?'间隔复习':next.group==='trials'?'突破在即':'下一步修炼'}<em/>{region.skill}</div>
     <h2 id="jr-goal">{next.title}</h2>
@@ -379,6 +386,11 @@ export default function Journal(){
   const base=journal(saved,course,world);
   const plan=cultivation(base,saved,world,day);
   const data={...base,weak:plan.weak,fixed:plan.fixed,next:plan.next};
+  // Keep corrections and spaced reviews actionable. After a main-path
+  // activity use the same next step as the home page, not another daily goal.
+  const following=course.count&&!plan.weak.length&&!plan.next.spaced&&
+    ['quizzes','labs','battles','trials'].includes(saved.latest?.group);
+  const quest=following?mainQuest({course,saved,world}):null;
   const temporary=browser&&(saved.temporary||course.volatile||isTemporary());
   function select(key,scroll=false){
     history.replace({pathname,search:key==='all'?'':'?view='+key,hash:trainingViews.includes(key)?'#training':''});
@@ -393,7 +405,7 @@ export default function Journal(){
         <div><Link to="/?guide=1">新手指南</Link><i/><Link to="/journey/">点灯 {course.count}/6</Link><i/><Link to="/world/">{world.level} · 道印 {world.passed.length}/8</Link></div>
       </header>
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
-      <Offer next={data.next} weak={data.weak}/>
+      <Offer next={data.next} weak={data.weak} quest={quest}/>
       <Training {...{world,plan,select}} view={requested}/>
       <TutorSummary {...{data,select,view}}/>
       <CoachSummary {...{data,saved,select,view}}/>

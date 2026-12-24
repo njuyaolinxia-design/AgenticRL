@@ -1,4 +1,7 @@
 import Companion from '../story/Companion';
+import {useCurriculum} from '../useCurriculum';
+import {mainQuest} from '../mainQuest';
+import {useLocation} from '@docusaurus/router';
 import {relicPath} from '../growth/route';
 import StudyResult from '../StudyResult';
 import React, {useState, useEffect, useRef} from 'react';
@@ -60,12 +63,17 @@ function MoveRecord({moveId}) {
 }
 
 function Prize({region, result, next, choose, exit, progress}) {
+  const task=mainQuest(useCurriculum());
+  const guided=new URLSearchParams(useLocation().search).get('mentor')===region.id;
+  const passed=progress.passed.includes(region.id);
+  const learnFirst=!passed&&region.id==='ferry'&&task.kind==='lesson'&&task.id<=4;
+  const continueRoute=!guided&&(learnFirst||passed);
   const seals=progress.passed.length;
   const goal=nextRank(seals,progress.floor);
   return <div className="wd-prize">
     <div><Seal region={region}/>
       <div><h3>{result.repeat?'再战告捷 · ':result.inherited?'旧印进阶 · ':'获得法宝 · '}{region.reward}</h3>
-        <strong>{progress.passed.includes(region.id)?'已获道印，可重考':'已解锁本境突破考核'}</strong></div>
+        <strong>{passed?'已获道印，可重考':'已解锁本境突破考核'}</strong></div>
     </div>
     <div className="wd-ascension">
       <div><b>{progress.level} · {seals} / {regions.length} 道印</b>
@@ -74,18 +82,24 @@ function Prize({region, result, next, choose, exit, progress}) {
     </div>
     <p><b>法宝用法</b>　{region.power}</p>
     <p>{region.tool}</p>
+    {!guided&&learnFirst&&<p>突破会用到估值和折扣，建议学完第四关再考。</p>}
     <Companion stage="battle" activity={region.id}/>
     {region.id==='peak'&&<PeakReport/>}
     {!next&&<p>已集齐八件法宝。想晋级，去参加各境的突破考核。想动手做项目，去问道峰的随行课。</p>}
-    <div className="wd-actions">
-      <Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>
-      <Link className="wd-btn" to={relicPath(region.id)}>佩戴{region.reward}</Link>
-      <Link className="wd-btn" to={'/map/?realm='+region.id}>本境学习清单</Link>
-      <button type="button" className="wd-btn" onClick={exit}>返回地图</button>
-      <button type="button" className="wd-btn" onClick={()=>choose(next||'peak')}>
-        {next?'前往'+byId(next).place:'查看问道峰'}<Icon name="arrow" size={17}/>
-      </button>
-    </div>
+    {continueRoute&&<Link className="wd-btn wd-primary wd-main-task" to={task.path}>{task.action} <Icon name="arrow" size={16}/></Link>}
+    {!continueRoute&&!guided&&<Link className="wd-btn wd-primary wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>}
+    <details className="wd-alternatives">
+      <summary>佩戴法宝或另选去处</summary>
+      <div className="wd-actions">
+        {(continueRoute||guided)&&<Link className="wd-btn wd-challenge" to={trialPath(region.id)}>突破考核 <Icon name="seal" size={16}/></Link>}
+        <Link className="wd-btn" to={relicPath(region.id)}>佩戴{region.reward}</Link>
+        <Link className="wd-btn" to={'/map/?realm='+region.id}>本境学习清单</Link>
+        <button type="button" className="wd-btn" onClick={exit}>返回地图</button>
+        <button type="button" className="wd-btn" onClick={()=>choose(next||'peak')}>
+          {next?'前往'+byId(next).place:'查看问道峰'}<Icon name="arrow" size={17}/>
+        </button>
+      </div>
+    </details>
   </div>;
 }
 

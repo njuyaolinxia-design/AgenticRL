@@ -1,6 +1,5 @@
 import {StoryBand} from '../academy/story/Companion';
 import Welcome from '../academy/welcome/Welcome';
-import {orderPlan} from '../academy/growth/route';
 import ChallengeLink from '../academy/challenge/ChallengeLink';
 import EngineerLink from '../academy/engineer/EngineerLink';
 import ProjectLink from '../academy/verlProject/ProjectLink';
@@ -11,7 +10,11 @@ import brush from '../../static/img/brush.woff2';
 import river from '../../static/img/river.jpg';
 import Head from '@docusaurus/Head';
 import {lessons} from '../academy/lessons';
-import {course,Icon,Scene,numerals,Progress,useProgress} from '../academy/common';
+import {Icon,Scene,numerals,Progress} from '../academy/common';
+import {lessonTarget,mainQuest} from '../academy/mainQuest';
+import {regions} from '../academy/world/regions';
+import {orderPlan,relicPath} from '../academy/growth/route';
+import spirits from '../../static/img/eight-guardians.webp';
 import {dailyStatus} from '../academy/studyClock';
 import {useToday} from '../academy/useToday';
 import {missions,nextMission} from '../academy/missions.js';
@@ -109,6 +112,45 @@ function LearningPath(){
   </nav>;
 }
 
+function Milestones({task,world,course,saved}){
+  const today=useToday();
+  if(task.first)return <LearningPath/>;
+  const {kind,region}=task;
+  const i=regions.indexOf(region);
+  const ferry=world.relics.includes('ferry');
+  const {count}=dailyStatus(saved.clock,today);
+  const due=Object.values(saved.clock.reviews).filter(r=>r.due<=today).length;
+  const later=course.next>1&&course.next<=4&&!world.passed.includes('ferry');
+  const caption=kind==='battle'?region.place+' · '+region.spirit:
+    kind==='trial'?region.reward+'已入囊':
+    kind==='lab'?'下一站 · '+region.place:
+    kind==='lesson'?(later&&ferry?'观水印已入囊':'入门六关'):
+    kind==='finish'?'主线完成':'工程实战';
+  const detail=kind==='battle'?region.reward+'能帮你做什么？':
+    kind==='trial'?'突破后获得'+region.place+'道印':
+    kind==='lab'?'做好实验，再战'+region.spirit:
+    kind==='lesson'?(later&&ferry?'学完第四关，试试突破':'已经点亮 '+course.count+' / 6 盏灯'):
+    '八境已通 · 查看学习记录';
+  return <details className="quest-road">
+    <summary>
+      {i>=0?<i aria-hidden="true" style={{backgroundImage:'url('+spirits+')',backgroundPosition:i%4*100/3+'% '+(i<4?0:100)+'%'}}/>:
+        <Icon name="seal" size={26}/>}
+      <span><b>{caption}</b><small>{detail}</small></span>
+      <span className="quest-day">今日修炼 {count}/3</span>
+      <Icon name="chevron" size={18}/>
+    </summary>
+    <div className="quest-more">
+      {region&&<p>{kind==='battle'?region.reward+'的用法　'+region.power:region.tool}</p>}
+      {!!world.relics.length&&<div className="quest-relics"><b>我的法宝</b>
+        {regions.filter(r=>world.relics.includes(r.id)).map(r=>
+          <Link key={r.id} to={relicPath(r.id)}>{r.reward}{world.equipped===r.id?' · 已佩戴':''}</Link>)}
+      </div>}
+      <Link to="/progress/">今日修炼 {count}/3 · {due?'有 '+due+' 项待复习':'查看任务和复习安排'} <Icon name="arrow" size={16}/></Link>
+    </div>
+    <LearningPath/>
+  </details>;
+}
+
 function Shelf({icon,title,info,children}){
   return <details className="home-shelf">
     <summary className="arl-wrap">
@@ -145,26 +187,17 @@ function Advanced(){
 }
 
 export default function Home(){
-  const {levels,next,count,berth,recent}=useProgress();
-  const {labs,quizzes}=useLearning();
-  // A visit alone never skips the experiment. A completed experiment or a
-  // real attempt can resume at the quiz even before the first correct answer.
-  function resume(id){
-    if(!id)return {path:'/systems/'};
-    const score=levels[id-1];
-    const labDone=!!labs['j'+id];
-    const answer=quizzes['j'+id+'.0'];
-    // A correct answer paired with zero progress is a stale journal entry
-    // after a scorecard reset in another tab. Start that lesson over.
-    const quiz=score===1||(score===0&&!answer?.correct&&(labDone||!!answer));
-    return {path:course(id)+(quiz?'#quiz':''),quiz,labDone};
-  }
+  const {course,saved,world}=useCurriculum();
+  const {levels,next,count,recent}=course;
+  const task=mainQuest({course,saved,world});
+  const berth=task.id==='ferry'?1:course.berth;
+  const resume=id=>lessonTarget(id,course,saved);
   return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
       <Welcome next={next} resume={resume}/>
-      <Panorama {...{river,levels,next,count,berth,recent,resume}}/>
-      <LearningPath/>
+      <Panorama {...{river,levels,next,count,berth,recent,resume,task}}/>
+      <Milestones {...{task,world,course,saved}}/>
       <div className="home-shelves">
         <Shelf icon="compass" title="需要帮助" info="新手指南、师父带练与答疑">
           <div className="arl-wrap home-help">

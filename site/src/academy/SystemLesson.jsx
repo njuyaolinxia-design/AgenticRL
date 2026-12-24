@@ -48,6 +48,7 @@ export default function SystemLesson({id}){
       </aside>
       <article className="study-page" key={id}>
         <header className="lesson-head"><div><div className="arl-kicker">系统实战 · {pad(id)} / 06</div><h1>{s.title}</h1><p>{s.summary}</p></div><Scene id={id}/></header>
+        <a href="#lab" className="system-start">先动手 · {stages[id-1][0]}实验 <Icon name="arrow" size={17}/></a>
         <nav className="chapter-nav" aria-label="本课导航"><a href="#case">拆例子</a><a href="#lab">做实验</a><a href="#code">跑代码</a><a href="#diagnose">自测</a><a href="#further">选读</a></nav>
         <section className="study-copy">
           {explainSections(s.sections,vocabulary[id-1]).map((v,i)=><React.Fragment key={v.title}><h2>{v.title}</h2><p>{v.body}</p>{i===1&&<div id="case"><Worked example={s.example}/></div>}</React.Fragment>)}

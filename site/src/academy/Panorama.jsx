@@ -15,7 +15,7 @@ const pct=(x,total)=>(100*x/total)+'%';
 
 // Until enhancement the links work like ordinary course links, including
 // opening in another tab. On touch screens the first tap only previews.
-function Sign({lesson,level,resume,current,active,select,pin,viewed}){
+function Sign({lesson,level,resume,encounter,current,active,select,pin,viewed}){
   const {id,scene,title,concept}=lesson;
   const open=id===active;
   const ref=useRef();
@@ -26,7 +26,7 @@ function Sign({lesson,level,resume,current,active,select,pin,viewed}){
     style['--'+size+'-x']=pct(x,width);
     style['--'+size+'-y']=pct(y,height);
   });
-  const {path,quiz}=resume;
+  const {path,quiz}=encounter||resume;
   const url=useBaseUrl(path);
   return <div ref={ref} style={style}
     className={'map-sign sign-'+id+(open?' revealed':'')+(level===2?' stamped':'')+(current?' moored':'')+(viewed?' viewed':'')}
@@ -49,10 +49,10 @@ function Sign({lesson,level,resume,current,active,select,pin,viewed}){
       <span className="place-subject">{concept}</span>
     </a>
     <div className="sign-question" id={'preview-'+id} hidden={!open}>
-      <div>{title}</div>
-      <small className="preview-status">{level===2?'灯已点亮 · 已获朱印':level===1?'再答对一题即可点灯':'答对两题即可点灯'}</small>
-      <Link to={path} aria-label={(level===2?'重温':quiz?'继续答题，':'进入')+scene}>
-        {level===2?'重温本关':quiz?'继续答题':'进入本关'} <Icon name="arrow" size={17}/>
+      <div>{encounter?.title||title}</div>
+      <small className="preview-status">{encounter?encounter.hint:level===2?'灯已点亮 · 已获朱印':level===1?'再答对一题即可点灯':'答对两题即可点灯'}</small>
+      <Link to={path} aria-label={encounter?.action||((level===2?'重温':quiz?'继续答题，':'进入')+scene)}>
+        {encounter?encounter.action:level===2?'重温本关':quiz?'继续答题':'进入本关'} <Icon name="arrow" size={17}/>
       </Link>
     </div>
   </div>;
@@ -82,37 +82,31 @@ function InkLines({active,pin,select,levels,berth,count,next}){
   </svg>;
 }
 
-function StartHere({levels,next,count,recent,resume}){
-  const lesson=lessons[next-1];
-  const {path,quiz,labDone}=resume(next);
-  const first=next===1&&!quiz;
-  const oneLeft=levels[next-1]===1;
-  const title=!next?'六关已通 · 走进训练系统':first?'强化学习 · 零基础起步':
-    '第'+numerals[next]+'关 · '+lesson.scene;
-  const action=!next?'进入系统实战':first?'从第一关开始':quiz?
-    (oneLeft?'继续答第 2 题':'去答两题'):'前往第'+numerals[next]+'关';
-  const hint=!next?'试着跑第一个脚本':oneLeft?'还差一题就能点灯':
-    labDone?'实验完成，答对两题点灯':quiz?'再试一次，答对两题点灯':'做实验，答对两题点灯';
-  return <div className="scroll-heading">
-    <div className="arl-kicker">{title}</div>
-    <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">入门</span></h1>
-    <p>{first?'帮小船避开礁石，看 AI 怎么做决定。':lesson?.title||'把学过的六个概念串成一次训练。'}</p>
+function StartHere({task,next,recent,resume}){
+  const {first,title,label,path,action,progress,hint,kind}=task;
+  const alternative=next&&kind!=='lesson'&&recent!==next;
+  const mark=kind==='lesson'?'入门':kind==='battle'?'历练':kind==='trial'?'突破':'实战';
+  return <div className="scroll-heading" data-quest={kind}>
+    <div className="arl-kicker">{label}</div>
+    <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">{mark}</span></h1>
+    <p className="quest-title">{title}</p>
     {first?<ol className="first-steps" aria-label="第一关怎么过">
       <li>选航向</li><li>翻三张卡</li><li>答对两题</li>
     </ol>:<p className="book-progress" aria-live="polite">
-      <strong>点灯 {count} / 6</strong><em/>
-      {hint}
+      <strong>{progress}</strong><em/>{hint}
     </p>}
     <div className="hero-actions">
       <Link className="arl-btn" to={path}>{action}<Icon name="arrow" size={20}/></Link>
     </div>
-    {!!recent&&<Link className="last-course" to={resume(recent).path}>
+    {recent?<Link className="last-course" to={resume(recent).path}>
       上次看到 · {lessons[recent-1].scene}
-    </Link>}
+    </Link>:!!alternative&&<Link className="last-course" to={resume(next).path}>先学第{numerals[next]}关</Link>}
   </div>;
 }
 
-export default function Panorama({river,levels,next,count,berth,recent,resume}){
+export default function Panorama({river,levels,next,count,berth,recent,resume,task}){
+  const atFerry=task.id==='ferry';
+  const focus=atFerry?1:next;
   const art=useRef();
   const [active,select]=useState(0);
   const [fixed,fix]=useState(0);
@@ -163,7 +157,7 @@ export default function Panorama({river,levels,next,count,berth,recent,resume}){
   return <>
     <section className="academy-stage" aria-labelledby="school-name" data-berth={berth} data-lights={count}
       data-hour={hourName(hour)} style={chartLight(hour)}>
-      <StartHere {...{levels,next,count,recent,resume}}/>
+      <StartHere {...{task,next,recent,resume}}/>
       <div ref={art} className={'river-stage'+(live?' sailing':'')} aria-label="山水选关" role="group">
         <div className="scroll-art chart-art">
           <img src={river} alt="红篷船停在溪口，过了石桥，沿山路可登上书院" fetchPriority="high"/>
@@ -177,7 +171,7 @@ export default function Panorama({river,levels,next,count,berth,recent,resume}){
           </svg>
           <div className="dusk-wash" aria-hidden="true"/>
           <Mist levels={levels} count={count}/>
-          <InkLines {...{active,pin,levels,berth,count,next}} select={hover}/>
+          <InkLines {...{active,pin,levels,berth,count}} next={focus} select={hover}/>
         </div>
         <div className="river-canvas" aria-hidden="true">
           <div data-stop={stop} className={'dock-label'+(levels[stop-1]===2?' aglow':'')}>
@@ -186,7 +180,7 @@ export default function Panorama({river,levels,next,count,berth,recent,resume}){
         </div>
         <div className="scroll-art waypoints">
           {lessons.map(lesson=><Sign key={lesson.id} {...{lesson,active,pin}}
-            select={hover} resume={resume(lesson.id)} level={levels[lesson.id-1]} current={lesson.id===next} viewed={live&&lesson.id===stop}/>)}
+            select={hover} resume={resume(lesson.id)} level={levels[lesson.id-1]} current={lesson.id===focus} encounter={atFerry&&lesson.id===1?task:null} viewed={live&&lesson.id===stop}/>)}
         </div>
         <div className="river-options">
           <label className="river-light" title="每答对一道新题，天色就晚一些。选站预览沿途天色，选「随进度」回到答题进度。">

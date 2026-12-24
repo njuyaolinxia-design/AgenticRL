@@ -79,7 +79,10 @@ export function checkProgressStore(){
 // simulated storage event manipulate storage. Every grade comes from the quiz.
 function journey(w,doc,ready,site){
   const get=selector=>doc.querySelector(selector);
-  const destination=(scores,next)=>site+(next?'journey/'+next+'/'+(scores[next-1]==='1'?'#quiz':''):'systems/');
+  // This walk deliberately skips the optional ferry to reach the next lesson.
+  const firstBattle=(scores,next)=>next===2&&scores[1]==='0';
+  const destination=(scores,next)=>site+(firstBattle(scores,next)?'world/?realm=ferry&battle=1&move=1':
+    next?'journey/'+next+'/'+(scores[next-1]==='1'?'#quiz':''):'systems/1/');
   function click(selector){
     const el=get(selector);
     assert(el&&!el.disabled,'missing or disabled '+selector+' at '+w.location.href);
@@ -88,7 +91,7 @@ function journey(w,doc,ready,site){
   async function map(scores,next){
     const lit=[...scores].filter(c=>c==='2').length;
     await ready(()=>w.location.href===site &&
-      get(`.academy-stage[data-lights="${lit}"][data-berth="${next||6}"]`),
+      get(`.academy-stage[data-lights="${lit}"][data-berth="${firstBattle(scores,next)?1:next||6}"]`),
       'expected '+lit+' lamps with the ferry at '+(next||6));
     assert.equal(get(homeButton).href,destination(scores,next));
     const right=[...scores].reduce((total,s)=>total+Number(s),0);
@@ -107,6 +110,7 @@ function journey(w,doc,ready,site){
       await ready(()=>get('.sign-'+id+'.revealed'),'missing preview for lesson '+id);
       click('.sign-'+id+' .sign-question a');
     }else if(resume&&get('.last-course'))click('.last-course');
+    else if(get('.scroll-heading[data-quest=battle]'))click('.scroll-heading .last-course');
     else click(homeButton);
     const route=site+'journey/'+id+'/'+(resume?'#quiz':'');
     const prompt=lessons[id-1].questions[resume?1:0].prompt;

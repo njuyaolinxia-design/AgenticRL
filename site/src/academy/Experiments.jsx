@@ -133,7 +133,7 @@ function Vessel({number}) {
   </span>;
 }
 
-function Logbook() {
+function Logbook({children}) {
   const [step, setStep] = useState(0);
   const [pick, setPick] = useState(null);
   const [repeated, setRepeated] = useState(false);
@@ -162,7 +162,7 @@ function Logbook() {
      '配对成功。先看船号，再看第几趟。两个都相同，才是同一次过河。'],
     ['同一艘船、同一趟的出发和到岸都收到了，才算一对。',
      pick===0?'看看1号船的第1趟。能找到它出发和到岸的两条消息吗？':'只有一条到岸消息。找一找它跟哪条出发消息是一对。',
-     '只有1号船的第1趟配齐了。再收两条，看看另外两趟。'],
+     '只有1号船的第1趟配齐了。其余两趟还在等到岸消息。'],
   ][step];
   const {coach,mark}=useCoaching('j2',[step===0&&solved,step===1&&solved,counting&&solved],{step,pick,received,complete,solved,repeated},journeyGuide);
   return <Bench hint="试着给出发和到岸消息配对。" onReset={()=>next(0)}>
@@ -213,9 +213,10 @@ function Logbook() {
       </div>
       {solved&&(!counting?<button type="button" className="exp-action" data-aim="next" onClick={()=>next(step+1)}>
         {step===0?'下一步 · 同一艘船跑两趟':'下一步 · 两艘船一起报信'}
-      </button>:received<6?<button type="button" className="exp-action" data-aim="receive" onClick={()=>receive(received+1)}>接收第{received+1}条消息</button>:
+      </button>:received<6?<button type="button" className="exp-action" data-aim="receive" onClick={()=>receive(received+1)}>选做 · 接收第{received+1}条消息</button>:
         <button type="button" className="exp-choice" data-aim="rewind" onClick={()=>receive(4)}>回到只收到前四条时</button>)}
     </div>
+    {children}
     {mark}
   </Bench>;
 }
@@ -229,7 +230,7 @@ function Meter({label, value, display = value}) {
 }
 
 // 3. Only enabled updates move the estimate halfway toward the terminal reward.
-function Learn() {
+function Learn({children}) {
   const [enabled, setEnabled] = useState(false);
   const [runs, setRuns] = useState([]);
   const updates = runs.filter(Boolean).length;
@@ -260,14 +261,15 @@ function Learn() {
     </div>
     <Note>{last === undefined ? '总分记下已经拿到的分。估值是对下一次的预测，现在都从 0 开始。'
       : last ? <>上一趟，划到对岸的估值从 <b>{1 - 0.5 ** (updates - 1)}</b> 向 1 走了一半，变成 <b>{value}</b>。原地停船没有被试过，仍是 0。</>
-      : <>这一趟只给总分加了 1，估值仍是 <b>{value}</b>。勾选「到岸后更新估值」再划一次试试。</>}
+      : <>这一趟只给总分加了 1，估值仍是 <b>{value}</b>。{!updates&&runs.length<6&&'勾选「到岸后更新估值」再划一次试试。'}</>}
       {runs.length === 6 && ' 重置后可以换一种次序试试。'}</Note>
+    {children}
     {mark}
   </Bench>;
 }
 
 // 4. Recompute only the second pass when the learner changes the discount.
-function Bridge() {
+function Bridge({children}) {
   const [step, setStep] = useState(0);
   const [discount, setDiscount] = useState(9);
   const target = discount / 20;
@@ -296,8 +298,9 @@ function Bridge() {
       '从渡口出发。走到桥边得 0 分，继续走到对岸得 1 分。现在两步的估值都是 0。',
       '到桥得 0 分。还不知道从桥到岸能得多少分，未来这部分也按 0 算。第一步的估值保持 0。',
       '到岸得 1 分，这一趟结束。第二步的估值从 0 向 1 走一半，变成 0.5。第一步还没有再次更新。',
-      <>第二次到桥。<br/>先算目标，眼前得分 ＋ 打折后的桥上估值。<br/>0 ＋ {discount / 10} × 0.5 ＝ <b>{target}</b>。<br/>再改估值，从 0 往目标走一半。<br/>{target} ÷ 2 ＝ <b>{estimate}</b>。试试把滑块拖到 100%。</>,
+      <>第二次到桥。<br/>先算目标，眼前得分 ＋ 打折后的桥上估值。<br/>0 ＋ {discount / 10} × 0.5 ＝ <b>{target}</b>。<br/>再改估值，从 0 往目标走一半。<br/>{target} ÷ 2 ＝ <b>{estimate}</b>。{discount===9&&'试试把滑块拖到 100%。'}</>,
     ][step]}</Note>
+    {children}
     {mark}
   </Bench>;
 }
@@ -310,7 +313,7 @@ const grading = [
   {label: '先去掉 B 再算', score: null, stamp: '缺分', note: '只算 A、C、D，A 的差值变成 2/3。排除 B 也改变了比较对象。'},
   {label: '重判 B 原卷', score: 1, stamp: '重评', note: '这次重评拿回了原分，A 的差值回到 0.5。换一份新答案就不能做这种对照了。'},
 ];
-function Grading() {
+function Grading({children}) {
   const [mode, setMode] = useState(0);
   const {score, stamp, note} = grading[mode];
   const papers = [1, score, 0, 0];
@@ -335,6 +338,7 @@ function Grading() {
       <Meter label="A 减平均分" value={gap} display={score === null ? '2/3' : gap}/>
     </div>
     <Note><b>{grading[mode].label}</b>　{note}</Note>
+    {children}
     {mark}
   </Bench>;
 }
@@ -347,7 +351,7 @@ function Ratio({label, n, total}) {
 }
 
 // 6. Recovering a record changes the evidence, never the number of attempts.
-function Evaluation() {
+function Evaluation({children}) {
   const [successes, setSuccesses] = useState(60);
   const [failures, setFailures] = useState(20);
   const known = successes + failures;
@@ -379,8 +383,9 @@ function Evaluation() {
     </div>
     <Note>{missing
       ? <>还有 {missing} 趟没消息。假设它们全部失败或全部成功，最终成功率就会在 <b>{successes}% 到 {successes + missing}%</b> 之间。</>
-      : <>100 趟都有了结果，覆盖率达到 100%。不管用哪一行算成功率，结果都是 <b>{successes}%</b>。重置后换种组合，看看最初的 75% 能变成多少。</>}
+      : <>100 趟都有了结果，覆盖率达到 100%。不管用哪一行算成功率，结果都是 <b>{successes}%</b>。补回的是原有记录，小船没有重新学过。</>}
     </Note>
+    {children}
     {mark}
   </Bench>;
 }

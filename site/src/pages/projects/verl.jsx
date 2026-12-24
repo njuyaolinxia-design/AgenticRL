@@ -18,6 +18,7 @@ import {projectProgress,guidanceLabels} from '../../academy/verlProject/route';
 import SourceTrail from '../../academy/verlProject/SourceTrail.jsx';
 import {Build,Repair,Speed} from '../../academy/verlProject/Workshops';
 import EngineerLink from '../../academy/engineer/EngineerLink';
+import {engineerProgress} from '../../academy/engineer/route';
 import Delivery from '../../academy/verlProject/Delivery';
 import '../../academy/verlProject/Project.css';
 
@@ -32,17 +33,23 @@ function Milestone({step,plan,solo,reset}){
   const next=plan.next;
   const {record}=step;
   if(!record)return <Companion stage="work" activity={'project.'+step.id}/>;
+  const handoff=plan.handoff?.last?'回看独立交付':plan.handoff?'订正交付工单':'接独立交付工单';
+  const finish=plan.handoff?.last?'四步和独立交付都已通过。可以带着交接单继续工程师路线。':
+    '四步都已通过。接下来独立读一份新日志，判断修复方案能否上线。';
   return <section className="vp-earned" data-cleared={!!record.last}>
     <div><b>{record.last?'本步已通过':'本步待订正'} · 验收通过 {record.correct} / {record.attempts} 次</b>
       <StudyResult item={'project.'+step.id}/></div>
     <Companion stage="work" activity={'project.'+step.id} help={!record.last}/>
     {step.advice&&<small>最近验收 · {guidanceLabels[step.advice.hint]}{step.advice.solo?' · 曾独立通过':''}</small>}
-    <p>{record.last?(plan.complete&&!next?'报告已备好。你可以接一份新工单，独立判断修复方案能否上线。':transfers[step.id]):step.advice?.issue||step.hint}</p>
+    <p>{record.last?(next?transfers[step.id]:finish):step.advice?.issue||step.hint}</p>
     {record.last?(next?<Link className="arl-btn vp-next" to={next.path+(solo?'&coach=solo':'')+'#workbench'}>
       {next.retry?'回去订正':'继续'} · {next.label}<Icon name="arrow" size={16}/></Link>:
-      <a href="#delivery" className="arl-btn vp-next">查看报告与项目包 <Icon name="arrow" size={16}/></a>):
+      <div className="vp-row">
+        <a className="arl-btn pc-handoff-link" href="#handoff">{handoff}<Icon name="arrow" size={16}/></a>
+        <a href="#delivery" className="arl-link vp-next">查看报告与项目包</a>
+      </div>):
       <Link className="arl-link" to={step.guide}>先回看相关课程 <Icon name="book" size={16}/></Link>}
-    {plan.complete&&<a className="arl-link pc-handoff-link" href="#handoff">接独立交付工单 →</a>}
+    {plan.complete&&next&&<a className="arl-link pc-handoff-link" href="#handoff">{handoff} →</a>}
     <button type="button" className="arl-link pc-restart" onClick={reset}>
       {solo?'重新独立练习':'关闭带练，独立重做本步'} →</button>
   </section>;
@@ -63,12 +70,18 @@ function Workshop({step,plan,solo}){
   </ProjectMode.Provider>;
 }
 
-function SignOff({plan}){
+function SignOff({plan,engineering}){
+  const next=engineering.next;
   return <section className="pc-handoff" id="handoff" aria-labelledby="pc-sign">
     <div className="arl-kicker">换一道题<em/>师父只做评审</div>
     <h2 id="pc-sign">独立交付</h2>
     {plan.complete?<Handoff plan={plan} record={plan.handoff}
-      onSubmit={(ok,meta)=>recordAttempt('handoff','verl',ok,meta)}/>:
+      onSubmit={(ok,meta)=>recordAttempt('handoff','verl',ok,meta)}>
+      <Link className="arl-btn vh-next" to={next?next.path+'#task':engineering.path}>
+        {next?'工程师路线 · '+(next.retry?'订正':'')+next.label:'五站已通过 · 回看工程记录'}
+        <Icon name="arrow" size={16}/>
+      </Link>
+    </Handoff>:
       <div className="pc-lock">
         <p>工具已经算对了，助手却没能交卷。完成四步后，你会拿到这份新工单，自己查代码、设计对照实验并交一份上线建议。</p>
         <Link to={plan.next.path+'#workbench'}>已通过 {plan.done} / 4 步 · 继续{plan.next.label} →</Link>
@@ -132,7 +145,7 @@ export default function VerlProject(){
             {!plan.next&&<a href="#delivery" className="arl-link">领取报告 →</a>}</section>
         </aside>
       </div>
-      <SignOff plan={plan}/>
+      <SignOff plan={plan} engineering={engineerProgress(saved)}/>
       <TraceDesk/>
       <Delivery plan={plan}/>
       <section aria-label="下一阶段">

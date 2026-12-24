@@ -53,12 +53,15 @@ function Retest({run}){
   </div>;
 }
 
-function Download({report}){
-  return report?<a className="arl-link vh-download" download="verl-V128-交接单.md"
-    href={'data:text/markdown;charset=utf-8,'+encodeURIComponent(report)}>下载我的中文交接单 · Markdown ↓</a>:null;
+function Receipt({report,children}){
+  return <div className="vp-row vh-receipt">
+    {children}
+    {report&&<a className="arl-link vh-download" download="verl-V128-交接单.md"
+      href={'data:text/markdown;charset=utf-8,'+encodeURIComponent(report)}>下载我的中文交接单 · Markdown ↓</a>}
+  </div>;
 }
 
-export default function Handoff({plan,record,onSubmit}){
+export default function Handoff({plan,record,onSubmit,children}){
   const form=useRef(null);
   const [draft,setDraft]=useState({});
   const [review,setReview]=useState(null);
@@ -99,7 +102,7 @@ export default function Handoff({plan,record,onSubmit}){
     <p>加法助手最近开始把计算过程也写进工具回信。有些请求迟迟拿不到最终答案。请独立组装一份修复提案，交给下一班同事审阅。</p>
     {record&&fresh&&<>
       <p className="vp-hint">上次{record.last?'通过':'待修订'} · {record.last?record.proof:record.message}</p>
-      <Download report={previousHandoff(record,plan)}/>
+      {record.last&&<Receipt report={previousHandoff(record,plan)}>{children}</Receipt>}
     </>}
     <Evidence/>
     <form ref={form} className="vh-form" onSubmit={submit} noValidate>
@@ -125,7 +128,7 @@ export default function Handoff({plan,record,onSubmit}){
           {review.message}
         </div>}
       </div>
-      <Download report={report}/>
+      {report&&<Receipt report={report}>{children}</Receipt>}
     </form>
   </div>;
 }

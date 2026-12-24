@@ -222,6 +222,13 @@
 .wd-prize {margin-top:12px;border-top:1px solid var(--wd-line);padding-top:14px}
 .wd-prize>div:first-child {margin-bottom:9px}
 .wd-prize .wd-seal {animation:wd-stamp .4s ease-out}
+.wd-alternatives {margin:8px 0 0}
+.wd-alternatives summary {cursor:pointer;color:var(--jade);min-height:44px;padding-block:9px;font-size:14px}
+.wt-main {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:16px 0}
+.wt-main span {font:600 16px/1.5 var(--serif)}
+@media(max-width:600px){
+  .wd-prize>.wd-primary,.wt-main>.wd-primary {width:100%}
+}
 .wd-ascension {margin:12px 0;color:var(--wd-gold);font-size:14px}
 .wd-ascension>div {display:flex;gap:3px 9px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .wd-ascension>div+div {gap:5px;margin-top:7px}

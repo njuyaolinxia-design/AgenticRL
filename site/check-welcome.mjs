@@ -77,7 +77,7 @@ export async function checkWelcome(withPage,site){
       await ready(()=>doc.querySelector('.hero-actions a')?.href===path);
       assert.equal(doc.querySelector('.sign-1 .sign-question a').href,path);
       assert.equal(doc.querySelector('.trail-stop.current').href,path);
-      assert.match(doc.querySelector('.book-progress').textContent,/答对两题/);
+      assert.match(doc.querySelector('.book-progress').textContent,saved.labs?/答对两题/:/上次没答对/);
       assert.equal(w.localStorage.getItem('arl.academy.v1'),null);
     },{'arl.learning.v1':JSON.stringify(saved)});
   }

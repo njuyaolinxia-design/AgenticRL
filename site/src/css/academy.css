@@ -111,7 +111,8 @@ button.arl-link:disabled{opacity:.5;text-decoration:none}
 .stamp-head .arl-track{display:none}
 .stamp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;margin:24px 0}
 .stamp-grid a,.stamp-grid button{display:flex;gap:10px;flex-direction:column;align-items:center;color:var(--muted)}
-.arl-stamp{display:inline-block;flex-shrink:0;width:2.42em;height:2.42em;padding:.08em;text-align:center;border:3px double currentColor;border-radius:9px;color:var(--muted);font:700 28px/1 var(--serif);letter-spacing:.02em;opacity:.55;box-shadow:0 0 0 1px currentColor}
+/* Four characters must fit in two rows even with a 22px mobile font and a 3px border. */
+.arl-stamp{display:inline-grid;place-items:center;flex-shrink:0;width:2.64em;height:2.64em;padding:.08em;text-align:center;border:3px double currentColor;border-radius:9px;color:var(--muted);font:700 28px/1 var(--serif);letter-spacing:.02em;opacity:.55;box-shadow:0 0 0 1px currentColor}
 .arl-stamp.earned{color:var(--red);opacity:1;transform:rotate(-5deg)}
 @keyframes stamp-in{0%{transform:rotate(6deg) scale(1.5);opacity:0}85%{transform:rotate(-5deg) scale(.95)}}
 .quiz-earned .arl-stamp{animation:stamp-in .35s ease-out}

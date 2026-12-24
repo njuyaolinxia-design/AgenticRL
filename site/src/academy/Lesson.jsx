@@ -1,4 +1,6 @@
 import StudyResult from './StudyResult';
+import {useCurriculum} from './useCurriculum';
+import {mainQuest,lessonTarget} from './mainQuest';
 import React,{useEffect,useState,useRef} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import explainSections from '../components/explainSections';
@@ -8,7 +10,7 @@ import {recordAttempt} from './learning';
 import {useLearning} from './useLearning';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import {Scene,Progress,Icon,useProgress,numerals,course,resumeCourse,Stamps,pad} from './common';
+import {Scene,Progress,Icon,useProgress,numerals,course,Stamps,pad} from './common';
 import {lessons} from './lessons';
 import {domains} from './domains';
 import {basics} from './basics';
@@ -43,19 +45,65 @@ function LessonLights({levels,id}){
  </ol>;
 }
 
-function FirstQuizLink(){
+const firstMove={
+  2:'看清出发时的船号，点同一艘船的到岸消息。',
+  3:'先不勾选更新，划到对岸。再勾选，划第二趟。',
+  4:'从「第一趟 · 到桥」开始，划三桨，再调滑块。',
+  5:'把 B 卷设为「超时计零」，再重判原卷。看看 A 比平均分高多少。',
+  6:'先补回 5 条失败记录，再把其余记录找齐。看看成功率怎么变。',
+};
+
+function ChapterNav({id}){
  const {levels}=useProgress();
- const score=levels[0];
+ const score=levels[id-1];
+ const quiz=<a href="#quiz">{['去答题','继续答题','回看闯关题'][score]}</a>;
+ return <nav className={'chapter-nav'+(id===1?'':' lesson-entry')} aria-label="本课导航">
+   {id===1?<><a href="#lab">做实验</a>{quiz}<a href="#story">听讲解</a><a href="#worked">拆例子</a></>:
+     <><a className="lesson-lab-link" href="#lab">
+       <span>{firstMove[id]}</span><strong>做实验<Icon name="arrow" size={17}/></strong>
+     </a>
+     <a href="#story">听讲解</a><a href="#worked">拆例子</a>{quiz}</>}
+   <a href="#further">选读</a>
+ </nav>;
+}
+
+function LabQuizLink({id}){
+ const {levels}=useProgress();
+ const score=levels[id-1];
+ const {labs}=useLearning();
+ // Use the same receipt as LabMark. The two comparison runs can be done
+ // in either order and optional follow-ups never block the formal quiz.
+ if(!labs['j'+id])return null;
  return <div className="first-quiz-step">
-   <a className="arl-btn first-quiz-link" href="#quiz">
+   <a className={(score===2?'arl-link':'arl-btn')+' first-quiz-link'} href="#quiz">
      {['去答题 · 答对两题点灯','继续答题 · 还差一题','回看闯关题'][score]}<Icon name="arrow" size={18}/>
    </a>
-   <small>带练复盘可选，点灯只看两道闯关题。</small>
+   {id!==1&&score!==2&&<a className="lesson-example-link" href="#worked">先看例子</a>}
+   <small>师父复盘可选，点灯只看两道闯关题。</small>
  </div>;
 }
 
+function AfterLesson({showAlbum,restart}){
+ const {course,saved,world}=useCurriculum();
+ const task=mainQuest({course,saved,world});
+ const {next}=course;
+ const note=task.kind==='battle'?'来跟'+task.region.spirit+'过招。'+task.hint+'。':
+   task.kind==='trial'&&task.id==='ferry'?'已经学过估值和折扣，试着用它们解三道题。':
+   task.kind==='lesson'?task.title:task.label+' · '+task.title;
+ return <>
+   <p className="light-next">{note}</p>
+   <div className="quiz-links">
+     <Link className="arl-btn" to={task.path}>{task.action}<Icon name="arrow"/></Link>
+     {!!next&&task.kind!=='lesson'&&<Link className="arl-link" to={lessonTarget(next,course,saved).path}>先学第{numerals[next]}关</Link>}
+     <Link className="arl-link" to="/">回书院看灯</Link>
+     <button className="arl-link" onClick={showAlbum}>我的印谱</button>
+     <button className="arl-link" onClick={restart}>再练一次</button>
+   </div>
+ </>;
+}
+
 function Quiz({lesson:l}){
- const {levels,earn,count,next,volatile}=useProgress();
+ const {levels,earn,count,volatile}=useProgress();
  const saved=levels[l.id-1];
  const [step,setStep]=useState(null);
  const [selected,select]=useState(null);
@@ -73,7 +121,7 @@ function Quiz({lesson:l}){
  const picked=selected!==null;
  const passed=picked&&q.correct===selected;
  const finish=passed&&i===1;
- const oneLeft=l.id===1&&passed&&i===0&&saved===1;
+ const oneLeft=passed&&i===0&&saved===1;
  const outcome=review?'review':count===6?'complete':'lit';
  const message=review?l.scene+'复习完成':count===6?'六关已通，六灯齐明！':l.scene+'亮灯了！';
  useEffect(()=>{
@@ -89,7 +137,7 @@ function Quiz({lesson:l}){
    if(i===1&&n===q.correct)setReview(saved===2);
    if(n===q.correct) earn(l.id,i+1);
  }
- return <section className="learn-block quiz-block" id="quiz" tabIndex={l.id===1?-1:undefined}>
+ return <section className="learn-block quiz-block" id="quiz" tabIndex={-1}>
    <div className="learn-heading"><h2 tabIndex={-1} ref={title}><Icon name="quiz"/>答题闯关</h2><span>第 {i+1} / 2 题</span></div>
    {!finish&&!oneLeft&&(saved===2
      ?<div className="quiz-known"><Icon name="check" size={17}/>这关的灯已点亮。重新练习会保留朱印。</div>
@@ -105,7 +153,7 @@ function Quiz({lesson:l}){
      </button>)}</div>
    <div role="status" aria-live="polite">{picked&&<div className={'quiz-result '+(passed?'right':'wrong')}>
      <strong>{passed?'答对了！':'再想一想。'}</strong>{q.choices[selected].reason}{!passed&&' 换个选项试试。'}
-     {oneLeft&&<b className="first-one-left">还差一题，就能点亮问津渡。</b>}
+     {oneLeft&&<b className="first-one-left">还差一题，就能点亮{l.scene}。</b>}
      {finish&&<span className="sr-only">{message} 已点亮 {count} 盏灯。</span>}</div>}</div>
    {picked&&!passed&&<Link className="arl-link" to={'/tutor/?focus=quizzes.'+key}>请师父拆解这道题 <Icon name="arrow" size={16}/></Link>}
    {passed&&!finish&&<button className="arl-btn" onClick={()=>start(1)}>下一题<Icon name="arrow"/></button>}
@@ -117,14 +165,7 @@ function Quiz({lesson:l}){
      </div>
      <LessonLights levels={levels} id={l.id}/>
      <p className="light-recap">{l.takeaway}</p>
-     {count===6&&<p className="light-next">六枚朱印已集齐。去系统实战，看看四份代码补丁怎样变成一次模型更新。</p>}
-     <div className="quiz-links">
-       <Link className="arl-btn" to={resumeCourse(next,levels)}>
-         {next?(levels[next-1]===1?'继续':'前往')+'第'+numerals[next]+'关':'进入系统实战'}<Icon name="arrow"/>
-       </Link>
-       <Link className="arl-link" to="/">回书院看灯</Link>
-       <button className="arl-link" onClick={()=>showAlbum(true)}>我的印谱</button>
-       <button className="arl-link" onClick={()=>start(0)}>再练一次</button></div>
+     <AfterLesson showAlbum={()=>showAlbum(true)} restart={()=>start(0)}/>
    </section>}
    {!picked&&i===1&&<button className="arl-link" onClick={()=>start(0)}>回看第一题</button>}
    <div className="quiz-track">
@@ -161,11 +202,7 @@ export default function Lesson({id}){
  for (const part of ['story','lab','worked','quiz','further']) anchors.collectAnchor(part);
  const l=lessons[id-1], g=guides[id-1], sys=lessonToSystem[id-1];
  const first=id===1;
- const navigation=<nav className="chapter-nav" aria-label="本课导航">
-   {first?<><a href="#lab">做实验</a><a href="#quiz">去答题</a><a href="#story">听讲解</a><a href="#worked">拆例子</a></>:
-     <><a href="#story">听讲解</a><a href="#lab">做实验</a><a href="#worked">拆例子</a><a href="#quiz">去答题</a></>}
-   <a href="#further">选读</a>
- </nav>;
+ const navigation=<ChapterNav id={id}/>;
  const story=<section className="study-copy" id="story">
    {first&&<h2>选读 · {l.concept}</h2>}
    <div className="field-note"><strong>学完这关</strong>{g.goal}</div>
@@ -189,10 +226,10 @@ export default function Lesson({id}){
          {!first&&<Scene id={id}/>}
        </header>
        {!first&&<>{navigation}{story}</>}
-       <section className="learn-block lab-block" id="lab">
+       <section className="learn-block lab-block" id="lab" tabIndex={-1}>
          <div className="learn-heading"><h2><Icon name="experiment"/>互动实验</h2></div>
          {!first&&instructions}
-         <Experiment id={id}>{first&&<FirstQuizLink/>}</Experiment>
+         <Experiment id={id}><LabQuizLink id={id}/></Experiment>
          {!first&&reveal}
        </section>
        {first&&<><Quiz lesson={l}/>{navigation}{story}</>}

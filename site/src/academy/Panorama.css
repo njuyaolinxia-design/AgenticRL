@@ -283,3 +283,8 @@
   .chart-art .ink-lines,.chart-art .poster-kiosk{transition:opacity .55s}
   .sailing .chart-art :is(.ink-lines,.poster-kiosk){visibility:visible;opacity:0}
 }
+.scroll-heading .quest-title{max-width:21em;text-wrap:balance}
+@media(max-width:745px){.scroll-heading .quest-title{margin-inline:auto;max-width:92%}}
+@media(max-width:400px){
+  .scroll-heading .book-progress{font-size:13px;gap:.45em}
+}

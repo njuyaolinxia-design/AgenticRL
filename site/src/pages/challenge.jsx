@@ -25,7 +25,7 @@ function Briefing({plan,t}){
       <p>四张真实的 verl 工单。你来值班，查日志、读源码，用对照实验说服接班人接受你的修复方案。</p>
       <div className="ic-row">
         <Link to="/progress/#challenge"><Icon name="book" size={17}/> 手记 · 已通过 {plan.done}/4</Link>
-        <a href="#review"><Icon name="seal" size={17}/> 独立通过 {plan.solo}/4</a>
+        <a href="#review"><Icon name="seal" size={17}/>{plan.next?'独立通过 '+plan.solo+'/4':'四案已结 · 回看记录'}</a>
       </div>
     </header>
     <nav className="ic-tickets" aria-label="选择故障工单">
@@ -79,7 +79,8 @@ function Review({plan}){
       <h2>值班记录</h2>
       <Link to="/progress/#challenge">手记与复习 <Icon name="arrow" size={16}/></Link>
     </div>
-    <p>已通过 {plan.done} / 4 案，独立通过 {plan.solo} / 4 案。重做保留以前的通过记录。点击已结案的工单，可下载本轮交接单或换数再练。</p>
+    <p>{plan.next?'已通过 '+plan.done+' / 4 案':'本轮值班结束。四案全部通过'}，独立通过 {plan.solo} / 4 案。
+      换数重练会保留成绩，重置本轮交接单。可以先点开已结案的工单下载留存。</p>
     {plan.rows.map(row=><Link className="ic-ticket-row" key={row.id} to={row.path+'#board'}>
       <span>{pad(row.number)}　{row.label}</span>
       <span>{row.record?.message||row.record?.proof||row.title}</span>
