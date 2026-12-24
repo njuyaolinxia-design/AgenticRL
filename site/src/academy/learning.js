@@ -1,12 +1,13 @@
+import {stages as projectStages} from './verlProject/route.js';
 import {missions} from './missions.js';
 import {logStudy,readClock,resetClock,validModuleId} from './studyClock.js';
 // Each scored activity has one bounded record. Never infer answers from a
 // page visit, a lantern or a replayable world star. Only counts and outcomes are stored locally.
 export const learningKey='arl.learning.v1';
-const evidenceIds=['python','math','memory','receipts',...missions.map(m=>m.id)];
-const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules']]);
+const evidenceIds=['python','math','memory','receipts','paircpu',...missions.map(m=>m.id)];
+const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules'],['stage','project']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
-const validAttempt=(group,id)=>group==='modules'?validModuleId(id):validId(id);
+const validAttempt=(group,id)=>group==='project'?projectStages.some(s=>s.id===id):group==='modules'?validModuleId(id):validId(id);
 const listeners=new Set();
 let memory='', temporary=false;
 export const serverLearning=()=>'';
@@ -31,7 +32,7 @@ export function subscribeLearning(fn){
 }
 
 export function parseLearning(raw){
-  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},labs:{},evidence:{},latest:null,clock:readClock()};
+  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},project:{},labs:{},evidence:{},latest:null,clock:readClock()};
   let value;
   try{value=raw&&JSON.parse(raw);}catch{return state;}
   if(!value||typeof value!=='object')return state;

@@ -1,3 +1,4 @@
+import ProjectLink from '../academy/verlProject/ProjectLink';
 import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -13,6 +14,7 @@ export default function Practice(){
     <Intro title="框架实践" eyebrow="第八篇 · 模块 22">11 篇站内教程。先学会判分，再跟着一次采样读懂训练系统。</Intro>
     <div className="arl-wrap practice-content">
       <div className="map-start"><strong>第一次看框架源码？</strong>　先用 <Link to="/systems/">系统实战六节课</Link> 画出数据怎样流动，再回来看具体实现。记录输入、输出和版本号，再换一个条件复测。想动手改代码，可以从<Link to="/missions/verl/">任务六 · 改一处 verl 源码</Link>开始。</div>
+      <ProjectLink/>
       <h2 style={{marginTop:30}}>从判分读到异步采样</h2>
       <div className="pair-guide">{projects.slice(0,2).map(([name,,,url],i)=>
         <Link key={name} to={url}><Scene id={i===0?4:5}/><div><h3>{name}</h3>

@@ -3,3 +3,5 @@ build/
 .docusaurus/
 .cache/
 *.log
+
+/static/labs/verl-pairs.zip

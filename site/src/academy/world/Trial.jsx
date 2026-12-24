@@ -58,7 +58,7 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
       </div>
     </div>
     <StudyResult/>
-    {passed&&count===route.length&&<p className="wt-master">八枚道印齐聚，已达大师境。试着独立完成一次 <Link to="/docs/advanced/capstone/">verl 综合实验</Link>。</p>}
+    {passed&&count===route.length&&<p className="wt-master">八枚道印齐聚，已达大师境。试着独立完成一次 <Link to="/projects/verl/">verl 综合实战</Link>。</p>}
     {last.ok&&<div className="wt-explain"><b>第三问答对了 · {bank[last.index].unit
       ?last.choice+' '+bank[last.index].unit:bank[last.index].choices[last.choice]}</b><p>{bank[last.index].reason}</p></div>}
     {answers.map(({index,choice,ok},i)=>{

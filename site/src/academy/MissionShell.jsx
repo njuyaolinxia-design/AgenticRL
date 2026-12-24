@@ -34,7 +34,7 @@ export default function MissionShell({id,description,intro,steps,children}){
             <span>宗门任务已通过 {missions.filter(m=>evidence[m.id]).length} / {missions.length}</span>
             {!evidence[id]?<a className="arl-link" href="#verify">回到独立验收 <Icon name="arrow" size={17}/></a>:
               next?<Link className="arl-link" to={next.path}>下一单 · {next.name} <Icon name="arrow" size={17}/></Link>:
-                <Link className="arl-link" to="/docs/advanced/capstone/">挑战 verl 综合实验 <Icon name="arrow" size={17}/></Link>}
+                <Link className="arl-link" to="/projects/verl/">挑战 verl 综合实战 <Icon name="arrow" size={17}/></Link>}
           </div>
         </div>
       </div>

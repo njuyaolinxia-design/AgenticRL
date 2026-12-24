@@ -1,3 +1,5 @@
+import {projectProgress} from './verlProject/route';
+import ProjectLink from './verlProject/ProjectLink';
 import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
 import RealmChart from './RealmChart';
@@ -41,7 +43,7 @@ function RoutePanel({area,select,plan}){
       {next?<><small>{next.retry?'先订正这道题':'下一步'} · {dimensions[next.kind]}</small>
         <Link className="arl-btn" to={next.path}>{next.title}<Icon name="arrow" size={17}/></Link>
       </>:recommended?<button className="arl-btn" onClick={()=>select(recommended.id)}>本境已完成 · 前往{recommended.place}<Icon name="arrow"/></button>:
-        <Link className="arl-btn" to="/docs/advanced/capstone/">八境已完成 · 挑战 verl 综合实验<Icon name="arrow"/></Link>}
+        <Link className="arl-btn" to={projectProgress(plan.saved).path}>八境已完成 · 挑战 verl 综合实战<Icon name="arrow"/></Link>}
     </div>
     <div className="sm-between sm-forks">
       <a href="#steps" className="arl-link">本境清单 <Icon name="chevron" size={16}/></a>
@@ -90,6 +92,7 @@ export function StudyMap({area,plan,select}){
           <Icon name="arrow" size={16}/>
         </Link>
       </li>)}</ol>
+      <ProjectLink realm={area.id}/>
       <Readings key={area.id} region={area.region}/>
       <div className="sm-bridge">
         <div><b>{after?'下一境为什么学「'+after.label+'」？':'怎样验证自己能独立完成？'}</b>

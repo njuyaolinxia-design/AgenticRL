@@ -1,3 +1,4 @@
+import {stages as projectStages,projectProgress} from './verlProject/route.js';
 import {lessons} from './lessons.js';
 import {glossary} from './glossary.js';
 import {labCatalog} from './labCatalog.js';
@@ -26,7 +27,7 @@ const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic
   items[column].split(' ').map(id=>[id,topic])));
 const termTopics=topics(0),labTopics=topics(1);
 const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
-export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测'};
+export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战'};
 export const termPath=id=>'/glossary/?test='+id+'#'+id;
 export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
 export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
@@ -85,7 +86,8 @@ export function journal(saved,course,world){
   // Map mastery has its own denominator. It shares the correction queue
   // without changing the original course score or the 92 activity totals.
   byGroup.modules=mapChecks.map(t=>track('modules',t,saved));
-  const scored=all.concat(byGroup.modules);
+  byGroup.project=projectStages.map(t=>track('project',{...t,title:'verl · '+t.title},saved));
+  const scored=all.concat(byGroup.modules,byGroup.project);
   const weak=scored.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
     (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
   const fixed=scored.filter(t=>t.fixed);
@@ -105,7 +107,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(weak.length){
     const task=weak[0];
     const misses=task.record.attempts-task.record.correct;
-    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
   }
   const {labs,quizzes,terms,battles}=byGroup;
   const latest=all.find(i=>i.recent);
@@ -152,5 +154,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   const area=curriculum(saved,course,world).recommended;
   if(area)return {topic:area.id,title:area.next.title,path:area.next.path,action:'继续'+dimensions[area.next.kind],
     reason:'基础练习已经完成。接着完成'+area.place+'的学习清单。'+area.goal};
+  const project=projectProgress(saved);
+  if(project.next)return {...project.next,reason:'主线已经完成。'+project.next.hint,action:'继续 verl 实战'};
   return {topic:'peak',title:'用 verl 跑一次完整实验',path:'/docs/advanced/capstone/',reason:'手记中的练习都已完成。带着自己的记录，尝试独立复现一次训练。',action:'进入综合实验'};
 }

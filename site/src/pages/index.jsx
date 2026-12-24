@@ -1,3 +1,4 @@
+import ProjectLink from '../academy/verlProject/ProjectLink';
 import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -14,11 +15,11 @@ import {useCurriculum} from '../academy/useCurriculum';
 import Panorama from '../academy/Panorama';
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules].flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project].flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
@@ -80,6 +81,7 @@ export default function Home(){
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">
         <MissionLink/>
+        <ProjectLink/>
         <Link to="/foundations/"><small>零基础 · 预备课</small><b>第一次读 Python，怎样看懂每一行？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/systems/"><small>系统实战 · 六节进阶课</small><b>四份代码补丁，怎样变成一次模型更新？ <Icon name="arrow" size={18}/></b></Link>
         <Link to="/infra/"><small>工程进阶 · 从单卡到集群</small><b>显存、通信与推理，先优化哪一项？ <Icon name="arrow" size={18}/></b></Link>

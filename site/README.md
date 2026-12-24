@@ -6,6 +6,16 @@
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
 
+## 综合实战 · 训练一个加法助手
+
+[打开 verl 实战](https://njuyaolinxia-design.github.io/AgenticRL/projects/verl/)。同一道加法题从调用工具、丢失回信、调度对照走到六步更新。每一境都能进入相应阶段，修炼手记保留首次与最近结果、订正和到期复习。通过任一步计入当日「知」，不替代原来的 64 项学习任务和八枚道印。
+
+- 网页第一步走读固定版 verl 的五处断点。第二步对照收发编号。第三步使用教学计时做保留或回滚决策，另可在本机计时查找 16 份回执。第四步运行单参数策略，第三步更新后存档，再从第四步恢复。完成四项可下载报告。
+- 在 `static/labs` 目录执行 `python3 verl_project.py --out ./pairs-cpu`，每次使用新目录。将完整的 `report.json` 交给网页本地核对。网页只记下核对成功的标记，不上传文件，也无法证明报告的来源。
+- [双卡实验](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/capstone/)沿用同一题集。真实日志验收检查编号、计时、验证结果和存档文件，工具执行证据与检查点重载仍需另查。尚未实测双卡效果。
+
+启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
+
 ## 学习主线与实操验收
 
 - [宗门任务一 · 修复训练队列积压](https://njuyaolinxia-design.github.io/AgenticRL/missions/)先读三行日志，在浏览器里调整生成速度和训练工位。通过换数据的独立验收后可下载排障报告。可选的 `static/labs/queue_mission.py` 故意保留旧调度方案，让学习者在电脑上改好 `my_plan` 再执行 `python3 queue_mission.py --check`。项目页末尾附有参考解法。

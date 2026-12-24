@@ -415,6 +415,14 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+const projectPage=checkPage('projects/verl/',['训练一个加法助手','读源码','查故障','测性能','搭系统','verl_project.py']);
+assert(projectPage.includes('id="delivery"')&&projectPage.includes('id="workbench"'));
+for(const file of ['verl-pairs.zip','verl_project.py','prepare_pairs.py','arith_tool.py','run_pairs.sh']){
+  assert(readFileSync('static/labs/'+file).equals(readFileSync('build/labs/'+file)),file+' must match source');
+}
+for(const page of ['','world/','progress/','practice/','map/','docs/frameworks/verl/intro/','docs/advanced/capstone/']){
+  assert(read(page+'index.html').includes(base.pathname+'projects/verl/'),page+' must link to the practicum');
+}
 checkPage('docs/advanced/capstone/',['run_pairs.sh','add_pair']);
 checkPage('blog/timing-denominator/',['31.7%','51.2%']);
 checkPage('blog/areal-publish/',['AReaL']);

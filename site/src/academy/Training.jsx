@@ -57,7 +57,7 @@ function Reviews({plan}){
   )}</ol>;
   return <div className="ct-pane ct-review">
     <h3>间隔复习 <small>{due.length?'今天待练 '+due.length+' 项':'今天没有到期项目'}</small></h3>
-    <p>术语、课程题、知识地图自测和破招首次答对，明天再练。到期答对后依次间隔 3、7、14、30 天。提前练习不推迟日期。考核错题也会安排复习，订正后次日再测。</p>
+    <p>术语、课程题、知识地图自测、项目验收和破招首次答对，明天再练。到期答对后依次间隔 3、7、14、30 天。提前练习不推迟日期。考核错题也会安排复习，订正后次日再测。</p>
     <QuickReview key={plan.day} due={due}/>
     {due.length>0&&list(due.slice(0,4))}
     {due.length>4&&<details><summary>展开另外 {due.length-4} 项待练</summary>{list(due.slice(4))}</details>}
@@ -85,7 +85,7 @@ function Exams({world,plan}){
         <b>{t.passed?'已突破':t.ready?'去考核':'去破招'} <Icon name="arrow" size={15}/></b>
       </Link>
     )}</div>
-    {passed.length===8&&<p className="ct-empty"><Link to="/docs/advanced/capstone/">八枚道印已齐，去做一轮完整的 verl 实验 →</Link></p>}
+    {passed.length===8&&<p className="ct-empty"><Link to="/projects/verl/">八枚道印已齐，去做一轮完整的 verl 实验 →</Link></p>}
   </div>;
 }
 

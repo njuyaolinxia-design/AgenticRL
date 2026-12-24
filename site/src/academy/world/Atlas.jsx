@@ -1,3 +1,4 @@
+import ProjectLink from '../verlProject/ProjectLink';
 import React, {useRef} from 'react';
 import Link from '@docusaurus/Link';
 import MountainStage from './MountainStage';
@@ -155,6 +156,7 @@ function Study({region,item,curriculum,start}) {
         {mission.label} · {mission.name}{evidence[mission.id]?'（已通过）':''}
       </Link>}
     </div>
+    <ProjectLink realm={region.id}/>
     {courses.size>0&&<details><summary>更多相关课程与源码</summary>
       <div className="wd-links">
         {Array.from(courses,([path,title])=><Link key={path} to={path}>{title}</Link>)}

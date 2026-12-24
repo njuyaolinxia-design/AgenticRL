@@ -34,7 +34,7 @@ function trialsFor(saved,world,data){
 
 export function cultivation(data,saved,world,day){
   const today=dailyStatus(saved.clock,day);
-  const byKey=new Map([...data.all,...data.byGroup.modules].map(t=>[keyOf(t),t]));
+  const byKey=new Map([...data.all,...data.byGroup.modules,...data.byGroup.project].map(t=>[keyOf(t),t]));
   const {exams,errors,corrected}=trialsFor(saved,world,data);
   const goal=nextRank(world.passed.length,world.floor);
   for(const exam of [...exams,...errors,...corrected])byKey.set(keyOf(exam),exam);
@@ -59,7 +59,7 @@ export function cultivation(data,saved,world,day){
   if(weak.length){
     const t=weak[0];
     next={...t,action:t.group==='trials'?t.action:'再练一次',
-      reason:'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',battles:'一招',trials:'道考题'}[t.group])+
+      reason:'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',battles:'一招',trials:'道考题'}[t.group])+
         '答错过 '+(t.record.attempts-t.record.correct)+' 次。'+(t.prompt||t.hint)};
   }else if(nextExam&&(nextExam.id===strand.realm||today.battle||today.count===0)){
     next={...nextExam,reason:'你已获得'+nextExam.region.reward+'。两道情境选择，一道换数手算，全对可得'+nextExam.region.place+'道印。'};
@@ -71,6 +71,9 @@ export function cultivation(data,saved,world,day){
       action:slot.review?'开始复习':slot.key==='lab'?'做实验':slot.key==='battle'?(task.action||'去过招'):task.group==='terms'?'测一词':'去答题'};
   }else if(due.length){
     next={...due[0],action:'开始复习',spaced:true,reason:'三课已完成。还有到期的练习，先不看提示，试着独立做一次。'};
+  }else if(saved.latest?.group==='project'&&data.byGroup.project.some(t=>!t.done)){
+    const step=data.byGroup.project.find(t=>!t.done);
+    next={...step,reason:step.hint,action:'继续 verl 实战'};
   }else if(newTask){
     next={...newTask,reason:'三课已完成。还有余力，可以接着学下一项。',action:newTask.group==='terms'?'测一词':'去答题'};
   }
