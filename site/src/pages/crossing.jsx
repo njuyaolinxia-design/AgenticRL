@@ -1,7 +1,8 @@
 import React,{useState} from 'react';
 import Layout from '@theme/Layout';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import LabMark from '../academy/LabMark';
+import {useCoaching} from '../academy/coach/useCoaching';
+import {journeyGuide} from '../academy/coach/journey';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {Icon} from '../academy/common';
@@ -34,6 +35,8 @@ export default function Crossing(){
   const runs=crossing({trials:n,gamma,alpha,explore});
   const curr=runs[n-1];
   const best=curr.best==='远岸';
+  const {coach,mark}=useCoaching('crossing',[!explore, explore && gamma===.3],
+    {n,explore,gamma,alpha,curr,farTrips:runs.filter(r=>r.takeFar).length},journeyGuide);
   const path=useBaseUrl('/labs/crossing.py');
   return <Layout title="练六趟，小船会换一条路吗？" description="手动切换探索、学习率与折扣，完成一次可复现的表格 Q 学习实验。">
     <main className="arl-wrap reading-page">
@@ -45,6 +48,7 @@ export default function Crossing(){
       <div className="field-note"><strong>先猜</strong>小船总走眼下看起来更好的路，能发现远路的好处吗？先点「只走估值高的路」，再点「偶数趟试远路」。主动试试不熟的路，叫探索。</div>
       <section className="lab-block learn-block" id="lab">
         <div className="learn-heading"><h2>选路实验</h2><button type="button" className="arl-link" onClick={()=>{setAlpha(.5);setGamma(.9);setN(6);setExplore(true);}}>重置实验</button></div>
+        {coach}
         <Options label="练习规则" value={explore} set={setExplore} values={[[false,'只走估值高的路'],[true,'偶数趟试远路']]}/>
         <Fork far={best}/>
         <p role="status" className="lab-caption">练完 {n} 趟，关掉探索再出发，程序会选<strong>{curr.best}</strong>。红线表示评估时的走法。</p>
@@ -55,7 +59,7 @@ export default function Crossing(){
           起点的{curr.takeFar?'上桥':'近岸'}估值由 {fmt(curr.before)} 变为 {fmt(curr.before)} ＋ {alpha} ×（{fmt(curr.target)} − {fmt(curr.before)}）＝ {fmt(curr.after)}。
           {curr.takeFar&&'先在起点用当时的桥上估值，到了终点才改过桥那格。'}
         </div>
-        <LabMark id="crossing" checks={[!explore, explore && gamma===.3]}/>
+        {mark}
         <Worked example={{title:'每趟走完后，三个格子里分别是什么？',columns:['趟','练习','近岸','上桥','过桥','评估'],rows:runs.map(r=>[r.n,r.takeFar?'远':'近',fmt(r.near),fmt(r.far),fmt(r.bridge),r.best]),explain:'换设置会从零重算全部趟数。表中最多显示四位小数，选路和更新都用未舍入值。'}}/>
       </section>
       <h2>对照三次，找出改变选择的原因</h2>

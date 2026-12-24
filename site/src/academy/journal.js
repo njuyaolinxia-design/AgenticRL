@@ -1,3 +1,4 @@
+import {labLink} from './coach/model.js';
 import {courses as practices} from './tutor/catalog.js';
 import {chapters,storyPlan} from './story/route.js';
 import {orderPlan} from './growth/route.js';
@@ -32,7 +33,7 @@ const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic
   items[column].split(' ').map(id=>[id,topic])));
 const termTopics=topics(0),labTopics=topics(1);
 const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
-export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练'};
+export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘'};
 export const termPath=id=>'/glossary/?test='+id+'#'+id;
 export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
 export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
@@ -98,7 +99,11 @@ export function journal(saved,course,world){
   byGroup.orders=orderPlan(saved,world).rows.map(t=>track('orders',{...t,hint:t.record?.message||t.hint},saved));
   byGroup.letters=chapters.map(t=>track('letters',{...t,hint:saved.letters?.[t.id]?.message||t.hint},saved));
   byGroup.drills=practices.map(t=>track('drills',{...t,hint:saved.drills?.[t.id]?.message||t.hint},saved));
-  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills);
+  byGroup.recaps=byGroup.labs.filter(t=>t.done).map(t=>track('recaps',{
+    id:t.id,topic:t.topic,lab:t.id,title:t.title+' · 复盘',guide:labLink(t.id),path:labLink(t.id,'review'),
+    hint:saved.recaps?.[t.id]?.message||t.goal,
+  },saved));
+  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps);
   const weak=scored.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
     (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
   const fixed=scored.filter(t=>t.fixed);
@@ -118,7 +123,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(weak.length){
     const task=weak[0];
     const misses=task.record.attempts-task.record.correct;
-    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',recaps:'道复盘题',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
   }
   const {labs,quizzes,terms,battles}=byGroup;
   const latest=all.find(i=>i.recent);
@@ -129,10 +134,10 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(latest){
     const {group,topic,id}=latest;
     const region=byId(topic);
-    if(group==='drills'){
+    if(group==='drills'||group==='recaps'){
       const row=storyPlan(saved,world).rows.find(c=>c.id===topic);
       if(row.next)return {...latest,path:row.chapter,title:region.place+' · '+row.next.title,
-        reason:'随堂练已经答对。'+row.next.detail,action:'回到本章'};
+        reason:(group==='recaps'?'复盘':'随堂练')+'已经答对。'+row.next.detail,action:'回到本章'};
     }
     if(group==='letters'){
       const plan=storyPlan(saved,world);

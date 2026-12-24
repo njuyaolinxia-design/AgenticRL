@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import LabMark from '../academy/LabMark';
+import {useCoaching} from '../academy/coach/useCoaching';
+import {infraGuide} from '../academy/coach/infra';
 import {Options, slider} from '../academy/StudyTools';
 import {kvMiB, modelGB} from '../academy/budget';
 import './MemoryLedger.css';
@@ -32,12 +33,15 @@ export default function MemoryLedger() {
   const total = parts.reduce((sum, [,size]) => sum + size, 0);
   const scale = Math.max(total, capacity);
   const over = total > capacity;
+  const {coach,mark}=useCoaching('memory',[!training && over, training],
+    {training,requests,tokens,activations,total,limit,requestMiB,capacity,fixed:model.total},infraGuide);
 
   return <section className="memory-ledger" id="lab" data-mode={mode} aria-label="单卡显存账本">
     <div className="ml-head">
       <b>7B 模型 · 单卡预算 {capacity} GB</b>
       <button type="button" onClick={() => setSettings(defaults)}>恢复初值</button>
     </div>
+    {coach}
     <Options label="选择工作" value={mode} set={change('mode')}
       values={[['inference', '推理'], ['training', '训练']]}/>
     <div className="ml-note">推理是让模型答题，训练是用答案改进模型。先在推理时增加同时答题的数量，再切到训练，对比两种工作分别要占多少显存。</div>
@@ -70,6 +74,6 @@ export default function MemoryLedger() {
       <Options label="试探显存边界" value={requests} set={change('requests')}
         values={[limit,limit+1].map(n => [n, '试 '+n+' 条'])}/>
     </div>}
-    <LabMark id="memory" checks={[!training && over, training]}/>
+    {mark}
   </section>;
 }

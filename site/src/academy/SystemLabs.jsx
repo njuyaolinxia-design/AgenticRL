@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import LabMark from './LabMark';
+import {useCoaching} from './coach/useCoaching';
+import {systemsGuide} from './coach/systems';
 import {Options,slider} from './StudyTools';
 import {schedulePatches,publishSnapshot,auditDispatch} from './SystemLabsModel';
 import './SystemLabs.css';
@@ -27,12 +28,14 @@ const segments=[
   {text:'改为 return a + b',ids:[20,21],mark:1,hint:'根据报错写出修改，这次又轮到模型了。'},
 ];
 export function MaskLab(){
-  const [marks,mark]=useState([]);
+  const [marks,setMarks]=useState([]);
   const [call,setCall]=useState('A-1');
   const matched=call==='A-1';
   const correct=segments.filter((s,i)=>marks[i]===s.mark).length;
   const count=segments.reduce((n,s,i)=>n+(marks[i]===1?s.ids.length:0),0);
-  return <Experiment title="给九个词元标来源" reset={()=>{mark([]);setCall('A-1');}}>
+  const {coach,mark}=useCoaching('s1',[correct===3 && matched],{segments,marks,call,correct,count},systemsGuide);
+  return <Experiment title="给九个词元标来源" reset={()=>{setMarks([]);setCall('A-1');}}>
+    {coach}
     <p>AI 正在修加法程序。它请测试工具算 2 加 3，看结果，再改代码。请给三段文字各选一个作者。模型写的标 1，工具返回的标 0。这排标记就叫掩码。</p>
     {segments.map(({text,ids,hint,mark:expected},i)=>{
       const picked=marks[i],wrong=picked!==expected;
@@ -42,7 +45,7 @@ export function MaskLab(){
           <strong>{text}</strong>
         </div>
         <Options label={'第 '+(i+1)+' 段来源'} value={picked} values={[[1,'模型'],[0,'工具']]}
-          set={value=>mark(segments.map((s,j)=>j===i?value:marks[j]))}/>
+          set={value=>setMarks(segments.map((s,j)=>j===i?value:marks[j]))}/>
         {picked!==undefined&&<p className={wrong?'source-retry':''}>{wrong?'再试试。':'对了。'}{hint}</p>}
       </div>;
     })}
@@ -60,7 +63,7 @@ export function MaskLab(){
         correct===3?'9 个词元全部保留，只有 5 个位置直接参与策略损失。把返回编号改成 B-1，看看还能不能交卷。':
         '每点一次，一整段的标记就会改变。问号表示还没选来源。'}</p>
     </div>
-    <LabMark id="s1" checks={[correct===3 && matched]}/>
+    {mark}
   </Experiment>;
 }
 
@@ -89,9 +92,12 @@ export function TimelineLab(){
   const base=schedulePatches(plan).finish;
   const genGain=base-schedulePatches({...plan,card:'generate'}).finish;
   const trainGain=base-schedulePatches({...plan,card:'train'}).finish;
+  const {coach,mark}=useCoaching('s4',[slots===1 && card==='generate', slots===1 && card==='train'],
+    {...plan,card,finish,base,genGain,trainGain},systemsGuide);
   return <Experiment title="把新卡放上时间线" reset={()=>{
     setTesting('barrier');setSlots(4);setCard('none');setTail(8);
   }}>
+    {coach}
     <p>A 到 D 是四份答案。每个测试位一次只能测一份。切到「交卷即测」，先看哪几份提前测完。再只留 1 个测试位，把新显卡分别给写答案（生成）和用答案学习（训练）。哪种更省时间？</p>
     <Setting label="开测方式" value={testing} set={setTesting}
       values={[['barrier','等齐再测'],['immediate','交卷即测']]}/>
@@ -122,7 +128,7 @@ export function TimelineLab(){
       <p>保持当前开测方式和测试位，不加卡用 {base} 秒。给生成省 {genGain} 秒，给训练省 {trainGain} 秒。
         {genGain===trainGain?'两种安排用时相同。':genGain>trainGain?'这次给生成更快。':'这次给训练更快。'}</p>
     </div>
-    <LabMark id="s4" checks={[slots===1 && card==='generate', slots===1 && card==='train']}/>
+    {mark}
     <p className="arl-note">教学假设是新卡能让四份生成用时各减半，或让训练从 6 秒减到 3 秒。测试仍按 A 到 D 的顺序分配，每份占用一个测试位 4 秒。下面的 verl 日志来自另一项任务，不能直接套用这里的秒数。</p>
   </Experiment>;
 }
@@ -134,9 +140,12 @@ export function PublishLab(){
   const [receipt,setReceipt]=useState('ok');
   const snapshot=publishSnapshot(second,rule);
   const dispatched=snapshot.some(r=>r.name===route&&r.open);
+  const {coach,mark}=useCoaching('s5',['rolling','together'].map(key=>rule===key && second===3 && route==='甲'),
+    {second,rule,route,receipt,snapshot},systemsGuide);
   return <Experiment title="谁能接这笔 v8 请求？" reset={()=>{
     setSecond(3);setRule('rolling');setRoute(null);setReceipt('ok');
   }}>
+    {coach}
     <p>甲、乙是两台回答问题的机器，都要从旧版 v7 升到新版 v8。甲在第 2 秒装好，乙在第 5 秒装好。先在第 3 秒派给甲，再改成「两台一起开放」。同一个请求还能发出去吗？</p>
     <Setting label="发布规则" value={rule} set={setRule}
       values={[['rolling','就绪即开放'],['together','两台一起开放']]}/>
@@ -158,7 +167,7 @@ export function PublishLab(){
         rule==='together'?'第 5 秒才一次性开放两台。这里的原子切换指新请求同时看到两台可用，两个副本可以先后装好。':
         '假设两台都有空位。只有已经装好 v8 并回报就绪的副本可以接单。'}</p>
     </div>
-    <LabMark id="s5" checks={['rolling','together'].map(key=>rule===key && second===3 && route==='甲')}/>
+    {mark}
     <p className="arl-note">每次操作都从头重演一个新请求，放行后立即开始生成。排队只展示当下的决定。试试把时刻拖到第 1 秒和第 6 秒，核对两个副本的变化。</p>
   </Experiment>;
 }

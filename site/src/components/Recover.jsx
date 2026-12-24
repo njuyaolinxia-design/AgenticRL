@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
-import LabMark from '../academy/LabMark';
+import {useCoaching} from '../academy/coach/useCoaching';
+import {systemsGuide} from '../academy/coach/systems';
 
 function Page({done,identified}){
   return <svg viewBox="0 0 86 94" className="sheet-icon" fill="none" aria-hidden="true">
@@ -23,12 +24,14 @@ export default function Recover({compact=false}){
   const saved=marks?total:0;
   const n=4-saved;
   const title=compact?'重启后，还要重做几份？':'模拟一次程序重启';
+  const {coach,mark}=useCoaching('s6',[!marks && total>0],{marks,total,saved,n},systemsGuide,!compact);
   return <section className={'recovery '+(compact?'mini':'lab')} aria-label={title}>
     <div className="labTop">
       <span className="labFlag"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M8 3h8m-7 0v7L3 19q-1 2 2 2h14q3 0 2-2l-6-9V3M6 15h12"/></svg>互动实验</span>
       <span className="commit">verl · c147f56</span>
     </div>
     <div className="labQuestion">{title}</div>
+    {!compact&&coach}
     {!compact&&<p>这里的四份答卷从 0 开始编号。点答卷切换「已交」和「未交」，再关掉「保留交卷记录」。答卷还在，程序还能确认哪几份交过吗？</p>}
     <div className="sheets">
     {done.map((d,i)=>{
@@ -45,7 +48,7 @@ export default function Recover({compact=false}){
       <p>{!marks?'所有交卷记录都丢了，即使答卷上有字，程序也无法确认哪份已完成。': total===0?'还没有人交卷，程序需要重新发出全部四份。':'程序能确认 '+saved+' 份已交，只需要再发出 '+n+' 份。'}旧版本在整组仍标为进行中时，会重新发出全部 4 份。</p>
       <button type="button" className="reset" onClick={()=>{setDone([true,false,true,false]);setMarks(true)}}>恢复初始状态</button>
     </div>}
-    {!compact&&<LabMark id="s6" checks={[!marks && total>0]}/>}
+    {!compact&&mark}
     {compact&&<div className="labBottom"><span>试着切换开关，观察结果</span><Link to="/docs/labs/verl-reissue/">查看原理 →</Link></div>}
   </section>
 }

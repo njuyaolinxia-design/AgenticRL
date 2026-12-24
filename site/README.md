@@ -16,6 +16,15 @@
 
 启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
+## 师父带练与实验复盘
+
+从 `/coach/` 选实验，或在任意实验里点「开始带练」。在剧情里进入本章实验会自动带练。选「自己试」暂停主动提示，重新跟练或独立重练会重新打开这一页。
+
+- 17 个实验沿用 `labCatalog.js` 的验收条件。`coach/useCoaching.jsx` 在界面状态变化时检查各步由未满足到满足的转换，对照实验允许颠倒次序。查看帮助、刷新页面和答复盘题都不能代替动手。精简演示不写进度。
+- `coach/{journey,systems,infra}.js` 将实验状态映射为观察、问题、线索、具体操作与定位目标。明确误选会提示原因。进入带练后，实验在视口内且页面可见时才计等待时间。上次答错会较早提示，已独立完成并答对的会多留时间。等待只会给思路。
+- `?coach=1#lab` 打开带练，`?coach=solo#lab` 独立练习，`?coach=review#lab` 在完成过实验后可直接复盘。复盘与原课程答题分开计分，共用错题与间隔复习。存档沿用 `arl.learning.v1`，每个实验保留最近带练的最高提示级别与固定题的汇总，操作过程只在本页处理。
+- `npm run check:coach` 检查教学规则、边界、复盘和存档。`npm run check` 还检查正式打包后的提示定位、暂停、订正和手记跳转。
+
 ## 智能师父与个性化练习
 
 `/tutor/` 根据手记中的未订正项目、到期复习与剧情进度选一件事先做。`?realm=lake` 切换到明镜湖，`?focus=quizzes.j1.0` 带入一道错题，`?exercise=lake.2` 重做二阶随堂练。师父给出 5、15、30 分钟三种练习量，实际用时因人而异。

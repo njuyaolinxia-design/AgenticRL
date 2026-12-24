@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import LabMark from './LabMark';
+import {useCoaching} from './coach/useCoaching';
+import {journeyGuide} from './coach/journey';
 import './Experiments.css';
 
 // Reset only the simulation. Finished labs are also kept in the learner's journal.
@@ -22,10 +23,10 @@ function Note({children}) {
   return <div className="exp-note" role="status" aria-atomic="true">{children}</div>;
 }
 
-function Options({label, items, value, onChange}) {
+function Options({aim, label, items, value, onChange}) {
   return <div className="exp-options" role="group" aria-label={label}>
     {items.map((text, i) => <button type="button" className="exp-choice" aria-pressed={value === i}
-      key={text} onClick={() => onChange(i)}>{text}</button>)}
+      key={text} data-aim={aim+'-'+i} onClick={() => onChange(i)}>{text}</button>)}
   </div>;
 }
 
@@ -87,14 +88,16 @@ function Lookout() {
   const [open, setOpen] = useState([]);
   const avoided = move === 1;
   const texts = ['前方有礁石', avoided ? '向右绕行' : '直行', avoided ? '得 0 分' : '得 −1 分'];
+  const {coach,mark}=useCoaching('j1',[open.length === 3],{move,open},journeyGuide);
   return <Bench hint="先选怎么划，再点开三张卡。"
     onReset={() => {setMove(null); setOpen([]);}}>
+    {coach}
     <River position={move == null ? 'start' : avoided ? 'bypass' : 'straight'}/>
-    <Options label="选择航向" items={['直行', '向右绕行']} value={move} onChange={setMove}/>
+    <Options aim="turn" label="选择航向" items={['直行', '向右绕行']} value={move} onChange={setMove}/>
     {move != null && <div className="exp-slips">
       {['观察', '动作', '奖励'].map((label, i) => {
         const shown = open.includes(i);
-        return <button type="button" className="exp-slip" key={label} aria-pressed={shown}
+        return <button type="button" className="exp-slip" key={label} data-aim={'slip-'+i} aria-pressed={shown}
           onClick={() => setOpen(shown ? open.filter(x => x !== i) : [...open, i])}>
           <span>{texts[i]}</span>
           {shown ? <b>{label}</b> : <span className="exp-cover">翻开</span>}
@@ -104,7 +107,7 @@ function Lookout() {
     <Note>{move == null ? '前方有礁石。这一步撞上礁石会扣 1 分，安全绕开得 0 分。'
       : <>{avoided ? '绕开了礁石。0 分也是一条反馈。' : '撞上了礁石。这一步得 −1 分。'}
         {open.length === 3 ? '换条路线试试。看到的礁石一样，动作变了，奖励也变了。' : '翻开记录，看看哪件事发生在选择之前。'}</>}</Note>
-    <LabMark id="j1" checks={[open.length === 3]}/>
+    {mark}
   </Bench>;
 }
 
@@ -126,6 +129,7 @@ function Vessel({number}) {
 function Logbook() {
   const [step, setStep] = useState(0);
   const [pick, setPick] = useState(null);
+  const [repeated, setRepeated] = useState(false);
   const [received, receive] = useState(4);
   const head = React.useRef(null);
   const counting = step===2;
@@ -133,8 +137,13 @@ function Logbook() {
   const target = trips[step===0?1:2];
   const answer = counting ? trips.filter(t=>t.end<=4).length : step===0 ? target.boat : target.trip;
   const solved = pick===answer;
+  const choose = n=>{
+    if(solved)return;
+    setRepeated(pick===n);
+    setPick(n);
+  };
   const next = n=>{
-    setPick(null); setStep(n); receive(4);
+    setRepeated(false); setPick(null); setStep(n); receive(4);
     requestAnimationFrame(()=>head.current?.focus({preventScroll:true}));
   };
   const feedback = [
@@ -148,7 +157,9 @@ function Logbook() {
      pick===0?'看看1号船的第1趟。能找到它出发和到岸的两条消息吗？':'只有一条到岸消息。找一找它跟哪条出发消息是一对。',
      '只有1号船的第1趟配齐了。再收两条，看看另外两趟。'],
   ][step];
+  const {coach,mark}=useCoaching('j2',[step===0&&solved,step===1&&solved,counting&&solved],{step,pick,received,complete,solved,repeated},journeyGuide);
   return <Bench hint="试着给出发和到岸消息配对。" onReset={()=>next(0)}>
+    {coach}
     <div className="log-task" data-round={step+1}>
       <div className="log-title" ref={head} tabIndex={-1}>
         <strong>{['先认船号','再看第几趟','把消息配成对'][step]}</strong>
@@ -163,7 +174,7 @@ function Logbook() {
           {(step===0?[1,2]:[2,1]).map(n=>
             <button type="button" className="log-pair" key={step+'-'+n} aria-pressed={pick===n}
               data-hit={pick===n?solved:undefined} aria-disabled={solved}
-              onClick={()=>{if(!solved)setPick(n);}}>
+              data-aim={(step===0?'boat-':'trip-')+n} onClick={()=>choose(n)}>
               <Vessel number={step===0?n:target.boat}/>
               <span>{step===1?'第'+n+'趟':''}到岸</span>
             </button>)}
@@ -177,7 +188,7 @@ function Logbook() {
             </div>)}
         </div>
         <div className="log-ask">能配出几趟完整的出发和到岸记录？</div>
-        <Options label="已配对的趟数" items={['0 趟','1 趟','2 趟']} value={pick} onChange={setPick}/>
+        <Options aim="count" label="已配对的趟数" items={['0 趟','1 趟','2 趟']} value={pick} onChange={choose}/>
       </> : <>
         <div className="log-count" role="status">已收到 {received} 条消息，配齐 <b>{complete} / 3</b> 趟</div>
         <div className="log-list log-paired">
@@ -193,12 +204,12 @@ function Logbook() {
             '第6条和第4条也配上了。晚收到消息，不能算这趟失败。'):
           feedback[pick===null?0:solved?2:1]}
       </div>
-      {solved&&(!counting?<button type="button" className="exp-action" onClick={()=>next(step+1)}>
+      {solved&&(!counting?<button type="button" className="exp-action" data-aim="next" onClick={()=>next(step+1)}>
         {step===0?'下一步 · 同一艘船跑两趟':'下一步 · 两艘船一起报信'}
-      </button>:received<6?<button type="button" className="exp-action" onClick={()=>receive(received+1)}>接收第{received+1}条消息</button>:
-        <button type="button" className="exp-choice" onClick={()=>receive(4)}>回到只收到前四条时</button>)}
+      </button>:received<6?<button type="button" className="exp-action" data-aim="receive" onClick={()=>receive(received+1)}>接收第{received+1}条消息</button>:
+        <button type="button" className="exp-choice" data-aim="rewind" onClick={()=>receive(4)}>回到只收到前四条时</button>)}
     </div>
-    <LabMark id="j2" checks={[step===0&&solved,step===1&&solved,counting&&solved]}/>
+    {mark}
   </Bench>;
 }
 
@@ -217,12 +228,14 @@ function Learn() {
   const updates = runs.filter(Boolean).length;
   const value = 1 - 0.5 ** updates;
   const last = runs[runs.length - 1];
+  const {coach,mark}=useCoaching('j3',[runs.includes(false), updates > 0],{enabled,runs,updates,value},journeyGuide);
   return <Bench hint="每次到岸得 1 分。先划一次，再勾选更新，看看估计能得几分。"
     onReset={() => {setEnabled(false); setRuns([]);}}>
+    {coach}
     <div className="exp-tools">
-      <label className="exp-tick"><input type="checkbox" checked={enabled}
+      <label className="exp-tick"><input type="checkbox" data-aim="update" checked={enabled}
         onChange={e => setEnabled(e.target.checked)}/>到岸后更新估值</label>
-      <button type="button" className="exp-action" disabled={runs.length === 6}
+      <button type="button" className="exp-action" data-aim="row" disabled={runs.length === 6}
         onClick={() => setRuns([...runs, enabled])}>{runs.length === 6 ? '六趟已完成' : '划到对岸 ＋1'}</button>
     </div>
     <div className="exp-board">
@@ -242,7 +255,7 @@ function Learn() {
       : last ? <>上一趟，划到对岸的估值从 <b>{1 - 0.5 ** (updates - 1)}</b> 向 1 走了一半，变成 <b>{value}</b>。原地停船没有被试过，仍是 0。</>
       : <>这一趟只给总分加了 1，估值仍是 <b>{value}</b>。勾选「到岸后更新估值」再划一次试试。</>}
       {runs.length === 6 && ' 重置后可以换一种次序试试。'}</Note>
-    <LabMark id="j3" checks={[runs.includes(false), updates > 0]}/>
+    {mark}
   </Bench>;
 }
 
@@ -252,8 +265,10 @@ function Bridge() {
   const [discount, setDiscount] = useState(9);
   const target = discount / 20;
   const estimate = discount / 40;
+  const {coach,mark}=useCoaching('j4',[step === 3 && discount !== 9],{step,discount,target,estimate},journeyGuide);
   return <Bench hint="点按钮划三桨。第二次到桥时，再拖动滑块试试。"
     onReset={() => {setStep(0); setDiscount(9);}}>
+    {coach}
     <River bridge position={['dock', 'bridge', 'bank', 'second-bridge'][step]}/>
     <div className="exp-banks">
       <span>渡口到桥 <b>{step === 3 ? estimate : 0}</b></span>
@@ -263,10 +278,10 @@ function Bridge() {
     <div className="exp-tools">
       <label className="exp-slider">
         <span>未来收益计入 <b>{discount * 10}%</b></span>
-        <input type="range" min="0" max="10" value={discount} aria-valuetext={discount * 10 + '%'}
+        <input type="range" data-aim="discount" min="0" max="10" value={discount} aria-valuetext={discount * 10 + '%'}
           onChange={e => setDiscount(Number(e.target.value))}/>
       </label>
-      <button type="button" className="exp-action" onClick={() => setStep((step + 1) % 4)}>
+      <button type="button" className="exp-action" data-aim="bridge" onClick={() => setStep((step + 1) % 4)}>
         {['第一趟 · 到桥', '第一趟 · 到岸', '第二趟 · 再到桥', '回到渡口'][step]}
       </button>
     </div>
@@ -276,7 +291,7 @@ function Bridge() {
       '到岸得 1 分，这一趟结束。第二步的估值从 0 向 1 走一半，变成 0.5。第一步还没有再次更新。',
       <>第二次到桥。<br/>先算目标，眼前得分 ＋ 打折后的桥上估值。<br/>0 ＋ {discount / 10} × 0.5 ＝ <b>{target}</b>。<br/>再改估值，从 0 往目标走一半。<br/>{target} ÷ 2 ＝ <b>{estimate}</b>。试试把滑块拖到 100%。</>,
     ][step]}</Note>
-    <LabMark id="j4" checks={[step === 3 && discount !== 9]}/>
+    {mark}
   </Bench>;
 }
 
@@ -296,8 +311,10 @@ function Grading() {
   const sum = valid.reduce((a, b) => a + b, 0);
   const mean = sum / valid.length;
   const gap = 1 - mean;
+  const {coach,mark}=useCoaching('j5',[mode === 1, mode === 4],{mode,mean,gap},journeyGuide);
   return <Bench hint="A、B、C、D 是四份答卷。只改 B 的处理方式，看看 A 比平均分高多少。"
     onReset={() => setMode(0)}>
+    {coach}
     <div className="exp-papers">
       {papers.map((n, i) => <div key={i} className={'exp-paper' + (i === 1 ? ' exp-rust' : '')}>
         <span>{'ABCD'[i]} 卷</span>
@@ -305,13 +322,13 @@ function Grading() {
         <small>{i === 1 ? stamp : '原分'}</small>
       </div>)}
     </div>
-    <Options label="B 卷的处理规则" items={grading.map(rule => rule.label)} value={mode} onChange={setMode}/>
+    <Options aim="rule" label="B 卷的处理规则" items={grading.map(rule => rule.label)} value={mode} onChange={setMode}/>
     <div className="exp-board">
       <Meter label={'平均分 ' + sum + ' ÷ ' + valid.length} value={mean} display={score === null ? '1/3' : mean}/>
       <Meter label="A 减平均分" value={gap} display={score === null ? '2/3' : gap}/>
     </div>
     <Note><b>{grading[mode].label}</b>　{note}</Note>
-    <LabMark id="j5" checks={[mode === 1, mode === 4]}/>
+    {mark}
   </Bench>;
 }
 
@@ -328,8 +345,10 @@ function Evaluation() {
   const [failures, setFailures] = useState(20);
   const known = successes + failures;
   const missing = 100 - known;
+  const {coach,mark}=useCoaching('j6',[missing === 0],{successes,failures,known,missing},journeyGuide);
   return <Bench hint="每格代表一趟船。点下面的按钮，模拟找回 5 条成功或失败的记录。"
     onReset={() => {setSuccesses(60); setFailures(20);}}>
+    {coach}
     <div className="exp-counts">
       <div className="exp-hundred" aria-hidden="true">
         {Array.from({length: 100}, (_, i) => (
@@ -342,7 +361,7 @@ function Evaluation() {
         <span><i className="exp-lost"/>未判定 {missing}</span>
       </div>
     </div>
-    <div className="exp-options">
+    <div className="exp-options" data-aim="recover">
       <button type="button" className="exp-choice" disabled={!missing} onClick={() => setSuccesses(successes + 5)}>补回 5 条成功</button>
       <button type="button" className="exp-choice" disabled={!missing} onClick={() => setFailures(failures + 5)}>补回 5 条失败</button>
     </div>
@@ -355,7 +374,7 @@ function Evaluation() {
       ? <>还有 {missing} 趟没消息。假设它们全部失败或全部成功，最终成功率就会在 <b>{successes}% 到 {successes + missing}%</b> 之间。</>
       : <>100 趟都有了结果，覆盖率达到 100%。不管用哪一行算成功率，结果都是 <b>{successes}%</b>。重置后换种组合，看看最初的 75% 能变成多少。</>}
     </Note>
-    <LabMark id="j6" checks={[missing === 0]}/>
+    {mark}
   </Bench>;
 }
 

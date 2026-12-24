@@ -38,7 +38,10 @@ for(const station of stations)register('engineer',station.id,'know');
 for(const stage of projectStages)register('project',stage.id,'know');
 for(const unit of syllabus)for(const n of unit.modules)register('modules','m'+n,'know');
 export const validModuleId=id=>typeof id==='string'&&slots.has('modules.'+id);
-for(const lab of labCatalog)register('labs',lab.id,'lab');
+for(const lab of labCatalog){
+  register('labs',lab.id,'lab');
+  register('recaps',lab.id,'know');
+}
 for(const region of regions){
   register('letters',region.id,'know');
   for(let level=1;level<=3;level++)register('drills',region.id+'.'+level,'know');
@@ -139,7 +142,7 @@ export function resetClock(clock,scope,day=localDay()){
   if(scope==='journal')return readClock();
   const state=readClock(clock);
   if(scope!=='journey'&&scope!=='world')return state;
-  const matches=key=>scope==='journey'?/^(quizzes|labs)\.j[1-6](\.|$)/.test(key):slots.get(key)==='battle'||key.startsWith('trials.');
+  const matches=key=>scope==='journey'?/^(quizzes|labs|recaps)\.j[1-6](\.|$)/.test(key):slots.get(key)==='battle'||key.startsWith('trials.');
   for(const key of Object.keys(state.reviews))if(matches(key))delete state.reviews[key];
   const today=state.days.find(row=>row.day===day);
   if(today){

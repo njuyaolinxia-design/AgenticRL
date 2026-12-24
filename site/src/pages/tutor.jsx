@@ -8,6 +8,8 @@ import {useCurriculum} from '../academy/useCurriculum';
 import {useToday} from '../academy/useToday';
 import {Icon} from '../academy/common';
 import {advise,itinerary} from '../academy/tutor/advisor';
+import {labCatalog} from '../academy/labCatalog';
+import {labLink} from '../academy/coach/model';
 import {coachLink} from '../academy/tutor/catalog';
 import Dialogue from '../academy/tutor/Dialogue';
 import '../academy/tutor/Tutor.css';
@@ -15,6 +17,7 @@ import '../academy/tutor/Tutor.css';
 function Path({plan,minutes,setMinutes}){
   const {row,errors,recall,why,today,training}=plan;
   const tasks=itinerary(plan,minutes);
+  const lab=labCatalog.find(t=>t.id===plan.focus?.lab)||row.exercise;
   return <aside className="yt-plan" id="plan" aria-label="个性化修炼安排">
     <div className="yt-between"><h2>师父的安排</h2><Link to="/progress/#training">今日 {today.count}/3 →</Link></div>
     <div className="yt-switch" role="group" aria-label="今天想练多久">{[5,15,30].map(m=>
@@ -27,6 +30,8 @@ function Path({plan,minutes,setMinutes}){
     <div className="yt-next">
       <b>{row.region.place} · 剧情 {row.done}/5 步</b>
       <progress value={row.done} max="5" aria-label="本章进度"/>
+      <Link to={labLink(lab.id)}>师父带练 · {lab.title} →</Link>
+      <Link to="/coach/">全部 17 项实验 →</Link>
       <Link to={row.chapter}>八境来信 · {row.name} →</Link>
     </div>
     <div className="yt-counts">

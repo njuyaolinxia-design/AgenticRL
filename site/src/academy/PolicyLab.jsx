@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import LabMark from './LabMark';
+import {useCoaching} from './coach/useCoaching';
+import {systemsGuide} from './coach/systems';
 import {binaryPolicy} from './simulate';
 import {Options,slider} from './StudyTools';
 
@@ -14,9 +15,12 @@ export default function PolicyLab(){
   const [choice,set]=useState(0);
   const [correct,wrong,,why]=rules[choice];
   const {p,expected}=binaryPolicy({updates,correct,wrong});
+  const {coach,mark}=useCoaching('s2',[choice===0 && updates===10, choice===2 && updates===10],
+    {choice,updates,p,expected},systemsGuide);
   return <section className="lab-block learn-block">
     <div className="learn-heading"><h2>实验 · 判卷人把对错颠倒了</h2>
       <button className="arl-link" onClick={()=>{set(0);setN(1);}}>重置实验</button></div>
+    {coach}
     <p>把问题缩小到只需选一次。算式 6 + 1，程序只能回答 7 或 9，开始时各有一半机会。这里的策略就是这两个概率。训练想提高的是判卷人给出的平均分。</p>
     <p>先按对错打分，把更新次数调到 10。记住平均分，再把判卷人换成「对错颠倒」。平均分相同，答对的机会也相同吗？</p>
     <Options label="打分规则" value={choice} set={set} values={rules.map((r,i)=>[i,r[2]])}/>
@@ -27,7 +31,7 @@ export default function PolicyLab(){
       <div className="queue-key"><span>答 7（对）{percent(p)}</span><span>答 9（错）{percent(1-p)}</span></div>
       {updates?why:'还没更新。换判卷人，能改变平均分，却改变不了初始的五五开。'}
     </div>
-    <LabMark id="s2" checks={[choice===0 && updates===10, choice===2 && updates===10]}/>
+    {mark}
     <details className="code-lab">
       <summary>多走一步 · 头一次更新，为什么是 56.2%？</summary>
       <p>先选「按对错打分」。用一个数 z 表示偏好，越大越偏向 7。用函数 p = 1 ÷ (1 + exp(−z)) 把它变成概率。exp 是指数函数，z 为 0 时，p 正好是 0.5。</p>

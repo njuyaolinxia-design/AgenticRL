@@ -13,6 +13,7 @@ import {advanced,advancedPath,forModule} from './src/academy/tracks.js';
 import {missions} from './src/academy/missions.js';
 import {roof,modelGB,kvMiB} from './src/academy/budget.js';
 import {domains} from './src/academy/domains.js';
+import {labCatalog} from './src/academy/labCatalog.js';
 import {lessons} from './src/academy/lessons.js';
 import {basics} from './src/academy/basics.js';
 import {reliability} from './src/academy/reliability.js';
@@ -415,6 +416,12 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+const coachShelf=checkPage('coach/',['师父带练','小船入门','系统实战','工程进阶','给点提示']);
+for(const lab of labCatalog){
+  const page=lab.path.slice(1).split('#')[0];
+  assert(coachShelf.includes('href="'+base.pathname+page+'?coach=1#lab"'),lab.id+' missing from coach shelf');
+  assert(read(page+'index.html').includes('data-coach="'+lab.id+'"'),lab.id+' missing lab guide');
+}
 checkPage('tutor/',['砚舟答疑','师父的安排','清空对话','换一境请教','课程答疑中']);
 for(const path of ['','story/','progress/']){
   const main=read(path+'index.html').split('<main')[1].split('</main>')[0];

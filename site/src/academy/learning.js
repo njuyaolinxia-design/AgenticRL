@@ -1,3 +1,4 @@
+import {isLab,helpLevel} from './coach/model.js';
 import {courseById} from './tutor/catalog.js';
 import {chapterById} from './story/route.js';
 import {orderById} from './growth/route.js';
@@ -10,9 +11,9 @@ import {logStudy,readClock,resetClock,validModuleId} from './studyClock.js';
 // page visit, a lantern or a replayable world star. The engineering route also keeps bounded feedback and the last successful result.
 export const learningKey='arl.learning.v1';
 const evidenceIds=['python','math','memory','receipts','paircpu',...missions.map(m=>m.id)];
-const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules'],['stage','project'],['station','engineer'],['case','challenge'],['order','orders'],['letter','letters'],['drill','drills']]);
+const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules'],['stage','project'],['station','engineer'],['case','challenge'],['order','orders'],['letter','letters'],['drill','drills'],['recap','recaps']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
-const validAttempt=(group,id)=>group==='drills'?!!courseById(id):group==='letters'?!!chapterById(id):group==='orders'?!!orderById(id):group==='challenge'?!!ticketById(id):group==='engineer'?!!stationById(id):group==='project'?projectStages.some(s=>s.id===id):group==='modules'?validModuleId(id):validId(id);
+const validAttempt=(group,id)=>group==='recaps'?isLab(id):group==='drills'?!!courseById(id):group==='letters'?!!chapterById(id):group==='orders'?!!orderById(id):group==='challenge'?!!ticketById(id):group==='engineer'?!!stationById(id):group==='project'?projectStages.some(s=>s.id===id):group==='modules'?validModuleId(id):validId(id);
 const listeners=new Set();
 let memory='', temporary=false;
 export const serverLearning=()=>'';
@@ -39,13 +40,13 @@ export function subscribeLearning(fn){
 // Store only a short label from the evaluator. Never persist imported logs.
 const note=value=>typeof value==='string'?value.replace(/[\u0000-\u001f<>\u2028\u2029]/g,' ').trim().slice(0,160):'';
 export function parseLearning(raw){
-  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},project:{},engineer:{},challenge:{},orders:{},letters:{},drills:{},labs:{},evidence:{},latest:null,clock:readClock()};
+  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},project:{},engineer:{},challenge:{},orders:{},letters:{},drills:{},recaps:{},coaching:{},labs:{},evidence:{},latest:null,clock:readClock()};
   let value;
   try{value=raw&&JSON.parse(raw);}catch{return state;}
   if(!value||typeof value!=='object')return state;
   for(const group of groups.values()){
     for(const [id,item] of Object.entries(value[group]||{})){
-      if(!validAttempt(group,id)||!item)continue;
+      if(!validAttempt(group,id)||!item||(group==='recaps'&&value.labs?.[id]!==true))continue;
       const {attempts,correct,first,last}=item;
       if(!Number.isSafeInteger(attempts)||attempts<1||!Number.isSafeInteger(correct)||
         typeof first!=='boolean'||typeof last!=='boolean'||(attempts===1&&first!==last))continue;
@@ -54,7 +55,7 @@ export function parseLearning(raw){
       const record={attempts,correct,first,last};
       if(!last&&hasChoice(group,item.choice))record.choice=item.choice;
       if(group==='drills'&&validVariant(item.seed))record.seed=item.seed;
-      if(group==='drills'||group==='engineer'||group==='challenge'||group==='orders'||group==='letters'){
+      if(group==='recaps'||group==='drills'||group==='engineer'||group==='challenge'||group==='orders'||group==='letters'){
         if(group==='letters'&&validVariant(item.variant)&&item.variant<3)record.variant=item.variant;
         if(group==='challenge'){
           record.solo=correct>0&&item.solo===true;
@@ -68,6 +69,9 @@ export function parseLearning(raw){
     }
   }
   for(const [id,done] of Object.entries(value.labs||{}))if(validId(id)&&done===true)state.labs[id]=true;
+  for(const [id,row] of Object.entries(value.coaching||{})){
+    if(isLab(id)&&state.labs[id]&&helpLevel(row?.hint))state.coaching[id]={hint:row.hint};
+  }
   for(const id of evidenceIds)if(value.evidence?.[id]===true)state.evidence[id]=true;
   state.clock=readClock(value.clock);
   const {group,id}=value.latest||{};
@@ -104,12 +108,13 @@ export function recordAttempt(kind,id,ok,variant){
   const group=groups.get(kind);
   if(!group||!validAttempt(group,id)||typeof ok!=='boolean')return;
   const state=parseLearning(readLearning());
+  if(group==='recaps'&&!state.labs[id])return;
   const old=state[group][id];
   state[group][id]={attempts:(old?.attempts||0)+1,correct:(old?.correct||0)+Number(ok),first:old?.first??ok,last:ok};
   if(!ok&&hasChoice(group,variant?.choice))state[group][id].choice=variant.choice;
   if(kind==='drill'&&validVariant(variant?.seed))state[group][id].seed=variant.seed;
-  if(kind==='station'||kind==='order'||kind==='letter'||kind==='drill'){
-    const result=note(kind==='letter'||kind==='drill'?variant?.message:variant);
+  if(kind==='station'||kind==='order'||kind==='letter'||kind==='recap'||kind==='drill'){
+    const result=note(kind==='letter'||kind==='recap'||kind==='drill'?variant?.message:variant);
     if(kind==='letter'&&validVariant(variant?.index)&&variant.index<3)state[group][id].variant=variant.index;
     const proof=ok?result:old?.proof;
     if(proof)state[group][id].proof=proof;
@@ -130,12 +135,14 @@ export function recordAttempt(kind,id,ok,variant){
   state.clock=logStudy(state.clock,group,id,ok);
   commit(state);
 }
-export function recordLab(id){
+export function recordLab(id,hint){
   if(!validId(id))return;
   const state=parseLearning(readLearning());
   const previous=state.clock;
   state.clock=logStudy(previous,'labs',id,true);
-  if(state.labs[id]&&JSON.stringify(previous)===JSON.stringify(state.clock))return;
+  const update=isLab(id)&&helpLevel(hint)&&state.coaching[id]?.hint!==hint;
+  if(update)state.coaching[id]={hint};
+  if(!update&&state.labs[id]&&JSON.stringify(previous)===JSON.stringify(state.clock))return;
   state.labs[id]=true;
   state.latest={group:'labs',id};
   commit(state);
@@ -154,7 +161,11 @@ export function resetLearning(scope){
   const state=parseLearning(readLearning());
   if(scope==='journey'){
     for(const id of Object.keys(state.quizzes))if(/^j[1-6]\./.test(id))delete state.quizzes[id];
-    for(const id of Object.keys(state.labs))if(/^j[1-6]$/.test(id))delete state.labs[id];
+    for(const id of Object.keys(state.labs))if(/^j[1-6]$/.test(id)){
+      delete state.labs[id];
+      delete state.recaps[id];
+      delete state.coaching[id];
+    }
   }else if(scope==='world'){state.battles={};state.trials={};}
   else if(scope==='journal'){
     try{
