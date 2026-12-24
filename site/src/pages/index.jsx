@@ -21,15 +21,19 @@ import Panorama from '../academy/Panorama';
 
 function HomeStory(){
   const {saved,world}=useCurriculum();
-  return <div className="arl-wrap"><StoryBand {...{saved,world}}/></div>;
+  return <div className="arl-wrap sn-home"><StoryBand {...{saved,world}}/>
+    <Link className="sn-tutor" to="/tutor/"><Icon name="book" size={21}/>
+      <span><b>智能师父 · 砚舟答疑</b><small>问概念、拆错题、练一题</small></span><Icon name="arrow" size={17}/>
+    </Link>
+  </div>;
 }
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters].filter(Boolean).flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills].filter(Boolean).flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>

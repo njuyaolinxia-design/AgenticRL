@@ -146,7 +146,7 @@ export function ModuleTest({id,record,visit,area,path,checks}){
   function choose(i){
     if(chosen)return;
     set(i);
-    recordAttempt('module','m'+id,q.correct===i);
+    recordAttempt('module','m'+id,q.correct===i,{choice:i});
   }
   return <section id={'test'+id} className="sm-test" aria-label={concept(id).title+'自测'}>
     <div className="sm-between"><b>换个场景试一题</b>
@@ -159,6 +159,7 @@ export function ModuleTest({id,record,visit,area,path,checks}){
     {chosen&&<div className="sm-result" data-ok={correct} role="status">
       <strong>{correct?'答对了':'再想一步'}</strong>　{q.feedback[answer]}
       <StudyResult item={'modules.m'+id}/>
+      {!correct&&<Link className="arl-link" to={'/tutor/?focus=modules.m'+id}>请师父拆解错题 →</Link>}
       <div className="sm-between">
         <button className="arl-link" onClick={()=>set(null)}><Icon name="refresh" size={16}/>再试一次</button>
         {!correct?<a className="arl-link" href={'#m'+id} onClick={()=>visit(id)}>回看知识点</a>:

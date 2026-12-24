@@ -42,7 +42,7 @@ function Test({id,next,start,close,temporary}){
   function answer(i){
     if(answered)return;
     pick(i);
-    recordAttempt('term',id,i===q.correct);
+    recordAttempt('term',id,i===q.correct,{choice:i});
   }
   return <Dialog title={t.label+'小测'} onClose={close}>
     <div className="lex-test">
@@ -62,6 +62,7 @@ function Test({id,next,start,close,temporary}){
           :next?<button type="button" className="arl-btn" onClick={()=>start(next)}>下一词 · {glossary[next].label}</button>
           :<button type="button" className="arl-btn" onClick={close}>回到词典</button>}
         <Link to="/progress/">修炼手记 <Icon name="arrow" size={16}/></Link>
+        {!ok&&<Link to={'/tutor/?focus=terms.'+id}>问问师父 →</Link>}
         {!ok&&<Link to={t.path}>{t.lesson} <Icon name="arrow" size={16}/></Link>}
       </div>}
       {temporary&&<small>浏览器无法保存本地记录，刷新后本次答题记录可能丢失。</small>}

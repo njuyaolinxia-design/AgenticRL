@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {checkProgress} from './check-progress.mjs';
 import {moduleQuiz} from './src/academy/moduleQuiz.js';
 import {checkChallenge} from './check-challenge-ui.mjs';
+import {checkTutor} from './check-tutor-ui.mjs';
 import {checkStory} from './check-story-ui.mjs';
 import {checkGrowth} from './check-growth-ui.mjs';
 import {checkWelcome} from './check-welcome.mjs';
@@ -266,6 +267,7 @@ await checkEngineer(withPage,site);
 await checkWelcome(withPage,site);
 await checkGrowth(withPage);
 await checkStory(withPage,site);
+await checkTutor(withPage,site);
 await checkChallenge(withPage,site);
 await checkTickets(withPage);
 for (const page of pages) {

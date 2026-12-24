@@ -71,7 +71,7 @@ function Quiz({lesson:l}){
  }
  function answer(n){
    if(passed||n===selected)return;
-   recordAttempt('quiz',key,n===q.correct);
+   recordAttempt('quiz',key,n===q.correct,{choice:n});
    setStep(i);select(n);
    if(i===1&&n===q.correct)setReview(saved===2);
    if(n===q.correct) earn(l.id,i+1);
@@ -93,6 +93,7 @@ function Quiz({lesson:l}){
    <div role="status" aria-live="polite">{picked&&<div className={'quiz-result '+(passed?'right':'wrong')}>
      <strong>{passed?'答对了！':'再想一想。'}</strong>{q.choices[selected].reason}{!passed&&' 换个选项试试。'}
      {finish&&<span className="sr-only">{message} 已点亮 {count} 盏灯。</span>}</div>}</div>
+   {picked&&!passed&&<Link className="arl-link" to={'/tutor/?focus=quizzes.'+key}>请师父拆解这道题 <Icon name="arrow" size={16}/></Link>}
    {passed&&!finish&&<button className="arl-btn" onClick={()=>start(1)}>下一题<Icon name="arrow"/></button>}
    {finish&&<section className="quiz-earned" data-outcome={outcome} aria-labelledby="light-heading">
      <span className="arl-stamp earned">{l.scene}印</span>

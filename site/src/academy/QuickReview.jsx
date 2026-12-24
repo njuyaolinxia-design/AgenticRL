@@ -40,7 +40,7 @@ export default function QuickReview({due}){
   function answer(i){
     if(round.pick!==null)return;
     const ok=i===row.q.correct;
-    recordAttempt({terms:'term',quizzes:'quiz',modules:'module'}[row.task.group],row.task.id,ok);
+    recordAttempt({terms:'term',quizzes:'quiz',modules:'module'}[row.task.group],row.task.id,ok,{choice:i});
     setRound({...round,pick:i,correct:round.correct+Number(ok)});
   }
   const picked=row&&round.pick!==null;

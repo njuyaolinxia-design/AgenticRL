@@ -38,6 +38,7 @@ function Advice({stage,chapter,help,onStart}){
   return <aside className="sn-advice" data-mentor={row.id} data-goal={stage} data-action={!!(start||complete)&&!help}>
     <div><b>砚舟师父 · 第{numerals[row.number]}章</b><span>{message}</span></div>
     <div className="sn-links">
+      <Link to={'/tutor/?realm='+row.id}>问师父</Link>
       {(follow||start)&&!help&&<Link to={row.chapter}>回看本章</Link>}
       {start?<button className="sn-follow" type="button" onClick={onStart}>迎战{row.region.spirit}<Icon name="arrow" size={15}/></button>:
       <Link className="sn-follow" to={follow&&!help?next.path:row.chapter}>

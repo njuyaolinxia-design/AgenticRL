@@ -57,9 +57,12 @@ function Encounter({row,plan,script}){
       <div className="st-talk">
         <b>砚舟师父</b>
         <p aria-live="polite">{asking?script.answer:done?close:next.retry?next.detail:row.started?script[next.key]:script.voice}</p>
+        <div className="st-chat">
         <button type="button" className="st-ask" aria-expanded={asking} onClick={()=>ask(!asking)}>
           <Icon name={asking?'back':'book'} size={16}/>{asking?'回到师父的嘱托':script.ask}
         </button>
+        <Link to={'/tutor/?realm='+region.id}>向师父提问 →</Link>
+        </div>
       </div>
     </article>
     <div className="st-target" aria-label="当前任务">
@@ -125,6 +128,7 @@ function Mail({row,world,script,plan}){
     <Reply id={id} variant={start} equipped={world.equipped} onResult={submit} onRestart={()=>set(null)}/>
     {feedback&&<div className="st-mail-end">
       <StudyResult item={'letters.'+id}/>
+      {!feedback.ok&&<Link to={'/tutor/?focus=letters.'+id}>听师父讲这封回信 →</Link>}
       {feedback.ok&&ready&&row.next?.key==='trial'&&<p className="st-note">考前提醒　{primers[id][0]}</p>}
       {feedback.ok&&row.complete&&!row.retry&&(id!=='peak'||plan.complete)&&<p className="st-note">砚舟师父　{script.close}</p>}
       {feedback.ok?<Next {...{row,plan}}/>:<Link to={row.steps[0].path} className="arl-link">跟师父重做实验 →</Link>}

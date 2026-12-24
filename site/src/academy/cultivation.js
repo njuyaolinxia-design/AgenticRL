@@ -34,7 +34,7 @@ function trialsFor(saved,world,data){
 
 export function cultivation(data,saved,world,day){
   const today=dailyStatus(saved.clock,day);
-  const byKey=new Map([...data.all,...data.byGroup.modules,...data.byGroup.project,...data.byGroup.engineer,...data.byGroup.challenge,...data.byGroup.orders,...data.byGroup.letters].map(t=>[keyOf(t),t]));
+  const byKey=new Map([...data.all,...data.byGroup.modules,...data.byGroup.project,...data.byGroup.engineer,...data.byGroup.challenge,...data.byGroup.orders,...data.byGroup.letters,...data.byGroup.drills].map(t=>[keyOf(t),t]));
   const {exams,errors,corrected}=trialsFor(saved,world,data);
   const goal=nextRank(world.passed.length,world.floor);
   for(const exam of [...exams,...errors,...corrected])byKey.set(keyOf(exam),exam);
@@ -59,9 +59,9 @@ export function cultivation(data,saved,world,day){
   if(weak.length){
     const t=weak[0];
     next={...t,action:t.group==='trials'?t.action:'再练一次',
-      reason:'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',battles:'一招',trials:'道考题'}[t.group])+
+      reason:'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',battles:'一招',trials:'道考题'}[t.group])+
         '答错过 '+(t.record.attempts-t.record.correct)+' 次。'+(t.prompt||t.hint)};
-  }else if(saved.latest?.group==='letters'&&data.next.action==='继续师徒剧情'&&!due.length){
+  }else if(['继续师徒剧情','回到本章'].includes(data.next.action)&&!due.length){
     next=data.next;
   }else if(saved.latest?.group==='orders'&&data.byGroup.orders.some(t=>!t.done&&!t.locked)&&!due.length){
     next=data.next;

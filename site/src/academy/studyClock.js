@@ -41,6 +41,7 @@ export const validModuleId=id=>typeof id==='string'&&slots.has('modules.'+id);
 for(const lab of labCatalog)register('labs',lab.id,'lab');
 for(const region of regions){
   register('letters',region.id,'know');
+  for(let level=1;level<=3;level++)register('drills',region.id+'.'+level,'know');
   region.moves.forEach((_,i)=>register('battles',region.id+'.'+i,'battle'));
   register('trials',region.id,'battle');
   // Only failed exam items join the queue. They never count as a battle by themselves.

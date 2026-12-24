@@ -415,6 +415,12 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+checkPage('tutor/',['砚舟答疑','师父的安排','清空对话','换一境请教','课程答疑中']);
+for(const path of ['','story/','progress/']){
+  const main=read(path+'index.html').split('<main')[1].split('</main>')[0];
+  assert(main.includes(base.pathname+'tutor/'),path+' missing tutor link');
+}
+assert(read('tutor/worker.js')===readFileSync('static/tutor/worker.js','utf8'));
 checkPage('story/',['八境来信','砚舟师父','雨打散了答卷','工坊钥匙']);
 for(const path of ['','growth/','progress/','world/','map/']){
   const main=read(path+'index.html').split('<main')[1].split('</main>')[0];

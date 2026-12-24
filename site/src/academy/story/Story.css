@@ -143,3 +143,5 @@
  .st-kicker{font-size:12px}
  .st-tool{gap:0}
 }
+.st-chat{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap}
+.st-chat>a{display:inline-flex;min-height:44px;align-items:center;color:#9e3925;font-weight:600;font-size:15px}

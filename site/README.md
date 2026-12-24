@@ -16,6 +16,17 @@
 
 启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
+## 智能师父与个性化练习
+
+`/tutor/` 根据手记中的未订正项目、到期复习与剧情进度选一件事先做。`?realm=lake` 切换到明镜湖，`?focus=quizzes.j1.0` 带入一道错题，`?exercise=lake.2` 重做二阶随堂练。师父给出 5、15、30 分钟三种练习量，实际用时因人而异。
+
+- `src/academy/tutor/answers.js` 从站内课程中匹配主题、例子和追问。`arithmetic.js` 对格式明确的均值、吞吐、版本差、估值更新和分页问题按输入算数。
+- `drills.js` 按境地、难度和种子生成可复现的题目。首次通过可计入当日「知」。复习走原来的 1、3、7、14、30 天队列，随堂题不发法宝和道印。
+- `arl.learning.v1` 只记录答题证据。术语、课程和地图选择题会保留上次错选的序号，订正后移除。对话保留在本页内存中。切换页面后，师父重新读取手记。
+- 本机模型只在明确同意后启用。第一次需要联网下载，模型在独立工作线程运行，可停止。生成内容只作补充，不能修改计划或成绩。依赖、版本、缓存与访问范围见 [本机模型说明](static/tutor/SOURCES.md)。
+
+`npm run check:tutor` 检查推荐、复习、动态题、检索与模型通信。构建后的 `npm run check` 还验证真实页面和手记重做。持续集成使用模拟工作线程，不下载大模型。
+
 ## 师徒同行与八境来信
 
 从 `/story/` 进入砚舟师父的主线。`?chapter=ferry` 可直达问津渡。故事页在任务链接上带 `mentor` 参数，完成后显示本章下一步。从普通课程进入，保留原来的学习路线。

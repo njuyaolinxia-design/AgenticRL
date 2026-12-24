@@ -199,3 +199,5 @@
   .jr-story>div:last-child{column-gap:4px}
   .jr-story>div :is(a,button){gap:4px}
 }
+.jr-tutor p{margin:10px 0 12px;line-height:1.7;color:var(--muted);font-size:15px;text-wrap:pretty}
+.jr-tasks li>a.jr-ask{display:inline-flex;min-height:44px;padding-block:4px;color:var(--jade);font-size:14px}

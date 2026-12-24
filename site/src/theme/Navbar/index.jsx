@@ -9,6 +9,7 @@ import './navigation.css';
 const sections=[
   {id:'nav-learn', label:'学习路径', links:[
     {to:'/?guide=1', label:'新手指南', hint:'第一次来，先试三个小任务', icon:'book'},
+    {to:'/tutor/', label:'智能师父 · 砚舟答疑', hint:'问概念、查错题、安排今天的练习', icon:'book'},
     {to:'/story/', label:'师徒同行 · 八境来信', hint:'从问津渡开始，一路学到接手工坊', icon:'book'},
     {to:'/journey/', label:'入门六关', hint:'零基础，跟着小船学原理', icon:'compass', related:['/crossing/','/docs/start/']},
     {to:'/world/', label:'山河问道 · 八境历练', hint:'御剑闯关，检验所学', icon:'map'},
