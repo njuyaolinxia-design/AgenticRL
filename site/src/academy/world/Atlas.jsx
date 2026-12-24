@@ -161,6 +161,7 @@ function Study({region,item,curriculum,start}) {
     <ProjectLink realm={region.id}/>
     <EngineerLink realm={region.id}/>
     <ChallengeLink realm={region.id}/>
+    <Link className="arl-link" to={'/story/?chapter='+region.id}>师徒同行 · {region.place}来信 <Icon name="arrow" size={15}/></Link>
     {courses.size>0&&<details><summary>更多相关课程与源码</summary>
       <div className="wd-links">
         {Array.from(courses,([path,title])=><Link key={path} to={path}>{title}</Link>)}

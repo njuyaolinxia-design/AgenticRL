@@ -1,0 +1,21 @@
+.yz-mentor{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){
+  .yz-tie,.yz-breeze{transform-origin:109px 47px;animation:yz-wind 3.2s ease-in-out infinite alternate}
+  .yz-breeze{transform-origin:113px 100px;animation-delay:-2.3s}
+  .yz-beard{transform-origin:165px 131px;animation:yz-wind 3.8s ease-in-out -1.5s infinite alternate-reverse}
+  .yz-brush{transform-origin:88px 231px;animation:yz-gesture 3.4s ease-in-out infinite alternate}
+  .yz-letter{transform-origin:273px 233px;animation:yz-read 3.8s ease-in-out -1.6s infinite alternate}
+  .yz-mentor[data-mood="think"] .yz-letter{animation-direction:alternate-reverse}
+  .yz-mentor[data-mood="think"] .yz-brush{animation-duration:5.2s}
+  .yz-eyes{transform-origin:165px 96px;animation:yz-blink 5.5s ease-in-out infinite}
+  .yz-sprig{animation:yz-windborne 5.6s ease-in-out infinite}
+}
+@keyframes yz-wind{from{transform:rotate(-2deg)}to{transform:rotate(4deg)}}
+@keyframes yz-gesture{to{transform:rotate(5deg)}}
+@keyframes yz-read{to{transform:rotate(2.6deg)}}
+@keyframes yz-blink{0%,49%,53%,100%{transform:scaleY(1)}51%{transform:scaleY(.07)}}
+@keyframes yz-windborne{
+  from{transform:translate(10px,-7px);opacity:0}
+  30%,70%{opacity:.8}
+  to{transform:translate(-12px,10px);opacity:0}
+}

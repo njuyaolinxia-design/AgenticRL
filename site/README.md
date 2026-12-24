@@ -16,6 +16,14 @@
 
 启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
+## 师徒同行与八境来信
+
+从 `/story/` 进入砚舟师父的主线。`?chapter=ferry` 可直达问津渡。故事页在任务链接上带 `mentor` 参数，完成后显示本章下一步。从普通课程进入，保留原来的学习路线。
+
+每章取一个已有实验、一场八境战斗、一封新回信、一枚道印和一次工程验收。四十步按练习证据计算，师徒对话和访问页面不加分。原有成绩可沿用，八封回信放在 `arl.learning.v1` 的 `letters` 里。首次通过会保留证明，复练答错会回到原题。八章结业后，成长页角色佩上工坊钥匙。随时可从故事页导出 Markdown 行记。
+
+`npm run check:story` 验证新旧存档、奖励、错题复练与二十四组回信练习。`npm run check` 还会在生产构建中测试法宝、回信、手记跳转与考核。
+
 ## 修炼者成长与实战委托
 
 [成长页](https://njuyaolinxia-design.github.io/AgenticRL/growth/)将主线与实战归入六项能力，可回到每份练习查看依据。学员可佩戴八境法宝，辅助核对回执、分配显存和断电恢复。委托验收加入今日「知」和间隔复习，换题重练只更新记录，每单首次完成才增加一件配饰。

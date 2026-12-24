@@ -1,3 +1,4 @@
+import Companion from './story/Companion';
 import StudyResult from './StudyResult';
 import React, {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
@@ -46,6 +47,7 @@ export default function LabMark({id, checks}) {
       {practiced ? temporary ? '刷新后可能丢失，请允许本地存储。' : '今日动手任务已达成。' : steps[pending[0]] + '。'}
     </span>
     {practiced&&<StudyResult/>}
+    <Companion stage="lab" activity={id}/>
     <Link to="/progress/">修炼手记 · 实验 {count}/{labCatalog.length} →</Link>
   </div>;
 }

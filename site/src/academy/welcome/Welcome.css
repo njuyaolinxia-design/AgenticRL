@@ -6,6 +6,7 @@
 .wg-invite b{font-weight:400;color:var(--ink)}
 .wg-invite button,.wg-card header button,.wg-card footer button{min-height:44px;min-width:44px;color:var(--jade);font-size:15px;font-weight:550;justify-content:center}
 .wg-invite [data-guide=open]{gap:6px;padding:0 8px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.wg-invite [data-guide=mentor]{display:flex;align-items:center;min-height:44px;font-weight:650;color:var(--red)}
 .wg-invite [data-guide=skip]{color:var(--muted);font-size:14px}
 .wg-invite button:hover,.wg-card header button:hover,.wg-card footer button:not(.arl-btn):hover{color:var(--red);text-decoration:underline}
 .wg-guide{padding:24px 5%;scroll-margin:0;overflow-wrap:anywhere}
@@ -59,7 +60,7 @@
 @media(max-width:640px){
   .wg-invite{gap:6px;font-size:14px}
   .wg-invite b{display:none}
-  .wg-invite [data-guide=open]::before{content:'三步';margin-right:-6px}
+  .wg-invite [data-guide=open]{padding:0;gap:1px}
   .wg-guide{padding:12px 3%}
   .wg-card header,.wg-card ol,.wg-content{padding-inline:14px}
   .wg-card header{padding-block:2px}

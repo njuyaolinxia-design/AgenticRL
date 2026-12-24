@@ -1,3 +1,5 @@
+import {storyPlan} from '../academy/story/route';
+import Companion, {StoryBand} from '../academy/story/Companion';
 import React,{useState} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -18,18 +20,19 @@ import Skills from '../academy/growth/Skills.jsx';
 import Orders from '../academy/growth/Orders.jsx';
 import '../academy/growth/Growth.css';
 
-function Character({world,done}){
+function Character({world,done,graduated}){
   const rank=ascent(world);
   const seal=byId(world.equipped);
   return <header className="cg-character" id="character">
     <div className="cg-portrait">
-      <Adept level={world.level} equipped={world.equipped} passed={world.passed.length} merits={done}/>
+      <Adept level={world.level} equipped={world.equipped} passed={world.passed.length} merits={done} graduated={graduated}/>
     </div>
     <div className="cg-title">
       <div className="cg-tag"><span>山河问道</span>我的修炼者</div>
       <h1 className="arl-brush">{world.level}<small>八境</small></h1>
       <div className="cg-held" aria-live="polite"><Icon name="seal" size={17}/>{seal?'随身 · '+seal.reward:'尚未佩戴法宝'}</div>
       <a className="cg-worn" href="#orders">{done?awards.slice(0,done).map(name=><span key={name}>{name}</span>):'完成首份委托，获得朱砂剑穗'}</a>
+      {graduated&&<Link className="cg-key" to="/story/#ending"><Icon name="seal" size={17}/>工坊钥匙</Link>}
     </div>
     <div className="cg-path">
       <b>{rank.label}</b>
@@ -122,6 +125,7 @@ function Workshop({world,plan,order}){
         })}</div>
       </div>
       <Orders id={order.id} equipped={equipped} onResult={submit} onRestart={()=>show(null)}/>
+      <Companion stage="work" activity={'orders.'+order.id} help={fresh?.ok===false}/>
       {fresh&&<div className="cg-return" role="status">
         <div>
           {fresh.first&&<strong>获得{awards[plan.done-1]} · 已穿戴</strong>}
@@ -187,7 +191,8 @@ export default function Growth(){
         <a href="#skills">能力 {done}/{total}</a>
       </nav>
       {temporary&&browser&&<p role="alert">浏览器存储不可用，刷新后可能丢失本次记录。</p>}
-      <Character world={world} done={plan.done}/>
+      <Character world={world} done={plan.done} graduated={storyPlan(saved,world).complete}/>
+      <StoryBand {...{saved,world}}/>
       <Relics key={initial?.id||'bag'} {...{world,plan,initial}}/>
       <Board key={browser?'ready':'static'} {...{world,plan}} requested={query.get('order')}/>
       <Skills skills={skills}/>

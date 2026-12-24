@@ -18,6 +18,7 @@
 .cg-title{grid-area:1 / 1;padding:22px 0}
 .cg-tag{font-size:14px;color:#355b50;font-weight:650;letter-spacing:.095em;gap:10px}
 .cg-tag span:after{display:inline-block;vertical-align:middle;content:'';margin-left:10px;background:#aa4d36;width:5px;height:5px;transform:rotate(45deg)}
+.cg-title .cg-key{display:flex;align-items:center;gap:6px;min-height:44px;width:fit-content;color:#963c28;font:650 15px/1.5 var(--serif)}
 .cg-worn span{display:inline-block;margin-right:.8em;white-space:nowrap}
 .cg-title h1{display:flex;align-items:center;color:#1f3830;font-size:clamp(55px,5.8vw,82px);gap:10px;letter-spacing:.075em;margin:20px 0 14px}
 .cg-title h1 small{font:600 15px/1.1 var(--serif);writing-mode:vertical-rl;padding:5px 3px;color:#9e3926;border:2px solid currentColor;border-radius:5px;letter-spacing:.15em;transform:rotate(4deg)}

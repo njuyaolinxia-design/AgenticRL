@@ -1,3 +1,4 @@
+import Companion, {StoryBand} from '../academy/story/Companion';
 import React, {useState, useRef} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -73,14 +74,15 @@ export default function World() {
   const position=useRef(null);
   const travel={view,setView,position,paused:!!overlay};
   const close = ()=>setOverlay('');
+  const mentor=id=>params.get('mentor')===id?'&mentor='+id:'';
   function select(id) {
     close();
-    history.replace({pathname, search:'?realm='+id});
+    history.replace({pathname, search:'?realm='+id+mentor(id)});
   }
   function start(id,replay=false) {
     if(params.get('realm')!==id)history.replace({pathname,search:'?realm='+id});
     visit(id);
-    history.push({pathname, search:'?realm='+id+'&battle=1'+(replay?'&replay=1':''), state:{fromAtlas:true}});
+    history.push({pathname, search:'?realm='+id+'&battle=1'+mentor(id)+(replay?'&replay=1':''), state:{fromAtlas:true}});
   }
   function exit() {
     if(state?.fromAtlas) history.goBack();
@@ -109,6 +111,7 @@ export default function World() {
         <Link to="/growth/"><Icon name="compass" size={16}/>修炼者成长</Link>
         <Link to="/progress/?view=trials#training"><Icon name="seal" size={16}/> 突破考核 {progress.passed.length}/8 <Icon name="arrow" size={15}/></Link>
       </nav>}
+      {!testing&&!playing&&<Companion stage="battle" activity={region.id} onStart={()=>start(region.id)}/>}
       {asked&&!testing&&<p className="wd-lock" role="status">先在{region.place}破完 {region.moves.length} 招，再来挑战突破考核。还差 {region.moves.length-progress.scores[region.id]} 招。</p>}
       {temporary&&<p role="status">无法使用浏览器存储，本次修炼仅在当前页面有效。</p>}
       {overlay==='unavailable'&&<p role="status">当前设备无法开启 3D 行舟，仍可在山河图上挑战八境。</p>}
@@ -116,6 +119,7 @@ export default function World() {
         playing?<Battle key={search} replay={params.get('replay')==='1'} {...{region,progress,requestedMove}}
         advanceReview={requestedMove!==null&&params.get('replay')!=='1'?advanceReview:null} choose={select} exit={exit}/>:
         <Atlas {...{region,curriculum,select,start,clock,setClock,travel}} sail={()=>setOverlay('voyage')}/>}
+      {!playing&&!testing&&!mentor(region.id)&&<StoryBand compact saved={saved} world={progress}/>}
       {!playing&&!testing&&region.id==='peak'&&progress.scores.peak===region.moves.length&&<PeakReport/>}
       {!temporary&&<div className="wd-foot">进度保存在本浏览器。<Link to="/progress/">查看修炼手记 →</Link></div>}
       {overlay==='bag'&&<Bag {...{progress,close}} choose={select} reset={()=>{position.current=null;clearWorld();select('ferry');}}/>}

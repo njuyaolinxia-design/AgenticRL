@@ -243,7 +243,7 @@ function Charm({type,p}){
   </g>;
 }
 
-export default function Adept({level='凡人',equipped='',passed=0,merits=0}){
+export default function Adept({level='凡人',equipped='',passed=0,merits=0,graduated=false}){
   const id='adept'+useId().replace(/[^a-zA-Z0-9_]/g,'');
   const p=Object.fromEntries(['lit','paper','shade','jade','skin','gold','cinnabar','hair','steel'].map(key=>[key,'url(#'+id+key+')']));
   const rank=Math.max(0,ranks.indexOf(level));
@@ -260,6 +260,13 @@ export default function Adept({level='凡人',equipped='',passed=0,merits=0}){
       <Sword p={p} merits={merits}/>
       <Arm p={p} rank={rank}/>
       {merits>=2&&<Pendant/>}
+      {graduated&&<g className="adept-key" stroke="#784823" strokeWidth="1.3">
+        <path d="M188 158Q191 178 211 186" stroke="#982e1f" strokeWidth="2" fill="none"/>
+        <g transform="translate(212 194) rotate(-20)" fill={p.gold}>
+          <path d="M-2.5 6V31H7V27H2.5V23H7V19H2.5V6Z"/>
+          <path fillRule="evenodd" d="M0-10 10 0 0 10-10 0ZM0-4 4 0 0 4-4 0Z"/>
+        </g>
+      </g>}
       <Charm type={equipped} p={p}/>
     </g>
     {rank>=7&&<g className="adept-current" fill={p.gold}>

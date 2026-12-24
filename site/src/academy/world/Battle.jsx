@@ -1,3 +1,4 @@
+import Companion from '../story/Companion';
 import {relicPath} from '../growth/route';
 import StudyResult from '../StudyResult';
 import React, {useState, useEffect, useRef} from 'react';
@@ -73,6 +74,7 @@ function Prize({region, result, next, choose, exit, progress}) {
     </div>
     <p><b>法宝用法</b>　{region.power}</p>
     <p>{region.tool}</p>
+    <Companion stage="battle" activity={region.id}/>
     {region.id==='peak'&&<PeakReport/>}
     {!next&&<p>已集齐八件法宝。想晋级，去参加各境的突破考核。想动手做项目，去问道峰的随行课。</p>}
     <div className="wd-actions">

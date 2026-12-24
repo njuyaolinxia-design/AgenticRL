@@ -188,6 +188,7 @@ export default function Welcome({next,levels}){
     <Icon name="compass" size={19}/>
     <span>第一次来？<b>三步学会选关、做实验、找错题。</b></span>
     <button type="button" data-guide="open" onClick={()=>setMode('guide')}>新手指南<Icon name="arrow" size={16}/></button>
+    <Link to="/story/" data-guide="mentor" onClick={()=>remember('skip')}>跟师父学</Link>
     <button type="button" data-guide="skip" onClick={close}>跳过</button>
   </aside>;
 }

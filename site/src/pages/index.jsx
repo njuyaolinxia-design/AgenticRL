@@ -1,3 +1,4 @@
+import {StoryBand} from '../academy/story/Companion';
 import Welcome from '../academy/welcome/Welcome';
 import {orderPlan} from '../academy/growth/route';
 import ChallengeLink from '../academy/challenge/ChallengeLink';
@@ -18,12 +19,17 @@ import {useLearning} from '../academy/useLearning';
 import {useCurriculum} from '../academy/useCurriculum';
 import Panorama from '../academy/Panorama';
 
+function HomeStory(){
+  const {saved,world}=useCurriculum();
+  return <div className="arl-wrap"><StoryBand {...{saved,world}}/></div>;
+}
+
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders].filter(Boolean).flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters].filter(Boolean).flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
@@ -92,6 +98,7 @@ export default function Home(){
     <main className="arl-home">
       <Welcome next={next} levels={levels}/>
       <Panorama {...{river,levels,next,count,berth,started,recent}}/>
+      <HomeStory/>
       <div className="arl-wrap home-next"><MapLink/><JournalLink/><GrowthLink/></div>
       <Trail {...{levels,next,count}}/>
       <div className="arl-wrap course-paths home-paths">

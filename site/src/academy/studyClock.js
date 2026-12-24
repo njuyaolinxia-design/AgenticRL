@@ -40,6 +40,7 @@ for(const unit of syllabus)for(const n of unit.modules)register('modules','m'+n,
 export const validModuleId=id=>typeof id==='string'&&slots.has('modules.'+id);
 for(const lab of labCatalog)register('labs',lab.id,'lab');
 for(const region of regions){
+  register('letters',region.id,'know');
   region.moves.forEach((_,i)=>register('battles',region.id+'.'+i,'battle'));
   register('trials',region.id,'battle');
   // Only failed exam items join the queue. They never count as a battle by themselves.

@@ -98,6 +98,7 @@ export function StudyMap({area,plan,select}){
       <ProjectLink realm={area.id}/>
       <EngineerLink realm={area.id}/>
       <ChallengeLink realm={area.id}/>
+      <Link className="arl-link" to={'/story/?chapter='+area.id}>师徒同行 · {area.place}来信 <Icon name="arrow" size={15}/></Link>
       <Link className="arl-link" to={relicPath(area.id)}><Icon name="seal" size={16}/>{area.region.reward} · 在实战委托中使用<Icon name="arrow" size={15}/></Link>
       <Readings key={area.id} region={area.region}/>
       <div className="sm-bridge">

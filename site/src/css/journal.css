@@ -189,7 +189,13 @@
  .jr-engineer nav a:last-child{grid-column:1/-1}
 }
 .jr-route.jr-growth nav{grid-template-columns:repeat(3,minmax(0,1fr))}
-.jr-growth>p{font-size:14px;color:var(--muted);margin:0 0 10px;text-wrap:pretty;overflow-wrap:anywhere}
+.jr-story{scroll-margin-top:88px}
+.jr-story>p,.jr-growth>p{font-size:14px;color:var(--muted);margin:0 0 10px;text-wrap:pretty;overflow-wrap:anywhere}
 .jr-route.jr-cases nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .jr-cases>p{font-size:14px;color:var(--muted);margin:0 0 10px;text-wrap:pretty;overflow-wrap:anywhere}
 @media(max-width:560px){.jr-route.jr-cases nav{grid-template-columns:repeat(2,minmax(0,1fr))}.jr-header>div{flex-wrap:wrap}}
+@media(max-width:390px){
+  .jr-story>div span{font-size:13px}
+  .jr-story>div:last-child{column-gap:4px}
+  .jr-story>div :is(a,button){gap:4px}
+}

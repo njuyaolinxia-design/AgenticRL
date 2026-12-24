@@ -415,6 +415,11 @@ for(const s of systems){
   checkPage('systems/'+s.id+'/', ['工程练习',name,'本地运行输出']);
 }
 checkPage('docs/advanced/mismatch/',['22026.5']);
+checkPage('story/',['八境来信','砚舟师父','雨打散了答卷','工坊钥匙']);
+for(const path of ['','growth/','progress/','world/','map/']){
+  const main=read(path+'index.html').split('<main')[1].split('</main>')[0];
+  assert(main.includes(base.pathname+'story/'),path+' missing story link');
+}
 const growthPage=checkPage('growth/',['修炼者成长','朱砂剑穗','随身法宝','实战委托','能力与证据','下载记录']);
 for(const id of ['receipt','capacity','release']){
   assert(growthPage.includes('order='+id+'#orders'),'missing order '+id);

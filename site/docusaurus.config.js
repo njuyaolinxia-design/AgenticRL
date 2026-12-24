@@ -29,7 +29,7 @@ module.exports = {
   themeConfig:{
     colorMode:{defaultMode:'light',respectPrefersColorScheme:false},
     navbar:{title:'Agentic RL',logo:{alt:'',src:'img/mark.svg'},items:[]},
-    footer:{links:[{label:'修炼者成长',to:'/growth/'},{label:'修炼手记',to:'/progress/'},{label:'山河问道 · 八境地图',to:'/world/'},{label:'宗门任务',to:'/missions/'},{label:'verl 综合实战',to:'/projects/verl/'},{label:'工程师路线',to:'/engineer/'},{label:'独立挑战',to:'/challenge/'},{label:'新手指南',to:'/?guide=1'},{label:'零基础预备课',to:'/foundations/'},{label:'工程进阶',to:'/infra/'},{label:'可靠性实验',to:'/docs/labs/verl-reissue/'},{label:'视频与教材',to:'/library/'},{label:'术语词典',to:'/glossary/'},{label:'更新记录',to:'/docs/changes/history/'},{label:'文章订阅',href:'https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml',target:'_blank'},{label:'提交反馈',href:repo+'/issues'},{label:'GitHub',href:repo}],
+    footer:{links:[{label:'师徒同行 · 八境来信',to:'/story/'},{label:'修炼者成长',to:'/growth/'},{label:'修炼手记',to:'/progress/'},{label:'山河问道 · 八境地图',to:'/world/'},{label:'宗门任务',to:'/missions/'},{label:'verl 综合实战',to:'/projects/verl/'},{label:'工程师路线',to:'/engineer/'},{label:'独立挑战',to:'/challenge/'},{label:'新手指南',to:'/?guide=1'},{label:'零基础预备课',to:'/foundations/'},{label:'工程进阶',to:'/infra/'},{label:'可靠性实验',to:'/docs/labs/verl-reissue/'},{label:'视频与教材',to:'/library/'},{label:'术语词典',to:'/glossary/'},{label:'更新记录',to:'/docs/changes/history/'},{label:'文章订阅',href:'https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml',target:'_blank'},{label:'提交反馈',href:repo+'/issues'},{label:'GitHub',href:repo}],
       copyright:'问道书院 · Agentic RL © 2026'},
     prism:{theme:themes.github,darkTheme:themes.nightOwl,additionalLanguages:['bash','python','yaml','powershell','diff']},
     docs:{sidebar:{autoCollapseCategories:false}},

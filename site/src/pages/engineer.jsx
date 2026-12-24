@@ -1,3 +1,4 @@
+import Companion from '../academy/story/Companion';
 import React,{useRef,useState} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -96,12 +97,14 @@ function Station({step,plan}){
       <p>把验证方法带到新系统里。这里换了设备和题目长度，需要重新算容量与时间。</p>
       {plan.rows.slice(0,4).map(s=><p key={s.id}><Link to={s.path+'#task'}>{s.label} · {s.status}</Link>　{s.record?.message||s.record?.proof||s.hint}</p>)}
     </details>}
+    {!submitted&&<Companion stage="work" activity={'engineer.'+id}/>}
     <Lesson onGrade={grade}/>
     {submitted&&<section ref={feedback} tabIndex={-1} className="eng-result" role="status" data-ok={submitted.ok}>
       <h3>{submitted.ok?'上次提交已通过':'这次还差一步'} · {step.label}</h3>
       <p>{submitted.message}</p>
       {submitted.ok&&unlock&&<Link to={unlock.path}>可接取实战委托 · {unlock.title} →</Link>}
       <StudyResult item={'engineer.'+id}/>
+      <Companion stage="work" activity={'engineer.'+id} help={!submitted.ok}/>
       <div className="eng-row">
         {submitted.ok?plan.next?<Link className="eng-submit eng-next" to={plan.next.path+'#task'}>
           {plan.next.retry?'回去订正':'继续'} · {plan.next.label} <Icon name="arrow" size={17}/></Link>:

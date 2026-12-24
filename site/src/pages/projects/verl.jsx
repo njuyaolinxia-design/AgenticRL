@@ -1,3 +1,4 @@
+import Companion from '../../academy/story/Companion';
 import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -27,10 +28,11 @@ const transfers={
 function Milestone({step,plan}){
   const next=plan.next;
   const {record}=step;
-  if(!record)return null;
+  if(!record)return <Companion stage="work" activity={'project.'+step.id}/>;
   return <section className="vp-earned" data-cleared={!!record.last}>
     <div><b>{record.last?'本步已通过':'本步待订正'} · 验收通过 {record.correct} / {record.attempts} 次</b>
       <StudyResult item={'project.'+step.id}/></div>
+    <Companion stage="work" activity={'project.'+step.id} help={!record.last}/>
     <p>{record.last?(plan.complete&&!next?'四步都已通过，报告已备好。':transfers[step.id]):step.hint}</p>
     {record.last?(next?<Link className="arl-btn vp-next" to={next.path+'#workbench'}>
       {next.retry?'回去订正':'继续'} · {next.label}<Icon name="arrow" size={16}/></Link>:
