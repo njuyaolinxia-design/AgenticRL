@@ -1,3 +1,4 @@
+import {isBoat} from './volume/route.js';
 import {isLab,helpLevel} from './coach/model.js';
 import {courseById} from './tutor/catalog.js';
 import {chapterById} from './story/route.js';
@@ -10,10 +11,10 @@ import {logStudy,readClock,resetClock,validModuleId} from './studyClock.js';
 // Each scored activity has one bounded record. Never infer answers from a
 // page visit, a lantern or a replayable world star. The engineering route also keeps bounded feedback and the last successful result.
 export const learningKey='arl.learning.v1';
-const evidenceIds=['python','math','memory','receipts','paircpu',...missions.map(m=>m.id)];
-const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules'],['stage','project'],['station','engineer'],['case','challenge'],['order','orders'],['letter','letters'],['drill','drills'],['recap','recaps'],['handoff','handoffs']]);
+const evidenceIds=['python','math','memory','receipts','paircpu','boatcpu','boatcode',...missions.map(m=>m.id)];
+const groups=new Map([['term','terms'],['quiz','quizzes'],['battle','battles'],['trial','trials'],['module','modules'],['stage','project'],['station','engineer'],['case','challenge'],['order','orders'],['letter','letters'],['drill','drills'],['recap','recaps'],['handoff','handoffs'],['boat','voyages']]);
 const validId=id=>typeof id==='string'&&/^[a-z][a-z0-9]{0,24}(?:\.[0-9])?$/.test(id)&&!Object.hasOwn(Object.prototype,id);
-const validAttempt=(group,id)=>group==='handoffs'?id===handoffTask.id:group==='recaps'?isLab(id):group==='drills'?!!courseById(id):group==='letters'?!!chapterById(id):group==='orders'?!!orderById(id):group==='challenge'?!!ticketById(id):group==='engineer'?!!stationById(id):group==='project'?projectStages.some(s=>s.id===id):group==='modules'?validModuleId(id):validId(id);
+const validAttempt=(group,id)=>group==='voyages'?isBoat(id):group==='handoffs'?id===handoffTask.id:group==='recaps'?isLab(id):group==='drills'?!!courseById(id):group==='letters'?!!chapterById(id):group==='orders'?!!orderById(id):group==='challenge'?!!ticketById(id):group==='engineer'?!!stationById(id):group==='project'?projectStages.some(s=>s.id===id):group==='modules'?validModuleId(id):validId(id);
 const listeners=new Set();
 let memory='', temporary=false;
 export const serverLearning=()=>'';
@@ -40,7 +41,7 @@ export function subscribeLearning(fn){
 // Store only a short label from the evaluator. Never persist imported logs.
 const note=value=>typeof value==='string'?value.replace(/[\u0000-\u001f<>\u2028\u2029]/g,' ').trim().slice(0,160):'';
 export function parseLearning(raw){
-  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},project:{},engineer:{},challenge:{},orders:{},letters:{},drills:{},recaps:{},coaching:{},practicum:{},handoffs:{},labs:{},evidence:{},latest:null,clock:readClock()};
+  const state={terms:{},quizzes:{},battles:{},trials:{},modules:{},project:{},engineer:{},challenge:{},orders:{},letters:{},drills:{},recaps:{},coaching:{},practicum:{},handoffs:{},voyages:{},labs:{},evidence:{},latest:null,clock:readClock()};
   let value;
   try{value=raw&&JSON.parse(raw);}catch{return state;}
   if(!value||typeof value!=='object')return state;
@@ -57,7 +58,7 @@ export function parseLearning(raw){
       if(!last&&hasChoice(group,item.choice))record.choice=item.choice;
       if(group==='handoffs'&&last&&['brief','room'].includes(item.patch))record.patch=item.patch;
       if(group==='drills'&&validVariant(item.seed))record.seed=item.seed;
-      if(group==='handoffs'||group==='recaps'||group==='drills'||group==='engineer'||group==='challenge'||group==='orders'||group==='letters'){
+      if(group==='voyages'||group==='handoffs'||group==='recaps'||group==='drills'||group==='engineer'||group==='challenge'||group==='orders'||group==='letters'){
         if(group==='letters'&&validVariant(item.variant)&&item.variant<3)record.variant=item.variant;
         if(group==='challenge'){
           record.solo=correct>0&&item.solo===true;
@@ -127,7 +128,7 @@ export function recordAttempt(kind,id,ok,variant){
     const solo=state.practicum[id]?.solo||(ok&&variant.solo===true&&variant.hint===0);
     state.practicum[id]={hint:variant.hint,solo:!!solo,issue:ok?'':note(variant.issue)};
   }
-  if(kind==='handoff'||kind==='station'||kind==='order'||kind==='letter'||kind==='recap'||kind==='drill'){
+  if(kind==='boat'||kind==='handoff'||kind==='station'||kind==='order'||kind==='letter'||kind==='recap'||kind==='drill'){
     const result=note(kind==='handoff'||kind==='letter'||kind==='recap'||kind==='drill'?variant?.message:variant);
     if(kind==='letter'&&validVariant(variant?.index)&&variant.index<3)state[group][id].variant=variant.index;
     const proof=ok?result:old?.proof;

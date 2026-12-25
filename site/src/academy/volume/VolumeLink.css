@@ -1,0 +1,6 @@
+.voyage-link{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-block:24px;padding:22px clamp(16px,3vw,36px);background:linear-gradient(100deg,var(--wash),var(--sheet));border-block:1px solid var(--line);border-left:3px solid var(--jade);scroll-margin-top:90px}
+.voyage-link small{color:var(--red);letter-spacing:.08em;font-weight:600}
+.voyage-link h2{font:700 clamp(21px,2.2vw,27px)/1.45 var(--serif);margin:5px 0;text-wrap:balance}
+.voyage-link p{color:var(--muted);font-size:15px;margin:0;text-wrap:pretty}
+.voyage-link>div:last-child{display:grid;justify-items:start;gap:4px}
+.voyage-link a{display:inline-flex;align-items:center;min-height:40px}

@@ -10,12 +10,13 @@ files = ['PAIRS.md', 'verl_project.py', 'arith_tool.py', 'prepare_pairs.py', 'ru
 def bundle(name, folder, sources):
     with ZipFile(labs / name, 'w') as kit:
         for filename in sources:
-            info = ZipInfo(folder + '/' + ('README.md' if filename.endswith('.md') else filename))
+            info = ZipInfo(folder + '/' + ('README.md' if filename.endswith('.md') else Path(filename).name))
             info.external_attr = 0o100644 << 16
             kit.writestr(info, (labs / filename).read_bytes(), compress_type=ZIP_DEFLATED)
 
 
 bundle('verl-pairs.zip', 'pairs', files)
+bundle('boat.zip', 'boat', ['boat/README.md', 'boat/boat.py', 'boat/practice.py', 'boat/assemble.py'])
 
 # Keep the phone exercise in sync with the downloadable six-step CPU lab.
 # The sample contains only the deterministic teaching events.

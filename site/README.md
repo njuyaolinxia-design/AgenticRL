@@ -6,6 +6,12 @@
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/ai-infra-wendao/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/ai-infra-wendao/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/ai-infra-wendao/library/)按问题选读。
 
+## 第一卷 · 山河问道
+
+- [八境随船实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/)按 [route.js](src/academy/volume/route.js) 的顺序串起试航、组批、显存、同步、更新、重试、恢复和提速。[独立验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/?realm=audit#lesson)换一份故障记录。进度单独保存，优先推荐上次没通过的项目，保留原有 64 项主线和道印。
+- 从[终端练习](https://njuyaolinxia-design.github.io/ai-infra-wendao/foundations/#terminal)进入[电脑实操区](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/#workshop)。参考实现和补代码练习分别生成 `run/report.json` 与 `practice-run/report.json`。[网页](src/academy/volume/Workshop.jsx)只在本机核对汇总，预览示例不计分。手记保留通过标记，无法凭报告证明代码来源。
+- 在 `site/` 下执行 `python3 build-pairs.py`，把[小船项目](static/labs/boat/README.md)打包成 `static/labs/boat.zip`。执行 `npm run check:volume` 检查故障处理、断点恢复、`assemble.py` 组装练习、网页与 CPU 的逐批结果和手记复习。修改训练规则或种子后，同步核对 [draws.js](src/academy/volume/draws.js) 与 [model.js](src/academy/volume/model.js)。默认独立评估命中数从 136/256 提升至 220/256，判分耗时随设备而变。
+
 ## 砚舟带做项目与独立交付
 
 - 从 `/projects/verl/#workbench` 开始。源码、回执、性能与训练四步各有实时观察、问题、思路和控件定位。验收和重试沿用原有判定，单纯打开提示不提交答案。选择「从头独立练本步」重开一轮，保持带练关闭并首次提交通过才记为独立通过。

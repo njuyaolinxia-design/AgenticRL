@@ -1,3 +1,4 @@
+import {boatPath,stops} from './volume/route';
 import {projectProgress} from './verlProject/route';
 import {relicPath} from './growth/route';
 import ChallengeLink from './challenge/ChallengeLink';
@@ -49,6 +50,7 @@ function RoutePanel({area,select,plan}){
         <Link className="arl-btn" to={projectProgress(plan.saved).path}>八境已完成 · 挑战 verl 综合实战<Icon name="arrow"/></Link>}
     </div>
     <div className="sm-between sm-forks">
+      <Link to={boatPath(id)} className="arl-link"><Icon name="experiment" size={16}/>小船实验 · {stops.find(s=>s.id===id).label}</Link>
       <a href="#steps" className="arl-link">本境清单 <Icon name="chevron" size={16}/></a>
       <Link to={'/world/?realm='+id} className="arl-link"><Icon name="compass" size={17}/>去{place}历练</Link>
     </div>

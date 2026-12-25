@@ -10,7 +10,9 @@
 
 ## 第一卷 · 山河问道
 
-在 [AI Infra 江湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/)里，八境是八个练习场。可以跟着首页推荐的下一步走，也可以带着工程问题直接进阶。
+点亮第一盏灯后，试试[八境随船实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/)。从看懂一条试航记录开始，到 [AI Infra 江湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/)各境练习。第三批发出 16 道题，收到 16 行评分，为什么还不能训练？找出异常、恢复训练，再验证合并判分能否提速。最后用一份新工单做[独立验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/?realm=audit#lesson)。
+
+第一次用命令行，可以先做[终端练习](https://njuyaolinxia-design.github.io/ai-infra-wendao/foundations/#terminal)。在[电脑实操区](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/#workshop)下载小船项目，解压后进入 `boat.py` 所在目录，运行 `python3 boat.py`，再导入 `run/report.json`。只需 Python 3.10+。手机上可以先预览实测报告。跑通后，在 `practice.py` 补齐三条规则，再用 `assemble.py` 自己接好一批训练，验证故障时能否安全停下。
 
 | 想弄懂什么 | 从哪里动手 |
 | --- | --- |

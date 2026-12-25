@@ -1,3 +1,4 @@
+import {activities} from './volume/route.js';
 import {labLink} from './coach/model.js';
 import {courses as practices} from './tutor/catalog.js';
 import {chapters,storyPlan} from './story/route.js';
@@ -33,7 +34,7 @@ const topics=column=>Object.fromEntries(Object.entries(syllabus).flatMap(([topic
   items[column].split(' ').map(id=>[id,topic])));
 const termTopics=topics(0),labTopics=topics(1);
 const labById=Object.fromEntries(labCatalog.map(l=>[l.id,l]));
-export const kinds={terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘',handoffs:'独立交付'};
+export const kinds={voyages:'小船实验',terms:'术语',labs:'实验',quizzes:'答题',battles:'招式',modules:'知识自测',project:'verl 实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘',handoffs:'独立交付'};
 export const termPath=id=>'/glossary/?test='+id+'#'+id;
 export const quizPath=(id,i)=>'/journey/'+id+'/?question='+(i+1)+'#quiz';
 export const movePath=(id,i)=>'/world/?realm='+id+'&battle=1&move='+(i+1);
@@ -106,7 +107,9 @@ export function journal(saved,course,world){
     id:t.id,topic:t.topic,lab:t.id,title:t.title+' · 复盘',guide:labLink(t.id),path:labLink(t.id,'review'),
     hint:saved.recaps?.[t.id]?.message||t.goal,
   },saved));
-  const scored=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps,byGroup.handoffs);
+  byGroup.voyages=activities.map(t=>track('voyages',{...t,title:'小船 · '+t.title,
+    hint:saved.voyages?.[t.id]?.message||t.hint},saved));
+  const scored=all.concat(byGroup.voyages,byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps,byGroup.handoffs);
   const weak=scored.filter(t=>t.wrong&&!t.locked).sort((a,b)=>
     (b.record.attempts-b.record.correct)-(a.record.attempts-a.record.correct)||Number(b.recent)-Number(a.recent));
   const fixed=scored.filter(t=>t.fixed);
@@ -126,7 +129,7 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(weak.length){
     const task=weak[0];
     const misses=task.record.attempts-task.record.correct;
-    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',recaps:'道复盘题',handoffs:'份交付单',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
+    return pick(task,'这'+({terms:'个词',quizzes:'道题',modules:'道自测题',project:'项实战',engineer:'站',challenge:'份工单',orders:'份委托',letters:'封回信',drills:'道随堂题',recaps:'道复盘题',voyages:'次实验',handoffs:'份交付单',battles:'一招'}[task.group])+'答错过 '+misses+' 次。'+task.hint,'再练一次');
   }
   const {labs,quizzes,terms,battles}=byGroup;
   const latest=all.find(i=>i.recent);
@@ -137,6 +140,16 @@ function recommend({all,weak,byGroup,course,world,saved}){
   if(latest){
     const {group,topic,id}=latest;
     const region=byId(topic);
+    if(group==='voyages'){
+      const task=byGroup.voyages.find(t=>!t.done);
+      if(task)return pick(task,task.hint,'继续小船实验');
+      if(saved.evidence?.boatcode)return {...latest,title:'把小船换成代码助手',path:'/volume/#handoff',
+        reason:'已核对八站实验与补代码报告。独立组装一批训练后，用同一思路追踪 verl 的请求。',action:'接手真实框架'};
+      if(saved.evidence?.boatcpu)return {...latest,title:'自己写三条规则',path:'/volume/#workshop',
+        reason:'示例已经跑通。打开 practice.py，补齐评分、版本检查和更新贡献。',action:'继续补代码'};
+      return {...latest,title:'用 Python 复现小船训练',path:'/volume/#workshop',
+        reason:'八境实验和独立验收已通过。用同一份试航表检验电脑上的训练结果。',action:'打开项目包'};
+    }
     if(group==='drills'||group==='recaps'){
       const row=storyPlan(saved,world).rows.find(c=>c.id===topic);
       if(row.next)return {...latest,path:row.chapter,title:region.place+' · '+row.next.title,

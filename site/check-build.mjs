@@ -26,6 +26,10 @@ import {crossing, queueRun, binaryPolicy} from './src/academy/simulate.js';
 const base = new URL(brand.website);
 assert.equal(base.pathname, '/ai-infra-wendao/');
 const read = name => readFileSync(join('build', name), 'utf8');
+const voyage=read('volume/index.html');
+for (const text of ['第一卷','问津渡','独立验收','id="lesson"','id="workshop"','boat.zip'])
+  assert.ok(voyage.includes(text), 'volume missing '+text);
+assert.ok(statSync('build/labs/boat.zip').size>1024);
 const projects = ['verl', 'Uni-Agent', 'TransferQueue', 'Agent Lightning', 'rLLM',
   'AReaL', 'slime', 'OpenRLHF', 'ROLL', 'Laminar', 'Belayer'];
 

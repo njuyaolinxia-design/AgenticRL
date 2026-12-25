@@ -1,3 +1,4 @@
+import VolumeLink from '../academy/volume/VolumeLink';
 import {StoryBand} from '../academy/story/Companion';
 import Welcome from '../academy/welcome/Welcome';
 import ChallengeLink from '../academy/challenge/ChallengeLink';
@@ -36,11 +37,11 @@ function HomeStory(){
 }
 
 function JournalLink(){
-  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,handoffs,clock}=useLearning();
+  const {terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,handoffs,voyages,clock}=useLearning();
   const today=useToday();
   const daily=dailyStatus(clock,today);
   const due=Object.values(clock.reviews).filter(r=>r.due<=today).length;
-  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,handoffs].filter(Boolean).flatMap(group=>Object.values(group));
+  const answers=[terms,quizzes,battles,trials,modules,project,engineer,challenge,orders,letters,drills,recaps,handoffs,voyages].filter(Boolean).flatMap(group=>Object.values(group));
   const missed=answers.filter(t=>!t.last).length;
   return <Link className="home-journal" to="/progress/">
     <Icon name="book" size={22}/>
@@ -198,6 +199,7 @@ export default function Home(){
       <Welcome next={next} resume={resume}/>
       <Panorama {...{river,levels,next,count,berth,recent,resume,task}}/>
       <Milestones {...{task,world,course,saved}}/>
+      <VolumeLink saved={saved}/>
       <div className="home-shelves">
         <Shelf icon="compass" title="需要帮助" info="新手指南、师父带练与答疑">
           <div className="arl-wrap home-help">

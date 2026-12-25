@@ -1,3 +1,4 @@
+import {boatPath,stops} from '../volume/route';
 import Companion from '../story/Companion';
 import {useCurriculum} from '../useCurriculum';
 import {mainQuest} from '../mainQuest';
@@ -64,6 +65,7 @@ function Report({region, progress, bank, answers, result, retry, onSelect}) {
       </div>
     </div>
     <StudyResult/>
+    {passed&&<Link className="arl-link" to={boatPath(region.id)}>本境实操 · {stops.find(t=>t.id===region.id).title} →</Link>}
     <Companion stage="trial" activity={region.id} help={!passed}/>
     {passed&&count===route.length&&<p className="wt-master">八枚道印齐聚，已达大师境。试着独立完成一次 <Link to="/projects/verl/">verl 综合实战</Link>。</p>}
     {last.ok&&<div className="wt-explain"><b>第三问答对了 · {bank[last.index].unit

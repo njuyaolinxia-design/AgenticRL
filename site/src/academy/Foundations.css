@@ -1,5 +1,25 @@
 .fnd-page .study-nav strong{font-family:var(--serif);color:var(--jade)}
 .fnd-page .study-nav li a{min-height:44px}
+.fnd-page #terminal{scroll-margin-top:calc(var(--ifm-navbar-height) + 16px)}
+.bt-lab .fnd-actions{margin:-4px 0 8px;color:var(--muted);font-size:14px}
+.bt-console,.bt-note{background:var(--wash);border-left:3px solid var(--jade);border-radius:0 6px 6px 0;padding:12px 15px;margin:12px 0}
+.bt-console div,.bt-log>div{font-size:14px;color:var(--muted)}
+.bt-console code{display:block;padding:0;margin:6px 0;font-size:16px;color:var(--jade);border:0}
+.bt-console code:before{content:'$ ';color:var(--muted)}
+.bt-console b{font:600 14px/1.55 var(--ifm-font-family-monospace);color:var(--red)}
+.bt-console p,.bt-note{font-size:15px;line-height:1.65}
+.bt-commands{display:flex;gap:8px;flex-wrap:wrap}
+.bt-commands button,.bt-log button{background:var(--paper);border:1px solid var(--line);border-radius:5px;min-height:44px;color:var(--ink)}
+.bt-commands button{flex:1 1 auto;padding:8px 12px;display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;justify-content:space-between;font-size:14px}
+.bt-commands button code{padding:0;background:none;border:0;font-size:14px;color:var(--jade)}
+.bt-raw{display:block;margin:8px 0;padding:8px 10px;font-size:14px;line-height:1.65}
+.bt-log{display:grid;gap:5px;margin:10px 0}
+.bt-log>*{display:grid;grid-template-columns:1.3fr 3fr 2fr 2fr 1.8fr;align-items:center;text-align:center;font-size:15px;width:100%;padding:4px}
+.bt-log button[data-correct=true],.bt-commands button:hover,.bt-log button:hover{border-color:var(--jade);background:var(--wash);color:var(--jade)}
+.bt-log button[data-correct=false]{color:var(--red);border-color:var(--red)}
+.bt-log button[aria-pressed=true]{font-weight:700;box-shadow:inset 3px 0 currentColor}
+.bt-guide ol{padding-left:1.4em}
+.bt-guide li{margin-top:12px}
 .fnd-section{min-width:0;font-size:17px;line-height:1.88;overflow-wrap:anywhere}
 .fnd-section+.fnd-section{border-top:1px solid var(--line);padding-top:38px;margin-top:40px}
 .fnd-section h2{font-size:clamp(24px,2.35vw,32px);line-height:1.45;text-wrap:balance;margin:8px 0 14px}
@@ -58,6 +78,11 @@
   .fnd-page .study-nav li a{padding:8px 5px;gap:6px}
 }
 @media(max-width:540px){
+  .fnd-page .study-nav ol{display:grid;grid-template-columns:1fr 1fr}
+  .bt-commands{display:grid}
+  .bt-commands button{padding-inline:9px}
+  .bt-log>*{padding-inline:0;font-size:14px}
+  .bt-console,.bt-note{padding:10px}
   .fnd-section{font-size:16px}
   .fnd-section h3{font-size:18px}
   .fnd-exercise,.fnd-check{padding:15px 13px;margin-top:16px}

@@ -1,3 +1,4 @@
+import VolumeLink from '../academy/volume/VolumeLink';
 import React,{useRef,useState,useSyncExternalStore} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
@@ -53,7 +54,7 @@ function Offer({next,weak,quest}){
 }
 
 const trainingViews=['daily','review','trials'];
-const names={all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
+const names={voyages:'小船实验',all:'八境总览',weak:'待复练',fixed:'已订正',todo:'未完成',
   terms:'术语小测',labs:'互动实验',quizzes:'课程答题',battles:'八境招式',modules:'知识自测',project:'verl 综合实战',engineer:'工程师路线',challenge:'独立挑战',orders:'实战委托',letters:'师徒回信',drills:'师父随堂练',recaps:'带练复盘',handoffs:'独立交付'};
 function Metrics({data,world,view,select}){
   const {byGroup:g,completed:c,quiz:q}=data;
@@ -85,7 +86,7 @@ function Checklist({items}){
         {t.prompt&&<span>{t.prompt}</span>}
         {description&&<span>{description}</span>}
         {group==='project'&&t.advice&&<span>上次{guidanceLabels[t.advice.hint]}{t.advice.solo?' · 曾独立通过':''}</span>}
-        {['engineer','challenge','orders','letters','drills','recaps','handoffs'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
+        {['engineer','challenge','orders','letters','drills','recaps','handoffs','voyages'].includes(group)&&!wrong&&record?.proof&&<span>{record.proof}</span>}
         {wrong&&<span className="jr-hint">{t.hint}</span>}
       </div>
       <strong>{label}{(!locked||group==='orders')&&<Icon name="arrow" size={16}/>}</strong>
@@ -125,10 +126,10 @@ function Areas({areas,world}){
 
 function Review({data,world,view,select,heading}){
   const {weak,fixed,all,byGroup,areas}=data;
-  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps,byGroup.handoffs).filter(t=>!t.done&&!t.wrong);
+  const todo=all.concat(byGroup.modules,byGroup.project,byGroup.engineer,byGroup.challenge,byGroup.orders,byGroup.letters,byGroup.drills,byGroup.recaps,byGroup.handoffs,byGroup.voyages).filter(t=>!t.done&&!t.wrong);
   const lists={weak,fixed,todo,...byGroup};
   const items=lists[view];
-  const stats=['terms','quizzes','battles','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs'].includes(view)&&accuracy(items);
+  const stats=['terms','quizzes','battles','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs','voyages'].includes(view)&&accuracy(items);
   const info={
     all:'这里按复习主题归类术语、实验、课程题和招式。知识地图按上课顺序安排，自测单独统计。',
     weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
@@ -136,6 +137,7 @@ function Review({data,world,view,select,heading}){
     todo:'还没完成的基础练习、知识自测、师徒回信、师父随堂练、带练复盘和项目验收。按关卡顺序解锁的题目和招式会标明前置步骤。',
     labs:'完成每个实验列出的操作就会点亮记录。重做同一实验只记一项。',
     quizzes:'含六关的 12 道题和 verl、Uni-Agent 的 2 道框架题。每题仅第一次作答计入首答正确率。',
+    voyages:'小船实验共八站，外加一次独立验收。只有提交才记分，改对后可在「已订正」中回顾。电脑报告单独记录。',
     handoffs:'四步通过后，提交独立交付方案。只记完整提交，修订后仍保留首答。',
     recaps:'每个实验完成后解锁一道复盘题。首答和订正分开记录，答错可以回去重新操作。',
     drills:'八境各三阶。按境地和难度记一项，换题不重复增加项目。错题保留上次的题目，答对后安排复习。',
@@ -356,15 +358,17 @@ function Storage({saved,temporary}){
     <p>每项练习归到一个主题。主题进度按已完成实验、最近答对的项目和旧版已通过项目计算。旧存档保留灯火和破招，缺少的首答记录不参与正确率计算。</p>
     <p>{temporary?'此时无法可靠保存，刷新可能丢失进度。':'所有记录只保存在当前浏览器。换设备不会同步，清除站点数据会移除存档。'}</p>
     {confirm?<div className="jr-confirm">
-      <p>清空所有作答明细（含知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、师徒回信、师父随堂练、带练与复盘、独立交付、实战委托及配饰、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
+      <p>清空所有作答明细（含小船实验与实机验收、知识自测、verl 项目和工程师路线）、架构设计草稿、独立挑战记录与草稿、师徒回信、师父随堂练、带练与复盘、独立交付、实战委托及配饰、实操验收、实验记录、每日进度、连续天数和复习计划？灯火、停靠位置、八境破招、法宝、考核最佳成绩与道印会保留。此操作无法撤销。</p>
       <button type="button" className="arl-link" onClick={()=>ask(false)}>取消</button>
       <button type="button" className="arl-danger" onClick={()=>{resetLearning('journal');ask(false);}}>确认清空手记</button>
-    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
+    </div>:<button type="button" className="arl-link" disabled={!(browser&&hasDraft())&&!saved.latest&&!saved.clock.days.length&&!['terms','labs','quizzes','battles','trials','evidence','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs','voyages'].some(k=>Object.keys(saved[k]).length)} onClick={()=>ask(true)}>清空手记明细</button>}
   </details>;
 }
 export default function Journal(){
   const links=useBrokenLinks();
   links.collectAnchor('training');
+  links.collectAnchor('boat');
+  links.collectAnchor('jr-detail-title');
   links.collectAnchor('evidence');
   links.collectAnchor('project');
   links.collectAnchor('engineer');
@@ -407,6 +411,7 @@ export default function Journal(){
       {temporary&&<p className="jr-alert" role="alert">浏览器存储不可用，本次学习记录可能在刷新后丢失。</p>}
       <Offer next={data.next} weak={data.weak} quest={quest}/>
       <Training {...{world,plan,select}} view={requested}/>
+      <VolumeLink saved={saved} journal/>
       <TutorSummary {...{data,select,view}}/>
       <CoachSummary {...{data,saved,select,view}}/>
       <Story {...{saved,world,select,view}}/>

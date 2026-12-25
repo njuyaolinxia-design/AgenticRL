@@ -1,3 +1,4 @@
+import {activities} from './volume/route.js';
 import {commissions} from './growth/route.js';
 import {tickets} from './challenge/route.js';
 import {stations} from './engineer/route.js';
@@ -27,6 +28,7 @@ function register(group,id,slot){
   slots.set(key,slot);
   if(group!=='labs'&&group!=='trials')reviewable.add(key);
 }
+for(const {id} of activities)register('voyages',id,'lab');
 for(const id of Object.keys(glossary))register('terms',id,'know');
 for(const lesson of lessons){
   lesson.questions.forEach((_,i)=>register('quizzes','j'+lesson.id+'.'+i,'know'));

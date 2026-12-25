@@ -7,3 +7,6 @@ build/
 /static/labs/verl-pairs.zip
 /static/labs/pairs-events.jsonl
 /static/labs/incident-lab.zip
+/static/labs/boat.zip
+/static/labs/boat/run*/
+/static/labs/boat/practice-run*/

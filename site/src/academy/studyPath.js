@@ -74,7 +74,7 @@ export function dailyPlan({data,world,today,day,due,exams,byKey,weak}){
   const retry=weak.find(matches);
   const familiar=early&&moves[Math.min(moves.length-1,({j1:0,j2:1,j3:2}[strand.lab]??2))];
   const fight=finishedBattle||retry||familiar||exam||nextMove||due.find(matches)||moves[day%moves.length];
-  const lab=byKey.get(today.lab)||labs.find(t=>t.id===strand.lab);
+  const lab=byKey.get(today.lab)||weak.find(t=>t.group==='voyages')||due.find(t=>t.group==='voyages')||labs.find(t=>t.id===strand.lab);
   const goals=[
     ['know','知','答对一题',know.group==='handoffs'?'交付评审':know.group==='recaps'?'带练复盘':know.group==='drills'?'师父随堂练':know.group==='letters'?'师徒回信':know.group==='orders'?'委托验收':know.group==='challenge'?'工单验收':know.group==='engineer'?'工程验收':know.group==='project'?'项目验收':know.group==='terms'?'术语小测':know.group==='modules'?'知识自测':'课程题',know],
     ['lab','行','完成实验',lab.done?'再做一次':'动手验证',lab],

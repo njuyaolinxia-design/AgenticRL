@@ -1,3 +1,4 @@
+import {boatPath,stops} from '../volume/route';
 import ChallengeLink from '../challenge/ChallengeLink';
 import EngineerLink from '../engineer/EngineerLink';
 import ProjectLink from '../verlProject/ProjectLink';
@@ -123,6 +124,7 @@ function Study({region,item,curriculum,start}) {
     title = next.retry?'重做模块 '+number+' 的自测题':'知识 '+number+' · '+next.title;
   }
   const courses = new Map([
+    [boatPath(region.id),'小船实验 · '+stops.find(s=>s.id===region.id).title],
     [link[1],link[0]],
     ...journey.map(id=>[course(id),'入门 '+id+' · '+lessons[id-1].concept]),
     ...systems.map(id=>[systemPath(id),'系统 '+id+' · '+stages[id-1][0]]),

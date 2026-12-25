@@ -14,6 +14,8 @@ import {checkTutor} from './check-tutor-ui.mjs';
 import {checkStory} from './check-story-ui.mjs';
 import {checkGrowth} from './check-growth-ui.mjs';
 import {checkWelcome} from './check-welcome.mjs';
+import {checkVolume} from './check-volume-ui.mjs';
+import {checkBoatTerminal} from './check-boat-terminal.mjs';
 import {checkFirstLesson} from './check-first-lesson.mjs';
 import {checkEngineer} from './check-engineer-ui.mjs';
 import {checkProject} from './check-project-ui.mjs';
@@ -37,7 +39,7 @@ assert.equal(docs.length,26,'expected 26 docs including 11 framework and 12 adva
 const rootLinks=['docs/frameworks/verl/intro/','docs/frameworks/uni-agent/intro/',
   'docs/labs/verl-reissue/','blog/why-rollouts-repeat/'];
 assert(rootLinks.every(p=>pages.includes(p)));
-const read=route=>readFileSync(join(root,route,'index.html'),'utf8');
+const read=route=>readFileSync(join(root,route.split(/[?#]/)[0],'index.html'),'utf8');
 async function withPage(start,verify,saved={}){
   const errors=[];
   const vc=new VirtualConsole();
@@ -268,6 +270,8 @@ await checkProject(withPage,site);
 await checkEngineer(withPage,site);
 await checkWelcome(withPage,site);
 await checkFirstLesson(withPage,site);
+await checkBoatTerminal(withPage,site);
+await checkVolume(withPage,site);
 await checkGrowth(withPage);
 await checkStory(withPage,site);
 await checkTutor(withPage,site);

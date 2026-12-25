@@ -7,6 +7,7 @@ import {Icon, Intro, pad} from '../academy/common';
 import {Options, slider} from '../academy/StudyTools';
 import {recordEvidence} from '../academy/learning';
 import {useLearning} from '../academy/useLearning';
+import BoatTerminal from '../academy/BoatTerminal';
 import '../academy/Foundations.css';
 
 const chapters=[
@@ -205,19 +206,24 @@ function Check({id,done,temporary}){
 const lessons=[Python,MathLab,Memory];
 export default function Foundations(){
   const links=useBrokenLinks();
+  links.collectAnchor('terminal');
   chapters.forEach(({id})=>links.collectAnchor(id));
   const {evidence,temporary}=useLearning();
   const count=chapters.filter(({id})=>evidence[id]).length;
-  return <Layout title="工程预备课" description="从工具请求、概率比和数组分块开始，先在浏览器练习读 Python、算裁剪收益与硬件带宽，再回到 RL Infra 工程课。">
+  return <Layout title="工程预备课" description="在手机上练习用终端运行小船训练脚本，读懂第一份 JSON 日志，再动手学 Python、概率比和硬件带宽。">
     <main className="fnd-page">
-      <Intro title="工程预备课" eyebrow="从划船到写程序">读代码、算概率、看硬件，任选一节开始。先在浏览器动手，再用新数据独立答题。答对后记入修炼手记。</Intro>
+      <Intro title="工程预备课" eyebrow="从划船到写程序">第一次运行程序？先在手机上预演一次。再从读代码、算概率、看硬件三节中任选一节，完成独立练习，记入修炼手记。</Intro>
       <div className="arl-wrap study-shell">
         <nav className="study-nav" aria-label="预备课目录">
           <strong>独立练习　{count} / 3</strong>
-          <ol>{chapters.map(({id,name},i)=><li key={id}><a href={'#'+id}><span>{evidence[id]?<><Icon name="check" size={17}/><span className="sr-only">已通过</span></>:pad(i+1)}</span>{name}</a></li>)}</ol>
+          <ol>
+            <li><a href="#terminal"><span>00</span>启动小船</a></li>
+            {chapters.map(({id,name},i)=><li key={id}><a href={'#'+id}><span>{evidence[id]?<><Icon name="check" size={17}/><span className="sr-only">已通过</span></>:pad(i+1)}</span>{name}</a></li>)}
+          </ol>
           <Link to="/progress/" className="arl-link"><Icon name="book" size={17}/>修炼手记</Link>
         </nav>
         <div>
+          <BoatTerminal/>
           {chapters.map(({id,name,title,to,label},i)=>{
             const Lesson=lessons[i];
             return <section id={id} key={id} className="fnd-section">

@@ -265,6 +265,7 @@ export default function Lesson({id}){
        <div className="lesson-refs"><b>在知识地图中继续读</b><Link to="/map/?realm=ferry#steps">问津渡 · 学习清单</Link>{l.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>
        <div className="lesson-foot">
          <Link to={id===1?'/journey/':course(id-1)}><Icon name="back" size={18}/>{id===1?'课程目录':'上一课'}</Link>
+         {id===6&&<Link to="/volume/">把六关串起来 · 训练一艘会选路的小船 <Icon name="arrow" size={16}/></Link>}
          <Link to={id===6?'/systems/':course(id+1)}>{id===6?'进入系统实战':'阅读下一课'}<Icon name="arrow" size={18}/></Link>
        </div>
      </div>
