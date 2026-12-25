@@ -20,7 +20,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 ## 1. 下载三个文件
 
-把 <a href={useBaseUrl('/labs/arith_tool.py')} download="arith_tool.py">arith_tool.py</a>、<a href={useBaseUrl('/labs/prepare_pairs.py')} download="prepare_pairs.py">prepare_pairs.py</a>、<a href={useBaseUrl('/labs/run_pairs.sh')} download="run_pairs.sh">run_pairs.sh</a> 放在同一个 `pairs` 目录。也可直接用 [AgenticRL 仓库中的目录](https://github.com/njuyaolinxia-design/AgenticRL/tree/main/site/static/labs)。以下命令从包含 pairs 的父目录开始，使用 Bash，路径不要带空格。
+把 <a href={useBaseUrl('/labs/arith_tool.py')} download="arith_tool.py">arith_tool.py</a>、<a href={useBaseUrl('/labs/prepare_pairs.py')} download="prepare_pairs.py">prepare_pairs.py</a>、<a href={useBaseUrl('/labs/run_pairs.sh')} download="run_pairs.sh">run_pairs.sh</a> 放在同一个 `pairs` 目录。也可直接用 [问道 AI Infra 的实验目录](https://github.com/njuyaolinxia-design/ai-infra-wendao/tree/main/site/static/labs)。以下命令从包含 pairs 的父目录开始，使用 Bash，路径不要带空格。
 
 ```bash
 LAB="$PWD/pairs"

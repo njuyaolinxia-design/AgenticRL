@@ -144,7 +144,7 @@ function Ending({world,plan}){
     const data=handover(plan,world,root);
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([data],{type:'text/markdown;charset=utf-8'}));
-    a.download='shanhe-letters.md';
+    a.download='ai-infra-wendao-letters.md';
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
@@ -175,7 +175,7 @@ function Journey({plan,requested,world}){
   return <>
     <header className="st-header">
       <h1 className="arl-brush">八境来信</h1>
-      <span>师徒同行 · 已结 {plan.done}/8 章</span>
+      <span>山河问道 · 已结 {plan.done}/8 章</span>
       <Link to="/progress/#story"><Icon name="book" size={16}/>修炼手记</Link>
     </header>
     <ChapterList {...{plan,row}}/>
@@ -196,7 +196,7 @@ export default function Story(){
   const plan=storyPlan(saved,world);
   const links=useBrokenLinks();
   for(const id of ['meeting','reply','ending','tasks','primer'])links.collectAnchor(id);
-  return <Layout title="师徒同行 · 八境来信" description="跟着砚舟师父从问津渡出发，做实验、战灵兽、用法宝回信，从划一桨学到独立接手强化学习系统。">
+  return <Layout title="师徒同行 · 八境来信" description="AI Infra 江湖第一卷「山河问道」。跟着砚舟师父从问津渡出发，做实验、战灵兽、用法宝回信，从划一桨学到独立接手强化学习系统。">
     <main className="arl-wrap st-page">
       {temporary&&browser&&<p role="alert">浏览器未能保存进度，刷新后记录可能丢失。</p>}
       <Journey key={browser?'ready':'initial'} {...{plan,requested,world}}/>

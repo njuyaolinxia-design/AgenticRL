@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 // Each round has ordered phases: issue, generate, check, then train. Dispatch
 // never exceeds the first two capacities. Only scored, whole groups can wait.
 export const tickets=[
@@ -89,7 +90,7 @@ export function checkAnswers(t,answers){
 export function report(t){
   const {writers,rate,emergency,cap,rows,peak,used}=bestPlan(t);
   return [
-    '# 山河问道 · 问道峰训练平台设计 '+t.id,'',
+    '# '+brand.siteName+' · 问道峰训练平台设计 '+t.id,'',
     '## 容量假设','',
     '教学模拟。每组是同一道题的四份答案。每轮先发题，再生成、判分、训练。题源充足，起初没有积压。假设各卡独立，服务能力可以相加。',
     '显卡共 '+t.cards+' 张，每张生成卡每轮写 '+t.write+' 组，每张训练卡每轮学 '+t.train+' 组。判分池独立部署，每轮最多判 '+t.judge+' 组。',

@@ -1,4 +1,4 @@
-"""山河问道 · 云枢关模型版本检查。Python 3.10+ 标准库，无需显卡。
+"""问道 AI Infra · 云枢关模型版本检查。Python 3.10+ 标准库，无需显卡。
 
 python3 weights_mission.py
 python3 weights_mission.py --machine 2 --keep 1 4

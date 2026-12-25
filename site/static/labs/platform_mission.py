@@ -1,4 +1,4 @@
-"""山河问道 · 问道峰训练平台。教学模拟，Python 3.10+ 标准库，无需 GPU。
+"""问道 AI Infra · 问道峰训练平台。教学模拟，Python 3.10+ 标准库，无需 GPU。
 
 python3 platform_mission.py
 python3 platform_mission.py --writers 3 --rate 11 --emergency 10

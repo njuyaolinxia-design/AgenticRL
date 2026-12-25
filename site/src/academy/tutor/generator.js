@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 // Nothing is fetched until the reader explicitly chooses local generation.
 export const modelInfo={
   name:'Qwen2.5-0.5B-Instruct · INT8',
@@ -59,8 +60,8 @@ export async function generate({question,history=[],context='',onProgress,onText
   clearTimeout(releaseTimer);
   if(!worker){
     // A same-origin static file. Support both the Pages base URL and a root-mounted preview.
-    const base=window.location.pathname.startsWith('/AgenticRL/')?'/AgenticRL/':'/';
-    worker=new Worker(base+'tutor/worker.js',{type:'module',name:'山河问道 · 本机问答'});
+    const base=window.location.pathname.startsWith(brand.baseUrl)?brand.baseUrl:'/';
+    worker=new Worker(base+'tutor/worker.js',{type:'module',name:brand.siteName+' · 本机问答'});
   }
   const task=worker;
   let timer;

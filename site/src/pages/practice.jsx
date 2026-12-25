@@ -7,7 +7,7 @@ import Recover from '../components/Recover';
 import {Intro,Icon,Scene,repo,pad} from '../academy/common';
 
 import {projects} from '../academy/projects';
-const guide=repo+'/blob/main/LEARNING_PATHS.md?plain=1';
+const guide=repo+'/blob/main/references/LEARNING_PATHS.md?plain=1';
 
 export default function Practice(){
  return <Layout title="框架实践" description="对照 11 个开源项目的源码和离线实验，理解采样、训练、评分和恢复。">
@@ -36,7 +36,7 @@ export default function Practice(){
         <div className="project-list">{projects.map(([name,question,id,url])=><div key={name}>
           <Link to={url}>{name} →</Link><span>{question}</span>
           <Link to={'/map/#m'+id}>模块 {pad(id)}</Link></div>)}</div>
-        <div className="arl-after"><a href={guide}>完整版学习路径 ↗</a><a href={repo+'/blob/main/CHECKS.md'}>实验环境与验证范围 ↗</a></div>
+        <div className="arl-after"><a href={guide}>完整版学习路径 ↗</a><a href={repo+'/blob/main/references/CHECKS.md'}>实验环境与验证范围 ↗</a></div>
       </section>
     </div>
   </main>

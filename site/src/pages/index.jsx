@@ -106,7 +106,7 @@ function LearningPath(){
   return <nav className="home-route" aria-label="推荐学习顺序">
     <Link to="/journey/"><Icon name="book"/><b>入门六关</b><span>学基础</span></Link>
     <Icon name="arrow" size={17}/>
-    <Link className="atlas-link" to="/world/"><Icon name="map"/><b>八境历练</b><span>边玩边测</span></Link>
+    <Link className="atlas-link" to="/world/"><Icon name="map"/><b>AI Infra 江湖</b><span>八境历练<span className="route-note"> · 边玩边测</span></span></Link>
     <Icon name="arrow" size={17}/>
     <Link to="/systems/"><Icon name="experiment"/><b>系统实战</b><span>跑代码</span></Link>
   </nav>;
@@ -181,7 +181,7 @@ function Advanced(){
     </div>
     <section className="home-read arl-wrap" aria-label="延伸阅读">
       <Link to="/practice/"><small>框架实践</small><b>带着问题读 11 个框架的源码</b><Icon name="arrow"/></Link>
-      <Link to="/blog/"><small>技术博客</small><b>从训练计时到断点恢复，读三篇实验笔记</b><Icon name="arrow"/></Link>
+      <Link to="/blog/"><small>问道手记 · 技术博客</small><b>训练慢在哪儿？中断后从哪一步继续？</b><Icon name="arrow"/></Link>
     </section>
   </>;
 }
@@ -192,7 +192,7 @@ export default function Home(){
   const task=mainQuest({course,saved,world});
   const berth=task.id==='ferry'?1:course.berth;
   const resume=id=>lessonTarget(id,course,saved);
-  return <Layout title="问道书院 · 从零学强化学习" description="六个新手闯关实验，读懂 AI 如何在尝试中学习。沿 RL Infra 知识地图，探索强化学习、智能体训练和系统可靠性。">
+  return <Layout title="从零搭建强化学习系统 · RL Infra" description="问道 AI Infra 第一卷「山河问道」。从帮小船避开礁石开始，走进 AI Infra 江湖，在八境历练中学习强化学习系统（RL Infra），动手读 verl 源码、定位训练故障、优化性能。">
     <Head><link rel="preload" href={river} as="image"/><link rel="preload" href={brush} as="font" type="font/woff2" crossOrigin="anonymous"/></Head>
     <main className="arl-home">
       <Welcome next={next} resume={resume}/>

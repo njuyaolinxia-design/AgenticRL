@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 
-ROOT = Path(__file__).resolve().parent / "frameworks"
+ROOT = Path(__file__).resolve().parent.parent / "frameworks"
 OLD = "uni-agent/verl/verl/trainer/ppo/v1/trainer_base.py"
 NEW = "verl/verl/trainer/ppo/v1/streaming_dataloader.py"
 SCHEMA = "verl/verl/trainer/ppo/v1/tq_schema.py"
@@ -26,9 +26,12 @@ SHA256 = {
 
 
 def source_tree(name):
-    data = (ROOT / name).read_bytes()
+    source = ROOT / name
+    if not source.is_file():
+        raise SystemExit(f"未找到 frameworks/{name}，请在项目根目录运行 python3 labs/fetch_sources.py")
+    data = source.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256[name]:
-        raise RuntimeError(f"{name} 已变化，请对照 frameworks.lock.json 核实版本")
+        raise RuntimeError(f"{name} 已变化，请对照 labs/frameworks.lock.json 核实版本")
     return ast.parse(data, filename=name)
 
 

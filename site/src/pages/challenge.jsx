@@ -20,7 +20,7 @@ const content=[...first,...last];
 function Briefing({plan,t}){
   return <>
     <header className="ic-banner">
-      <div className="arl-kicker">山河问道<em/>加法助手 · 第三卷</div>
+      <div className="arl-kicker">加法助手实战<em/>第三阶段 · 值班</div>
       <h1>工程师独立挑战</h1>
       <p>四张真实的 verl 工单。你来值班，查日志、读源码，用对照实验说服接班人接受你的修复方案。</p>
       <div className="ic-row">
@@ -52,7 +52,7 @@ function Support({t}){
       <h3>本轮怎样算通过？</h3>
       <p>{t.question}</p>
       <p>随时可以求助。新一轮不点求助，首次提交就通过，记为独立通过。</p>
-      <Link to={t.guide}><Icon name="book" size={16}/> 想先跟做？回第二卷</Link>
+      <Link to={t.guide}><Icon name="book" size={16}/> 想先跟做？回工程师路线</Link>
     </section>
     <section><h3>回八境练一练</h3>
       {t.realms.map(id=><div key={id}>
@@ -62,12 +62,12 @@ function Support({t}){
     </section>
     {t.id==='signal'&&<section>
       <h3>电脑选做 · 重放 96 份答卷</h3>
-      <p>项目包附带第一卷的 CPU 训练日志和 Python 脚本。建议交卷后再看修复实现。</p>
+      <p>项目包附带加法助手的 CPU 训练日志和 Python 脚本。建议交卷后再看修复实现。</p>
       <a download="incident-lab.zip" href={zip}><Icon name="cube" size={16}/> 下载复现实验包</a>
       <details><summary>怎样复现？</summary>
         <p>进入解压出来的 incident 目录，使用 Python 3.10 或更高版本执行下面的命令。</p>
         <pre>python3 punctuation.py pairs-events.jsonl</pre>
-        <p>只读复判，不重新训练。已有第一卷的完整日志时可换成自己的文件。</p>
+        <p>只读复判，不重新训练。如果你在 verl 实战中跑过六步训练，也可以换成自己的完整日志。</p>
       </details>
     </section>}
   </aside>;

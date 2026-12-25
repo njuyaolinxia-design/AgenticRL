@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 // A deterministic replay of synthetic counts. Every paired run uses the same
 // scoring rule and window. An expired answer is the only kind of rejection here.
 export const scrolls = [8, 7, 8, 7, 8];
@@ -85,7 +86,7 @@ export function reportText() {
   const row = (result, gear, group) => [group, gear, result.seconds, result.made, result.rejected,
     result.used, result.speed.toFixed(2), (result.loss*100).toFixed(2)].join(',');
   return [
-    '山河问道 · 问道峰复验卷',
+    brand.siteName+' · 问道峰复验卷',
     '教学模拟 v1，固定样例回放，未经 GPU 或真实模型验证。',
     '',
     '复验方法',

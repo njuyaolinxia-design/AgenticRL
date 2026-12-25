@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 import {draftName} from './route.js';
 
 // A fresh round changes both the verification example and the presentation order.
@@ -117,7 +118,7 @@ export function handoff(t,d){
   const choice=k=>t[k==='fix'?'fixes':k+'s'].find(([v])=>v===d[k])[1];
   const describe=x=>{const r=t.run(x);return [settings(t,x).join('，'),r.metrics.map(row=>row.join(' ')).join('，'),'    '+r.trace.split('\n').join('\n    ')];};
   const q=probe(t.id,d.seed);
-  return ['# 山河问道 · '+t.title,
+  return ['# '+brand.siteName+' · '+t.title,
     '['+t.source+']('+t.url+')',t.scope,
     '本次教学验收　'+verdict.message,'本轮查看 '+d.hints+' 条提示，订正 '+d.misses+' 次。自由文字仅供自查。',
     '## 现场与判断',t.brief,...d.pins.flatMap(id=>{
@@ -126,6 +127,6 @@ export function handoff(t,d){
     }),'最初的猜想',literal(d.prediction),'提交的诊断　'+choice('cause'),
     '## 单变量对照',t.lab,'### 原设置',...describe(baseline(t)),'### 提交设置',...describe(d.config),
     '## 修复与回滚',choice('fix'),choice('check'),q.question+' '+q.answer+' '+q.unit,'交接备注',literal(d.summary),
-    '## 对照复盘',t.debrief,'[回到这份工单](https://njuyaolinxia-design.github.io/AgenticRL'+t.path+')',
+    '## 对照复盘',t.debrief,'[回到这份工单]('+brand.website+t.path.slice(1)+')',
     '以上为站内练习，没有改动生产环境或向上游提交代码。'].join('\n\n').replace(/[\uD800-\uDFFF]/gu,'�')+'\n';
 }

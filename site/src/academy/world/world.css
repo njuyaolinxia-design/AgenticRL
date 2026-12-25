@@ -17,8 +17,10 @@
   display:flex;align-items:center;gap:12px
 }
 .wd-heading,.wd-ring>header,.wd-shortcut {justify-content:space-between}
-.wd-heading {margin-bottom:clamp(14px,1.45vw,23px)}
-.wd-heading h1 {font:700 clamp(34px,3.9vw,58px)/1.13 var(--wd-script);letter-spacing:.06em}
+.wd-heading {margin-bottom:clamp(14px,1.45vw,23px);flex-wrap:wrap}
+.wd-heading h1 {font:700 clamp(34px,3.9vw,58px)/1.13 var(--wd-script);letter-spacing:.06em;white-space:nowrap}
+.wd-heading h1 span {font:600 .77em/1 Georgia,var(--serif);letter-spacing:-.025em}
+.wd-title p {color:var(--wd-pine);font:600 14px/1.6 var(--serif);letter-spacing:.085em}
 .wd-heading>div>span {
   writing-mode:vertical-rl;background:#a33825;color:#fff7dc;padding:4px 2px;border-radius:4px;
   font:600 15px/1.2 var(--wd-script);letter-spacing:.15em;border:3px double #fff4d5
@@ -313,6 +315,8 @@
   .wd-heading {gap:4px;margin-bottom:12px}
   .wd-heading>div,.wd-heading .wd-record {gap:7px}
   .wd-heading h1 {font-size:clamp(25px,7.3vw,36px);letter-spacing:0}
+  .wd-title p {font-size:12px;letter-spacing:.04em}
+  .wd-title p span {display:none}
   .wd-heading>div>span {font-size:11px;letter-spacing:0}
   .wd-record>div {display:flex;flex-direction:column;gap:0;line-height:1.4}
   .wd-record progress {height:3px}

@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 import {byId,nextRank,regions,trialPath} from '../world/regions.js';
 
 export const awards=['朱砂剑穗','双鱼玉佩','流光剑气'];
@@ -18,7 +19,7 @@ export function ascent(world){
 
 export function profileText(world,skills,plan,base){
   const name=id=>byId(id).reward;
-  const lines=['# 山河问道 · 我的修炼记录','',
+  const lines=['# '+brand.siteName+' · 我的修炼记录','',
     '八境称号　'+world.level+'　道印 '+world.passed.length+' / 8　法宝 '+world.relics.length+' / 8',
     '随身法宝　'+(world.equipped?name(world.equipped):'未佩戴'),
     '实战委托　'+plan.done+' / 3　已获得 '+(awards.slice(0,plan.done).join('、')||'暂无配饰'),'',

@@ -6,11 +6,11 @@ import {generate,release} from './src/academy/tutor/generator.js';
 // No real network, weights or WASM required. Check the load/ask boundary,
 // cancellation races, incremental output, session reuse and fallback.
 const tasks=[];
-globalThis.window={location:{pathname:'/AgenticRL/tutor/'}};
+globalThis.window={location:{pathname:'/ai-infra-wendao/tutor/'}};
 globalThis.Worker=class StubWorker {
   sent=[];
   constructor(url,{type}){
-    assert.equal(url,'/AgenticRL/tutor/worker.js');
+    assert.equal(url,'/ai-infra-wendao/tutor/worker.js');
     assert.equal(type,'module');
     tasks.push(this);
   }

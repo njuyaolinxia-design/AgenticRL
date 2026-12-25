@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 // One row per second. Limit the producer before it generates answers;
 // no accepted answer can be dropped, even during a training outage.
 export const workerLimit=5;
@@ -85,7 +86,7 @@ export function report(ticket,plan){
   const before=replay(ticket);
   const {id,start,seconds,base,ceiling,floor,extra,pause}=ticket;
   return [
-    '# 山河问道 · 训练队列排障报告 '+id,
+    '# '+brand.siteName+' · 训练队列排障报告 '+id,
     '',
     '这是教学模拟。每秒先生成，再从最早排队的答案开始训练。已生成的答案全部保留。',
     '原有 '+start+' 份。共观察 '+seconds+' 秒，开头 '+pause+' 秒暂停训练，生成继续。',

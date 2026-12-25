@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 // One logit, one action per answer, no reference-policy penalty.
 // One group uses the same old policy for every optimization step.
 export const rules={honest:'答对得分',flat:'全给满分',reverse:'答错得分'};
@@ -113,7 +114,7 @@ export function report(ticket){
   const {scores,old,now,id}=ticket;
   const {avg,std,advantage,ratio,raw,clipped,term}=solution(ticket);
   return [
-    '# 山河问道 · 简化 GRPO 计算报告 '+id,'',
+    '# '+brand.siteName+' · 简化 GRPO 计算报告 '+id,'',
     '四份分数为 '+scores.join('、')+'。以下只核对第一份回答，它在本题只选一次。','',
     '1. 组内均分为 '+avg+'，按 4 作分母得到总体标准差 '+std+'。',
     '2. 第一份优势为（'+scores[0]+' − '+avg+'）÷ '+std+' ＝ '+advantage+'。',

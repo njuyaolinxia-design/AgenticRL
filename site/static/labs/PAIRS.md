@@ -1,6 +1,6 @@
-# 山河问道 · 用 verl 训练一个加法助手
+# 问道 AI Infra · 用 verl 训练一个加法助手
 
-[网页讲解和验收](https://njuyaolinxia-design.github.io/AgenticRL/projects/verl/) · [完整双卡实验](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/capstone/)
+[网页讲解和验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/projects/verl/) · [完整双卡实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/advanced/capstone/)
 
 ## 在普通电脑上跑一遍
 

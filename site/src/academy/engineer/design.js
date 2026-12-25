@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 import {draftKey as storageKey} from './route.js';
 export {storageKey};
 
@@ -119,7 +120,7 @@ export function designReport(config,drill,note='',baseline=null){
   // Keep any user-provided annotation inside a literal code block.
   const comment=note.trim().slice(0,300).replace(/[\ud800-\udfff]/gu,'�').split(/\r\n?|\n/).map(s=>'    '+s).join('\n');
   return [
-    '# 山河问道 · 加法助手训练系统设计书',
+    '# '+brand.siteName+' · 加法助手训练系统设计书',
     '教学推演，采用给定时间和显存假设。未连接 GPU，也未评估模型效果。',
     '## 选择与验收',
     target.title+'要求正常跑完六批不超过 '+target.seconds+' 秒，样本最多落后 '+target.lag+' 版。训练卡每张 24 GB。重启最多重做一次更新。',

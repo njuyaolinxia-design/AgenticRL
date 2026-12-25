@@ -3,7 +3,7 @@
   gap:clamp(20px,4vw,74px);padding:12px 4%;background:var(--wash);
   border-block:1px solid var(--line)
 }
-.home-route>a{min-height:48px;gap:10px;color:var(--jade)}
+.home-route>a{min-height:48px;gap:10px;color:var(--jade);white-space:nowrap}
 .home-route b,.home-shelf summary b{font:600 19px/1.5 var(--serif)}
 .home-route>svg,.home-help svg{color:var(--red)}
 .home-route span,.home-help span,.home-shelf summary span{color:var(--muted);font-size:15px}
@@ -21,12 +21,17 @@
 .home-shelf .home-paths{margin-bottom:24px}
 .home-help{flex-wrap:wrap;gap:0 12px;background:var(--wash);padding:8px 16px}
 .home-help a{min-height:44px;gap:6px;font-weight:600}
-@media(max-width:745px){
-  .home-route{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0;padding:12px 3%}
+@media(max-width:970px){.home-route .route-note{display:none}}
+@media(max-width:820px){
+  .home-route{display:grid;grid-template-columns:1fr auto minmax(max-content,1fr) auto 1fr;gap:0;padding:12px 3%}
   .home-route a{flex-direction:column;gap:2px}
-  .home-route b,.home-shelf summary b{font-size:17px}
+  .home-route b{font-size:clamp(15px,4.4vw,17px)}
   .home-route a svg{display:none}
-  .home-route span,.home-shelf summary span{font-size:13px}
+  .home-route span{font-size:13px}
+}
+@media(max-width:745px){
+  .home-shelf summary b{font-size:17px}
+  .home-shelf summary span{font-size:13px}
   .home-shelf>summary{gap:9px;padding-block:16px}
   .home-help span{font-size:14px;padding-bottom:6px}
 }

@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 // Each row is [step, number of files that still pass verification, committed].
 // Model, optimizer, data position and RNG are saved together at step boundaries.
 export const shards=1024;
@@ -79,7 +80,7 @@ export function report(ticket){
   const {id,size,done,fetched,saves}=ticket;
   const {step,first,redo}=bestPlan(ticket);
   return [
-    '# 山河问道 · 训练恢复报告 '+id,'',
+    '# '+brand.siteName+' · 训练恢复报告 '+id,'',
     '教学模拟。1,024 张卡各存一份文件。同一步的全部文件通过检查且有提交标记，才能恢复。编号从 1 开始。',
     '每步用 '+size+' 包，停机前算完 '+done+' 步，用到第 '+done*size+' 包。只预读到第 '+fetched+' 包。','',
     '| 步 | 完好文件 | 已提交 | 检查结果 |','| ---: | ---: | --- | --- |',

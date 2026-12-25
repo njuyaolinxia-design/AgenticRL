@@ -1,10 +1,12 @@
 # 可靠性验证记录
 
-[返回导读](README.md) · [源码版本](frameworks.lock.json) · 2026-12-21 · macOS，Python 3.14.5
+[问道 AI Infra · 在线恢复实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/labs/verl-reissue/) · [返回导读](RELIABILITY.md) · [源码版本](../labs/frameworks.lock.json)
+
+2026-12-21 在 macOS 上使用 Python 3.14.5 验证了以下用例。
 
 | 范围 | 通过 | 实际覆盖 |
 |---|---:|---|
-| [本地 verl 对照](compare_verl_recovery.py) | 3 | 4 条会话共 16 种完成组合、重复恢复、缺标记、已结束的 prompt。实际执行本地重发方法，模拟队列、字段赋值和分发。 |
+| [本地 verl 对照](../labs/compare_verl_recovery.py) | 3 | 4 条会话共 16 种完成组合、重复恢复、缺标记、已结束的 prompt。实际执行本地重发方法，模拟队列、字段赋值和分发。 |
 | [Uni-Agent 启动清理](https://github.com/verl-project/uni-agent/blob/e7e5ddf276a1df761e62083d4686581669c9e12a/tests/uni_agent/sandbox/test_startup_cleanup.py) 和 [exec 分类](https://github.com/verl-project/uni-agent/blob/e7e5ddf276a1df761e62083d4686581669c9e12a/tests/uni_agent/sandbox/test_exec_error_policy.py) | 10 | 启动失败、二次取消、清理超时、执行错误分类。仅选取无需外部沙箱的用例，另有 27 个未选。 |
 | [AReaL 检查点指针](https://github.com/areal-project/AReaL/blob/0d9916e5d8ea43917793aec2e192a679d79e243f/tests/test_checkpoint_pointer.py) | 10 | 临时目录中测试新代未发布、旧代清理、错误的指针和引擎集合不匹配等。绕过训练栈的包初始化，直接加载原版 utils。 |
 | [Agent Lightning 服务接口](https://github.com/microsoft/agent-lightning/blob/3c7741de4d2e5cc67878c28ac2b1f9729bd2b739/tests/server/test_endpoints.py) | 33 | FastAPI TestClient 在进程内检查入队幂等、状态、事件去重、超时配置和代理错误。上游请求使用测试替身。 |
@@ -14,14 +16,14 @@
 
 ## 准备源码
 
-在项目根目录运行 `python3 fetch_sources.py --all`，然后用 `python3 fetch_sources.py --all --check` 核对提交。仅运行 verl 对照实验时，可以只执行 `python3 fetch_sources.py`。
+在项目根目录运行 `python3 labs/fetch_sources.py --all`，然后用 `python3 labs/fetch_sources.py --all --check` 核对提交。仅运行 verl 对照实验时，可以只执行 `python3 labs/fetch_sources.py`。
 
 ## 无需安装依赖的部分
 
 在项目根目录用 Bash 执行。对照脚本核对三个源文件的 SHA-256，提取两版 `_reissue_inflight_prompts`、主线 `_pack_finished_sessions` 及其键协议。数据载荷使用普通 Python 值，不覆盖张量重排和真实队列持久化。
 
 ```bash
-python3 -B compare_verl_recovery.py
+python3 -B labs/compare_verl_recovery.py
 python3 -IB frameworks/Belayer/swe-rl/tests/test_validate_swe_checkpoint_correctness.py
 python3 -IB frameworks/Belayer/swe-rl/tests/test_swe_exec_full_checkpoint.py
 ```

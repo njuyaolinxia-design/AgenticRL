@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 // One answer = one valid action. Pinned verl uses a separate path for singletons.
 export const sourceUrl='https://github.com/verl-project/verl/blob/c147f560992eda47e4b599f20d536b63c51d23a4/verl/trainer/ppo/core_algos.py';
 export const rawUrl='https://raw.githubusercontent.com/verl-project/verl/c147f560992eda47e4b599f20d536b63c51d23a4/verl/trainer/ppo/core_algos.py';
@@ -71,7 +72,7 @@ export function report(ticket){
   const [correction,divisor,patch]=solution(ticket);
   const {mean,std,advantages}=scale(ticket.scores,correction);
   return [
-    '# 山河问道 · verl 源码对照报告 '+ticket.id,'',
+    '# '+brand.siteName+' · verl 源码对照报告 '+ticket.id,'',
     '这是固定版的公式复算，未运行框架。一次只比较同一道题的完整答卷，每份只有一个有效动作。',
     '分数为 '+ticket.scores.join('、')+'。本次'+(ticket.on?'打开新开关':'沿用默认设置')+'。',
     '校正量 '+correction+'，分母 '+ticket.scores.length+' − '+correction+' ＝ '+divisor+'。',

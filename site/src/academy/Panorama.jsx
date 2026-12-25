@@ -87,8 +87,9 @@ function StartHere({task,next,recent,resume}){
   const alternative=next&&kind!=='lesson'&&recent!==next;
   const mark=kind==='lesson'?'入门':kind==='battle'?'历练':kind==='trial'?'突破':'实战';
   return <div className="scroll-heading" data-quest={kind}>
-    <div className="arl-kicker">{label}</div>
-    <h1 id="school-name" className="arl-brush">问道书院<span className="hero-mark" aria-hidden="true">{mark}</span></h1>
+    <div className="arl-kicker">{first?'第一卷 · 山河问道':label}</div>
+    <h1 id="school-name" className="arl-brush">问道 <span className="hero-name">AI Infra</span><span className="hero-mark" aria-hidden="true">{mark}</span></h1>
+    {first&&<p className="hero-subject">从零搭建强化学习系统（RL Infra）</p>}
     <p className="quest-title">{title}</p>
     {first?<ol className="first-steps" aria-label="第一关怎么过">
       <li>选航向</li><li>翻三张卡</li><li>答对两题</li>

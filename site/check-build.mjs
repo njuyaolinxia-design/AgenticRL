@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import brand from './brand.cjs';
 import './check-main-quest.mjs';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
@@ -22,7 +23,8 @@ import {systems} from './src/academy/systems.js';
 import {lessonToSystem, stages} from './src/academy/path.js';
 import {crossing, queueRun, binaryPolicy} from './src/academy/simulate.js';
 
-const base = new URL('https://njuyaolinxia-design.github.io/AgenticRL/');
+const base = new URL(brand.website);
+assert.equal(base.pathname, '/ai-infra-wendao/');
 const read = name => readFileSync(join('build', name), 'utf8');
 const projects = ['verl', 'Uni-Agent', 'TransferQueue', 'Agent Lightning', 'rLLM',
   'AReaL', 'slime', 'OpenRLHF', 'ROLL', 'Laminar', 'Belayer'];
@@ -154,14 +156,24 @@ assert.equal((100*binaryPolicy({correct:1,wrong:0,updates:1}).p).toFixed(1),'56.
 
 // 校验站点根路径和目标文件。地图里的参考资料可能在点开某一节后才显示。
 function checkLink(name, url) {
+  // Make sure links to supporting materials survive future directory changes.
+  const main = brand.repository + '/blob/main/';
+  if (url.href.startsWith(main)) {
+    const file = decodeURIComponent(url.pathname.slice(new URL(main).pathname.length));
+    assert(existsSync(join('..', file)), name + ' links to a missing repository file: ' + file);
+  }
   if (url.origin !== base.origin) return;
   const path = decodeURIComponent(url.pathname);
-  assert(path.startsWith(base.pathname), name + ' points outside /AgenticRL/: ' + path);
+  assert(path.startsWith(base.pathname), name + ' points outside /ai-infra-wendao/: ' + path);
   const target = join('build', path.slice(base.pathname.length), path.endsWith('/') ? 'index.html' : '');
   assert(existsSync(target) && statSync(target).isFile(), name + ' → ' + path);
 }
 const html = readdirSync('build', {recursive: true}).filter(name => name.endsWith('.html'));
 assert(html.length > 5, 'Missing site');
+assert(read('sitemap.xml').includes(brand.website+'world/'));
+for (const feed of ['blog/rss.xml','blog/atom.xml']) {
+  assert(read(feed).includes(brand.siteName),feed+' lacks site name');
+}
 for (const name of html) {
   // 404.html 的框架自动生成的 canonical/hreflang 指向虚拟页面，只检查其导航和资源。
   const page = name === '404.html' ? read(name).replace(/<link [^>]*rel="(?:canonical|alternate)"[^>]*>/g, '') : read(name);
@@ -327,14 +339,14 @@ for (const [file, signature, offset] of [
 }
 
 for (const [page, marker] of Object.entries({
-  'index.html': '问道书院',
+  'index.html': '问道 AI Infra',
   'docs/start/intro/index.html': '算',
   'docs/frameworks/verl/intro/index.html': '自动批卷',
   'docs/frameworks/uni-agent/intro/index.html': '这是模型的成绩吗？',
   'docs/labs/verl-reissue/index.html': '模拟一次程序重启',
   'blog/why-rollouts-repeat/index.html': '交卷记录',
-  'blog/rss.xml': '/AgenticRL/blog/why-rollouts-repeat/',
-  'blog/atom.xml': '/AgenticRL/blog/why-rollouts-repeat/',
+  'blog/rss.xml': '/ai-infra-wendao/blog/why-rollouts-repeat/',
+  'blog/atom.xml': '/ai-infra-wendao/blog/why-rollouts-repeat/',
 })) assert(read(page).includes(marker), page + ' lacks ' + marker);
 
 // 检查静态正文，避免只在网页标题、元数据或客户端脚本里找到这些字。
@@ -382,7 +394,7 @@ const directoryPage = checkPage('practice/', ['框架实践', '实验', ...proje
 assert(directoryPage.includes('/docs/frameworks/areal/intro/#async-admission'));
 assert(checkPage('docs/frameworks/areal/intro/', ['StalenessManager','verl']).includes('id="async-admission"'));
 assert(checkPage('docs/advanced/async/', ['全异步流式']).includes('class="async-modes"'));
-const paths = new Set([...directoryPage.matchAll(/href="\/AgenticRL\/docs\/frameworks\/([^/]+)\/intro\/"/g)].map(m=>m[1]));
+const paths = new Set([...directoryPage.matchAll(/href="\/ai-infra-wendao\/docs\/frameworks\/([^/]+)\/intro\/"/g)].map(m=>m[1]));
 assert.equal(paths.size, projects.length,'Every framework needs an internal tutorial');
 const infra=checkPage('infra/',['工程进阶','算法与数值一致性']);
 assert.equal(advanced.length,12);
@@ -391,7 +403,8 @@ assert.deepEqual([...infra.matchAll(/class="sys-count">(\d+)</g)].map(m=>m[1]),
   advanced.map((_,i)=>String(i).padStart(2,'0')));
 checkPage('docs/advanced/memory/', ['显存账本','参数','梯度','优化器状态','激活值','KV Cache']);
 checkPage('glossary/',['术语词典','GRPO','KV Cache']);
-checkPage('',['从第一关开始','选航向','翻三张卡','答对两题','入门六关学基础','八境历练边玩边测','系统实战跑代码']);
+checkPage('world/',['AI Infra 江湖','第一卷 · 山河问道','RL Infra']);
+checkPage('',['问道 AI Infra','第一卷 · 山河问道','从第一关开始','选航向','翻三张卡','答对两题','入门六关学基础','AI Infra 江湖八境历练','RL Infra','系统实战跑代码']);
 assert.equal(infra.match(/class="infra-terms"/g)?.length,advanced.length);
 for(const chapter of ['parallel','inference']){
   const script='labs/'+chapter+'.py';

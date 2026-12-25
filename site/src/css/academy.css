@@ -31,7 +31,8 @@ button.arl-link:disabled{opacity:.5;text-decoration:none}
 .arl-nav{height:var(--ifm-navbar-height);position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .arl-nav-inner,.arl-links,.arl-brand,.arl-tools{display:flex;align-items:center}
 .arl-nav-inner{max-width:1540px;padding:0 5%;margin:auto;justify-content:space-between;height:100%}
-.arl-brand,.arl-brand:hover{font:600 26px/1 Georgia,'Times New Roman',serif;letter-spacing:-.75px;gap:8px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.arl-brand{font:600 26px/1 Georgia,'Times New Roman',serif;letter-spacing:-.75px;gap:8px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.arl-brand:hover{color:var(--jade);text-decoration:none}
 [data-theme=dark] .arl-brand img{filter:brightness(2.1) saturate(.55)}
 .arl-links{gap:clamp(22px,2.9vw,50px);height:100%}
 .arl-links a{position:relative;color:var(--ink);letter-spacing:.045em;font-size:16px;line-height:2.7;white-space:nowrap}

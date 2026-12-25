@@ -1,6 +1,6 @@
 # 从一条轨迹开始学 Agentic RL
 
-[可靠性源码导读](README.md) · [复现命令和验证范围](CHECKS.md) · [源码版本](frameworks.lock.json)
+[问道 AI Infra · 框架实践](https://njuyaolinxia-design.github.io/ai-infra-wendao/practice/) · [可靠性源码导读](RELIABILITY.md) · [复现命令和验证范围](CHECKS.md) · [源码版本](../labs/frameworks.lock.json)
 
 假设同一道题让模型独立回答四次，服务在两次回答完成后崩溃。重启后还要生成几次？用这个问题串起采样、评分、入队和恢复，就能看清这些项目分别负责什么。
 
@@ -19,10 +19,10 @@
 准备 Git 和 Python 3.10+。已有仓库的读者从项目根目录执行最后两行。
 
 ```bash
-git clone https://github.com/njuyaolinxia-design/AgenticRL.git
-cd AgenticRL
-python3 fetch_sources.py
-python3 -B compare_verl_recovery.py
+git clone https://github.com/njuyaolinxia-design/ai-infra-wendao.git
+cd ai-infra-wendao
+python3 labs/fetch_sources.py
+python3 -B labs/compare_verl_recovery.py
 ```
 
 **先猜再跑。** 第 5 步恢复时，一个处于 `running` 的问题已生成第 0、2 条回答，缺少第 1、3 条。先写下你的预测，再核对输出。
@@ -100,8 +100,8 @@ python3 -B compare_verl_recovery.py
 先读 [副作用一致性测试](https://github.com/Zhou-jiecheng/Belayer/blob/9102256a10741f74727b3e9e6e5826a11295a72c/swe-rl/tests/test_validate_swe_checkpoint_correctness.py#L31)。假设第 2 步只应写一行日志，实际却写了两行，另一个文件消失，第 3 步只留下开始标记。预测这三种异常会触发哪些断言。
 
 ```bash
-python3 fetch_sources.py --all
-python3 fetch_sources.py --all --check
+python3 labs/fetch_sources.py --all
+python3 labs/fetch_sources.py --all --check
 python3 -IB frameworks/Belayer/swe-rl/tests/test_validate_swe_checkpoint_correctness.py
 ```
 
@@ -115,4 +115,4 @@ python3 -IB frameworks/Belayer/swe-rl/tests/test_validate_swe_checkpoint_correct
 2. **Agent Lightning** 的同一任务 ID 能在什么范围内避免重复入队？
 3. **Belayer** 要看哪些文件证据才能发现动作被重复执行？
 
-把答案写成一张表，列出每层保存的状态、故障后可用的证据、仍可能重复的工作。各项目有各自的运行环境，这是一道设计比较题。更多源码和配置条件见 [可靠性导读](README.md)。
+把答案写成一张表，列出每层保存的状态、故障后可用的证据、仍可能重复的工作。各项目有各自的运行环境，这是一道设计比较题。更多源码和配置条件见 [可靠性导读](RELIABILITY.md)。

@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 import {revision,sourceURL} from './sourceTrail.js';
 
 // Indentation outside the excerpt is omitted. The three events below are
@@ -90,7 +91,7 @@ export function handoffText(draft,plan){
   if(!result.ok||!plan.complete)return '';
   const run=runFor(draft.patch);
   return [
-    '# 山河问道 · verl 加法助手修复交接单','',
+    '# '+brand.siteName+' · verl 加法助手修复交接单','',
     '教学工单 V-128 · 已完成 '+plan.done+' 步实战。日志和复测为课堂模拟，源码来自下方固定版本。没有执行线上发布。','',
     '## 审阅摘要',result.message,'',
     '## 故障证据','31 + 26 的三次工具回信均为 57。合并后的长度上限为 128 个词元。每格代表一个词元。',

@@ -43,7 +43,7 @@ function Bag({progress, close, choose, reset}) {
           <Icon name="arrow" size={17}/>
         </button>;
       })}
-      {confirm?<div><p>清空本浏览器的八境进度、随身法宝、突破道印和手记中的八境对战记录及今日战绩？书院六关及印谱会保留。</p>
+      {confirm?<div><p>清空本浏览器的八境进度、随身法宝、突破道印和手记中的八境对战记录及今日战绩？入门六关及印谱会保留。</p>
         <div className="wd-actions">
           <button type="button" className="wd-btn" onClick={()=>ask(false)}>取消</button>
           <button type="button" className="wd-btn" onClick={reset}>确认清空八境</button>
@@ -94,10 +94,16 @@ export default function World() {
     query.set('move', n);
     history.replace({pathname, search:'?'+query, state});
   }
-  return <Layout title="山河问道 · 八境地图" description="从问津渡划船到问道峰验证训练方案，沿途与八位守关灵兽过招。切换地点，查看学习目标、知识模块和下一步练习。">
+  return <Layout title="AI Infra 江湖 · 八境历练" description="第一卷「山河问道」聚焦强化学习系统（RL Infra）。从问津渡划船到问道峰验证训练方案，沿途与八位守关灵兽过招。">
     <main className="arl-wrap wd-world">
       <header className="wd-heading">
-        <div><h1 className="arl-brush">山河问道</h1><span>八境</span></div>
+        <div>
+          <div className="wd-title">
+            <h1 className="arl-brush"><span>AI Infra</span> 江湖</h1>
+            <p>第一卷 · 山河问道<span> · RL Infra</span></p>
+          </div>
+          <span>八境</span>
+        </div>
         <div className="wd-record">
           <div><strong>{progress.level}</strong><small>修炼 {progress.solved} / {totalMoves} 招</small>
             <progress aria-label="修炼进度" value={progress.solved} max={totalMoves}/></div>

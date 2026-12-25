@@ -18,7 +18,7 @@ const world=()=>describe(db.get(storageKey));
 const plan=()=>storyPlan(saved(),world());
 const today=localDay();
 const review=(day=today)=>cultivation(journal(saved(),describeProgress('000000'),world()),saved(),world(),day);
-const base='https://example.org/AgenticRL';
+const base='https://example.org/ai-infra-wendao';
 const report=()=>handover(plan(),world(),base);
 const letter=(id,ok,index=0,message='记录核对完毕')=>recordAttempt('letter',id,ok,{index,message});
 

@@ -84,7 +84,7 @@ export function Atlas({region, curriculum, select, start, sail, clock, setClock,
     </div>
     <div className="wd-shortcut">
       <h2>八境直达</h2>
-      <button type="button" className="wd-sail" onClick={sail} aria-haspopup="dialog"><Icon name="cube" size={17}/>书院 3D 行舟</button>
+      <button type="button" className="wd-sail" onClick={sail} aria-haspopup="dialog"><Icon name="cube" size={17}/>六关 3D 行舟</button>
     </div>
     <nav className="wd-stops" aria-label="选择修炼地点">
       {items.map(({id,place,label},i)=>{

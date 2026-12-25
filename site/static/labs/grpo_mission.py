@@ -1,4 +1,4 @@
-"""山河问道 · 明镜湖。用 Python 3.10+ 标准库训练一个只会答 7 或 9 的模型。
+"""问道 AI Infra · 明镜湖。用 Python 3.10+ 标准库训练一个只会答 7 或 9 的模型。
 
 python3 grpo_mission.py
 python3 grpo_mission.py --rule reverse --rounds 3 --steps 1

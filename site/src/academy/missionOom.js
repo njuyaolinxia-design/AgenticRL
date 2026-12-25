@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 import {modelGB} from './budget.js';
 
 // Decimal GB. All cards process distinct samples of the same length.
@@ -78,7 +79,7 @@ export function report(ticket,plan){
   const {id,cards,billions,reserve,capacity,perSample,target}=ticket;
   const {stage,micro,accumulation,states,total,left,activation,batch}=plan;
   return [
-    '# 山河问道 · 训练显存排障报告 '+id,'',
+    '# '+brand.siteName+' · 训练显存排障报告 '+id,'',
     '教学模拟，容量按十进制 GB 计算。'+billions+'B 模型，'+cards+' 张卡，每张 '+capacity+' GB。目标是用 '+target+' 份样本更新一次模型。',
     '每个参数按权重 2 字节、梯度 2 字节、优化器与主权重 12 字节计算。每份中间结果 '+perSample+' GB。',
     '按工单优先选能满足要求的最低分片等级，再尽量增加每卡每轮份数。','',

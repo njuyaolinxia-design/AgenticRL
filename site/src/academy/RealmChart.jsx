@@ -35,7 +35,7 @@ function Stamp({status}){
 }
 
 export default function RealmChart({items,active,onSelect}){
-  return <div className="rc-chart" role="group" aria-label="山河八境，选择一境查看学习路线">
+  return <div className="rc-chart" role="group" aria-label="AI Infra 江湖八境，选择一境查看学习路线">
     <div className="rc-land">
       <img className="rc-painting" src={painting} alt="" width="1536" height="1024" fetchPriority="high"/>
       {trails.map((trail,i)=><Trail key={i} trail={trail} river={i<2} active={active===items[i+1].id}

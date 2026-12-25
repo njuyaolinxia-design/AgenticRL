@@ -60,7 +60,7 @@ export function StudyMap({area,plan,select}){
   const after=items[area.number];
   return <div className="arl-wrap sm-guide" id="route">
     <header className="sm-header">
-      <div><h1>知识地图</h1><p>跟着四份代码补丁，从认识 AI 的一次尝试，到搭建能从故障中恢复的训练平台。</p></div>
+      <div><h1>知识地图</h1><p>跟着四份代码补丁学强化学习系统（RL Infra），从理解 AI 的一次尝试，到搭建能从故障中恢复的训练平台。</p></div>
       <nav aria-label="地图快捷入口">
         <a href="#loop"><Icon name="refresh" size={17}/>看训练流程</a>
         <a href="#planner"><Icon name="map" size={17}/>查先修</a>

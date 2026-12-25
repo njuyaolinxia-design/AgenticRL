@@ -1,4 +1,5 @@
-// 模块编号与仓库根目录 RL_INFRA_ROADMAP.md 一致。站内链接由页面统一补上 baseUrl。
+import brand from '../../brand.cjs';
+// 模块编号与references/RL_INFRA_ROADMAP.md 一致。站内链接由页面统一补上 baseUrl。
 export const domains = [
   {
     title: '强化学习基础',
@@ -309,7 +310,7 @@ export const domains = [
         links: [
           {label: '动手比较两版恢复规则', href: '/docs/labs/verl-reissue/'},
           {label: '从交卷记录追到源码', href: '/blog/why-rollouts-repeat/'},
-          {label: '核对实验覆盖范围', href: 'https://github.com/njuyaolinxia-design/AgenticRL/blob/main/CHECKS.md'},
+          {label: '核对实验覆盖范围', href: brand.repository+'/blob/main/references/CHECKS.md'},
         ],
       },
     ],

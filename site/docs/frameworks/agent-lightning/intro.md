@@ -64,7 +64,7 @@ False
 
 ## 4. 再往前一步，跑真正的接口测试
 
-完成[本仓库复现记录](https://github.com/njuyaolinxia-design/AgenticRL/blob/main/CHECKS.md)中“准备源码”和“在临时环境复现其他三个项目”的依赖安装部分，保留同一个 Bash 终端中的 `BASE` 与 `PY`。只执行这一项用例。
+完成[本仓库复现记录](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/main/references/CHECKS.md)中“准备源码”和“在临时环境复现其他三个项目”的依赖安装部分，保留同一个 Bash 终端中的 `BASE` 与 `PY`。只执行这一项用例。
 
 ```bash
 (

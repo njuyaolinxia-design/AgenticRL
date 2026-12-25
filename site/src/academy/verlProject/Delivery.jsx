@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -9,7 +10,7 @@ import {revision,sourceURL,trail} from './sourceTrail';
 import {runs,compare} from './bench';
 
 function reportText(plan){
-  const lines=['# 山河问道 · verl 加法助手实验报告','',
+  const lines=['# '+brand.siteName+' · verl 加法助手实验报告','',
     '本报告记录网页走读、教学故障、模拟计时和单参数策略训练。没有采集 GPU 数据。','',
     '## 源码证据 · '+revision,...trail.map(s=>'- ['+s.label+' · '+s.fn+' 第 '+s.target+' 行]('+sourceURL(s.file,s.target)+')'),
     '','## 故障复盘','第一步收到 16 行，只有 15 个不同的调用编号。A:2:0:1 重复，B:2:0:1 缺失。核对执行端档案，按原编号取回 B 的回信，恢复到 16 个不同编号。两个工具都返回 68，A 最终答对，B 报 69，按最终答案给 1、0 分。',
@@ -24,7 +25,7 @@ function reportText(plan){
     plan.handoff?'- 独立交付 · '+(plan.handoff.last?plan.handoff.proof:'待订正 · '+plan.handoff.message):'- 尚未提交独立交付工单。',
     plan.cpu?'- 导入的 CPU 报告与预期数字一致，未验证文件来源。':'- 尚未在网页核对 CPU 报告。','',
     '## 下一轮真实实验 · 待填写','- 设备、软件版本、模型、题集与镜像摘要','- 加法工具实际调用证据、失败数与正确数','- 至少三轮基线与三轮改动的第 2 至 5 步时间、吞吐和波动','- 检查点重载结果、改动取舍及回滚方法','',
-    '[双卡步骤](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/capstone/)'];
+    '[双卡步骤]('+brand.website+'docs/advanced/capstone/)'];
   return lines.join('\n')+'\n';
 }
 

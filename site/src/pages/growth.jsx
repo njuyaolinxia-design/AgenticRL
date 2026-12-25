@@ -28,7 +28,7 @@ function Character({world,done,graduated}){
       <Adept level={world.level} equipped={world.equipped} passed={world.passed.length} merits={done} graduated={graduated}/>
     </div>
     <div className="cg-title">
-      <div className="cg-tag"><span>山河问道</span>我的修炼者</div>
+      <div className="cg-tag"><span>AI Infra 江湖</span>我的修炼者</div>
       <h1 className="arl-brush">{world.level}<small>八境</small></h1>
       <div className="cg-held" aria-live="polite"><Icon name="seal" size={17}/>{seal?'随身 · '+seal.reward:'尚未佩戴法宝'}</div>
       <a className="cg-worn" href="#orders">{done?awards.slice(0,done).map(name=><span key={name}>{name}</span>):'完成首份委托，获得朱砂剑穗'}</a>
@@ -177,12 +177,12 @@ export default function Growth(){
     const base=window.location.href.split('/growth/')[0];
     const blob=new Blob([profileText(world,skills,plan,base)],{type:'text/markdown;charset=utf-8'});
     const a=document.createElement('a');
-    a.download='shanhe-growth.md';
+    a.download='ai-infra-wendao-growth.md';
     a.href=URL.createObjectURL(blob);
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   }
-  return <Layout title="修炼者成长" description="在山河问道查看境界与六项 RL Infra 工程能力，佩戴八境法宝，完成三份实战委托。">
+  return <Layout title="修炼者成长" description="在 AI Infra 江湖查看境界与六项 RL Infra 工程能力，佩戴八境法宝，完成三份实战委托。">
     <main className="arl-wrap cg-page">
       <nav className="cg-shortcuts" aria-label="修炼者成长">
         <b>修炼者成长</b>

@@ -1,8 +1,14 @@
 ---
 title: 更新记录与验证范围
 sidebar_label: 更新记录
-description: 问道书院的课程、实验边界、教程依据的上游版本和复现结果。
+description: 问道 AI Infra 的课程、实验边界、教程依据的上游版本和复现结果。
 ---
+
+## 2026 年 12 月 25 日 · 问道 AI Infra
+
+- [问道 AI Infra](/) 以强化学习训练系统（RL Infra）为主线。第一次来，从[问津渡](/journey/1/)尝试一次掌舵。想检验所学，到 [AI Infra 江湖](/world/)闯第一卷「山河问道」的八境。
+- 站点路径更新为 `/ai-infra-wendao/`。旧书签只需把开头的 `/AgenticRL/` 换成新路径，保留后面的课程地址。请用同一个浏览器和用户配置打开新地址，查看[原有进度](/progress/)。
+- 课程的[源码导读](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/main/references/RELIABILITY.md)和复现记录放在 `references/`，复现脚本放在 `labs/`。站内的 [verl 入门](../frameworks/verl/intro.md)已同步更新命令。
 
 ## 2026 年 12 月 24 日 · 从第一盏灯到独立交付
 
@@ -61,9 +67,9 @@ description: 问道书院的课程、实验边界、教程依据的上游版本�
 ## 2026 年 12 月 24 日 · RL Infra 工程师路线
 
 - [接手加法助手](/engineer/)的训练系统。先看 [verl #2150](https://github.com/verl-project/verl/issues/2150) 的判分差异，再沿 [verl #855](https://github.com/verl-project/verl/issues/855) 的调用栈查显存不足。工单引用历史环境，课堂练习另列假设。
-- 手机可复判第一卷六步 CPU 实验的 96 份训练答卷，或选择本机完整日志。文件只在浏览器中读取。电脑可用复判脚本对照固定版本的评分函数。
+- 手机可复判综合实战的六步 CPU 实验的 96 份训练答卷，或选择本机完整日志。文件只在浏览器中读取。电脑可用复判脚本对照固定版本的评分函数。
 - [四卡调优](/engineer/?station=distributed)比较换网络和重排任务，[异步采样](/engineer/?station=async)追踪每组答卷的版本。[独立设计](/engineer/?station=design)用两台机器完成一次重启演练，支持比较配置和下载设计书。时间线、显存和吞吐为教学推演，尚未进行 GPU 实测。
-- [修炼手记](/progress/#engineer)记录五站验收、最近通过的方案与复练原因，关联每日任务和间隔复习。原有主线、道印及第一卷验收继续独立计分。
+- [修炼手记](/progress/#engineer)记录五站验收、最近通过的方案与复练原因，关联每日任务和间隔复习。原有主线、道印及综合实战验收继续独立计分。
 
 ## 2026 年 12 月 24 日 · verl 综合实战
 
@@ -174,6 +180,6 @@ description: 问道书院的课程、实验边界、教程依据的上游版本�
 - [恢复实验](../labs/verl-reissue.md) 对比 `769b3e6` 和 `c147f56`。三项本地检查通过。网页演示以相同条件计算补发数量。
 - 首篇博客 [《轨迹已经存下来了，为什么还要重跑？》](/blog/why-rollouts-repeat/) 讨论一次中断如何影响尚未确认完成的工具操作。
 
-[源码版本清单](https://github.com/njuyaolinxia-design/AgenticRL/blob/main/frameworks.lock.json) · [实验记录](https://github.com/njuyaolinxia-design/AgenticRL/blob/main/CHECKS.md) · [反馈教程问题](https://github.com/njuyaolinxia-design/AgenticRL/issues)
+[源码版本清单](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/main/labs/frameworks.lock.json) · [实验记录](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/main/references/CHECKS.md) · [反馈教程问题](https://github.com/njuyaolinxia-design/ai-infra-wendao/issues)
 
 如果某一步和你看到的不一样，请附上教程页面、命令、版本及去除隐私信息的错误提示。请不要粘贴令牌、密钥或完整的个人路径。

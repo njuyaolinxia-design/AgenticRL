@@ -35,15 +35,15 @@ import Recover from '@site/src/components/Recover';
 网页演示不执行 Python。如果你想看看真实源码怎样做决定，先按 [verl 教程](../frameworks/verl/intro.md) 准备 Git 和 Python 3.10 或更新版本。在终端逐行执行，已有仓库的读者进入项目目录后从第三行开始。
 
 ```bash
-git clone https://github.com/njuyaolinxia-design/AgenticRL.git
-cd AgenticRL
-python3 fetch_sources.py
-python3 -B compare_verl_recovery.py
+git clone https://github.com/njuyaolinxia-design/ai-infra-wendao.git
+cd ai-infra-wendao
+python3 labs/fetch_sources.py
+python3 -B labs/compare_verl_recovery.py
 ```
 
 先找三行「重发」，数字应该依次为 **4、2、4**。末尾显示 `Ran 3 tests` 和 `OK` 说明三项检查通过。第一项覆盖四份卷子的 16 种交卷组合和再次恢复，另外两项检查缺失标记和整组完成。
 
-[实验脚本](https://github.com/njuyaolinxia-design/AgenticRL/blob/main/compare_verl_recovery.py) 使用两个版本的真实恢复方法，在内存里模拟队列和分发器。它测的是程序要求补发多少次。真正的集群还要运行模型、读取磁盘和调用工具，不能从这里推算节省的时间。[查看完整验证范围](https://github.com/njuyaolinxia-design/AgenticRL/blob/main/CHECKS.md)。
+[实验脚本](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/main/labs/compare_verl_recovery.py) 使用两个版本的真实恢复方法，在内存里模拟队列和分发器。它测的是程序要求补发多少次。真正的集群还要运行模型、读取磁盘和调用工具，不能从这里推算节省的时间。[查看完整验证范围](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/main/references/CHECKS.md)。
 
 ## 如果已经动过文件呢？
 

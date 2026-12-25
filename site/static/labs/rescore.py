@@ -1,4 +1,4 @@
-"""山河问道 · 只读复判六步 CPU 加法助手日志。Python 3.10+，无需安装依赖。
+"""问道 AI Infra · 只读复判六步 CPU 加法助手日志。Python 3.10+，无需安装依赖。
 
 python3 rescore.py pairs-cpu/events.jsonl
 python3 rescore.py half/events.jsonl continued/events.jsonl

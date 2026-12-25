@@ -14,7 +14,7 @@ function remember(status){
 const steps=['选起点','试一桨','找错题'];
 const paths=[
   ['book','刚接触强化学习','入门六关','第一关从问津渡出发。给小船选航向，翻开三张卡，再答对两题就能点灯。','/journey/1/','从问津渡开始'],
-  ['compass','想边玩边测','八境历练','在八境地图选一处地点，靠近灵兽或点挑战，用答题破招。完成本境招式后，再参加突破考核。','/world/','进入八境历练'],
+  ['compass','想边玩边测','八境历练','进入「AI Infra 江湖」，从问津渡开始。靠近灵兽或点挑战，答题就能破招。学完本境招式，再参加突破考核。','/world/','进入八境历练'],
   ['cube','想动手搭系统','verl 综合实战','跟着一道加法题读源码、排故障、跑训练。做完后沿工程师路线学调优，再试独立挑战。','/projects/verl/','训练加法助手'],
   ['search','已经会读日志','独立挑战','先找证据，再做对照实验，最后交修复方案。需要示范时，回工程师路线练一遍。','/challenge/','进入独立挑战'],
 ];
@@ -110,7 +110,7 @@ function Guide({close,next,resume,launch}){
       <div className="wg-content">
         <h2 ref={title} tabIndex={-1}>{['你想从哪里出发？','试着划一桨，再答一道题','正式闯关答错了，去哪儿找原题？'][step]}</h2>
         {step===0&&<>
-          <p>先选一个目标。三步练完，再带你去对应的起点。</p>
+          <p>第一次学，先选「入门六关」。三步练完，带你去正式闯关。</p>
           <div className="wg-routes" role="group" aria-label="选择学习目标">
             {paths.map(([icon,goal,name],i)=><button type="button" key={name} data-route={i}
               aria-pressed={choice===i} onClick={()=>pick(i)}>

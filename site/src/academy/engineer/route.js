@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 // This small manifest is shared by the world, syllabus, dashboard and daily
 // scheduler. Keep the interactive simulators in the engineer page bundle.
 export const routeUrl='/engineer/';
@@ -44,7 +45,7 @@ export function engineerProgress(saved){
 }
 
 export function logbook(plan,baseUrl){
-  const lines=['# 山河问道 · RL Infra 工程实践记录','',
+  const lines=['# '+brand.siteName+' · RL Infra 工程实践记录','',
     '加法助手从故障定位到系统设计。公开工单仅用于分析，实验参数为教学条件，未测量真实集群。','',
     '曾通过 '+plan.done+' / '+plan.rows.length+' 站，待订正 '+plan.rows.filter(s=>s.retry).length+' 站。',''];
   for(const s of plan.rows){

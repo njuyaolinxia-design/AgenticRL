@@ -4,8 +4,9 @@ import {useLearning} from './useLearning';
 import {lessons} from './lessons';
 import {describeProgress,progressActions,readProgress,serverProgress,subscribeProgress} from './progress.js';
 import {lessonToSystem,stages,systemPath} from './path';
+import brand from '../../brand.cjs';
 
-export const repo = 'https://github.com/njuyaolinxia-design/AgenticRL';
+export const repo = brand.repository;
 export const numerals = '〇一二三四五六七八九';
 export const course = id => '/journey/' + id + '/';
 export const pad = n => String(n).padStart(2, '0');
@@ -130,7 +131,7 @@ export function Stamps({onClose}){
     {count===6&&<Link className="arl-link seal-done" to="/systems/" onClick={onClose}>进入系统实战 <Icon name="arrow" size={17}/></Link>}
     <div><Link className="arl-link seal-done" to="/growth/" onClick={onClose}><Icon name="compass" size={17}/>修炼者成长 · 法宝、委托与能力</Link></div>
     <div><Link className="arl-link seal-done" to="/progress/" onClick={onClose}><Icon name="book" size={17}/>修炼手记 · 今日任务、复习与突破</Link></div>
-    <div><Link className="arl-link seal-done" to="/world/" onClick={onClose}><Icon name="map" size={17}/>山河问道 · 查看八境修炼进度</Link></div>
+    <div><Link className="arl-link seal-done" to="/world/" onClick={onClose}><Icon name="map" size={17}/>{brand.worldName} · 查看八境修炼进度</Link></div>
     <p className="arl-note">{volatile?'浏览器存储不可用。本次仍可学习，刷新后记录可能丢失。':'进度和停靠位置保存在当前浏览器，清除站点数据后会重置。'}</p>
     {confirm?<div className="stamp-reset"><strong>清空六关答题、课内实验、印章、停靠位置及相关复习和今日记录？其他记录与八境法宝保留。</strong><button className="arl-link" onClick={()=>setConfirm(false)}>取消</button><button className="arl-danger" onClick={()=>{reset();setConfirm(false);}}>确认清空</button></div>:
       <button className="arl-link" disabled={!started&&!hasRecord} onClick={()=>setConfirm(true)}><Icon name="refresh" size={16}/> 重新开始</button>}

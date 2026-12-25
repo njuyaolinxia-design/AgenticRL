@@ -68,4 +68,4 @@ tags: [verl, 可靠性]
 
 </details>
 
-你可以在普通电脑上[亲手做这次恢复实验](/docs/labs/verl-reissue/)。[实验脚本](https://github.com/njuyaolinxia-design/AgenticRL/blob/f32f52e3e5b7f701d5d3eda79c39f6866b695c19/compare_verl_recovery.py)执行了两版 verl 的恢复方法，用内存模拟队列和任务分发。三项测试均通过，其中一项覆盖了四份答卷的全部 16 种完成组合。这里测到的是程序决定补发多少次，实际训练能节省多少时间还需要在真实集群上测量。
+你可以在普通电脑上[亲手做这次恢复实验](/docs/labs/verl-reissue/)。[实验脚本](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/f32f52e3e5b7f701d5d3eda79c39f6866b695c19/compare_verl_recovery.py)执行了两版 verl 的恢复方法，用内存模拟队列和任务分发。三项测试均通过，其中一项覆盖了四份答卷的全部 16 种完成组合。这里测到的是程序决定补发多少次，实际训练能节省多少时间还需要在真实集群上测量。

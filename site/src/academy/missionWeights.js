@@ -1,3 +1,4 @@
+import brand from '../../brand.cjs';
 // A test request runs on each machine at the same instant. Its receipt
 // describes NOW. The independent answers below were generated earlier.
 export const tickets=[
@@ -82,7 +83,7 @@ export function report(ticket){
   const {machine,keep}=solution(ticket);
   const {target,limit,probes,id}=ticket;
   return [
-    '# 山河问道 · 模型版本排障报告 '+id,'',
+    '# '+brand.siteName+' · 模型版本排障报告 '+id,'',
     '教学模拟。收到的新请求必须用 v'+target+'。此前的独立答卷按作答记录检查，最多可落后 '+limit+' 版。','',
     '## 当前接单检查','',
     ...probes.map((v,i)=>'- '+(i+1)+' 号机试答使用 v'+v+'。'+(v===target?'符合要求。':'暂停接单。')),

@@ -1,4 +1,4 @@
-"""山河问道 · 用 CPU 训练一个跟随工具答案的小策略。Python 3.10+ 标准库。
+"""问道 AI Infra · 用 CPU 训练一个跟随工具答案的小策略。Python 3.10+ 标准库。
 
 python3 verl_project.py --out ./pairs-cpu
 python3 verl_project.py --out ./half --stop-after 3
@@ -209,7 +209,7 @@ def write_report(out, history, incident, timing):
     save(out / "report.json", report)
     save(out / "benchmark.json", timing)
     lines = [
-        "# 山河问道 · CPU 加法助手", "",
+        "# 问道 AI Infra · CPU 加法助手", "",
         "每次尝试调用一次加法工具。模型只学最后一步该照抄结果还是多报 1。",
         "本次没有运行 verl 或大模型。训练与评估固定随机种子。", "",
         "## 第一批回信", "",

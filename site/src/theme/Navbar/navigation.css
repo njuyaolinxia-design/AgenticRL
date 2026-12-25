@@ -71,3 +71,18 @@
   .arl-links .nav-trigger svg{transition:transform .16s ease-out}
   .arl-links .nav-panel a{transition:background-color .16s ease-out}
 }
+
+.arl-nav .arl-brand span{
+  font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;
+  font-weight:700;letter-spacing:-.02em
+}
+@media(max-width:480px){
+  .arl-nav .arl-brand,.arl-nav .arl-brand:hover{font-size:clamp(17px,5.1vw,21px);gap:4px}
+  .arl-nav .arl-brand img{width:clamp(28px,9vw,40px)}
+  .arl-nav .arl-tools .arl-icon{width:38px;min-height:44px}
+  .arl-nav .arl-tools .arl-light{margin-left:0}
+}
+@media(max-width:355px){
+  .arl-nav .arl-tools .arl-album svg{display:none}
+  .arl-nav .arl-tools .arl-album{padding-inline:2px}
+}

@@ -19,18 +19,27 @@
 .scroll-heading{position:absolute;z-index:3;left:5.5%;top:39%;transform:translateY(-50%);pointer-events:none}
 .scroll-heading .arl-kicker{color:#315d51;font-size:clamp(12px,1vw,16px);letter-spacing:.145em}
 .scroll-heading h1{
-  display:flex;align-items:center;font-size:clamp(62px,6.44vw,156px);
+  display:flex;align-items:center;font-size:clamp(60px,5.88vw,150px);
   color:#19332c;margin:.13em 0 .12em -.04em;letter-spacing:.015em;white-space:nowrap
 }
+.scroll-heading .hero-name{
+  font:600 .62em/1 Georgia,"Times New Roman",serif;
+  letter-spacing:-.038em;word-spacing:.08em;margin:.06em 0 0 .29em
+}
+.scroll-heading .hero-mark{font-size:max(12px,.19em);margin-left:.75em}
 .scroll-heading p{
   color:#354539;font:600 clamp(14px,1.2vw,22px)/1.65 var(--serif);letter-spacing:.015em;margin:0;
   text-shadow:0 1px 4px #fff9e5
 }
+.scroll-heading .hero-subject{
+  color:#1f4e42;font-size:clamp(16px,1.44vw,25px);letter-spacing:.025em;
+  margin-bottom:clamp(8px,1vw,18px)
+}
 .scroll-heading .book-progress{margin-top:4px;font-size:clamp(14px,1.07vw,18px)}
 .scroll-heading .last-course{pointer-events:auto;color:#204f42;text-decoration:underline;text-underline-offset:3px}
 .scroll-heading .last-course:hover{color:#91341c}
-.scroll-heading .hero-actions{margin-top:clamp(17px,2vw,40px);gap:clamp(22px,2.1vw,34px);pointer-events:auto}
-.scroll-heading .arl-btn{min-width:144px;min-height:49px}
+.scroll-heading .hero-actions{margin-top:clamp(17px,2vw,40px);gap:clamp(22px,2.1vw,34px)}
+.scroll-heading .arl-btn{pointer-events:auto;min-width:144px;min-height:49px}
 .first-steps{
   display:flex;align-items:center;gap:.65em;margin:9px 0 0;padding:0;list-style:none;
   font:600 clamp(14px,1.14vw,20px)/1.6 var(--serif);color:#234f44
@@ -65,7 +74,7 @@
   color:#1e3e34;text-decoration:none;background:var(--surface);white-space:nowrap;
   border-radius:6px;border:1px solid var(--edge);
   box-shadow:inset 0 0 0 3px #fffdf660,inset 0 0 0 4px #986d3736,0 3px 14px #182c2724;
-  transition:box-shadow .2s,background-color .2s
+  transition:box-shadow .2s
 }
 .sign-face:focus-visible{outline:3px solid #9f3927;outline-offset:3px}
 .revealed .sign-face{box-shadow:inset 0 0 0 3px #fffdf670,inset 0 0 0 4px #986d374a,0 0 0 2px #ffedbdb3,0 4px 15px #553a2026}
@@ -100,8 +109,22 @@
 .fast-track a:hover{color:var(--red);text-decoration:none}
 .fast-track svg{color:var(--red)}
 [data-theme=dark] .river-stage{filter:brightness(.83) saturate(.83)}
+[data-theme=dark] .academy-stage{background:var(--paper)}
+[data-theme=dark] .scroll-heading :is(h1,p,.book-progress,.last-course){color:var(--ink);text-shadow:none}
+[data-theme=dark] .scroll-heading :is(.hero-subject,.arl-kicker){color:var(--jade)}
+[data-theme=dark] .scroll-heading :is(.hero-mark,.book-progress strong,.last-course:hover){color:var(--red);border-color:currentColor}
+[data-theme=dark] .scroll-heading .first-steps{color:var(--ink)}
+[data-theme=dark] .first-steps li+li::before{border-color:var(--red)}
+[data-theme=dark] .scroll-heading .arl-btn{background:var(--jade);color:var(--paper)}
+@media(min-width:1021px){
+  /* Keep the copy readable over both the paper map and the WebGL sky. */
+  [data-theme=dark] .river-stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(90deg,#102922f5,#102922de 27%,#102922ad 33%,transparent 46%)
+  }
+}
 @media(min-width:1021px) and (max-width:1190px){
-  .scroll-heading{left:3.8%}
+  .scroll-heading{left:3.8%;top:37%}
   .sign-face{padding-inline:10px;min-width:116px}
   .place-subject{font-size:11.5px}
   .scroll-heading .arl-btn{min-height:44px;min-width:130px}
@@ -133,6 +156,7 @@
   .scroll-heading .arl-kicker:after{content:'';width:24px;height:1px;background:currentColor}
   .scroll-heading h1{margin:5px 0;font-size:clamp(52px,14.5vw,67px)}
   .scroll-heading p{font-size:clamp(14px,3.8vw,16px)}
+  .scroll-heading .hero-subject{font-size:clamp(16px,4.3vw,19px);margin-bottom:6px}
   .scroll-heading .arl-btn{font-size:16px;min-height:47px;min-width:182px;padding:9px 20px;gap:12px}
   .scroll-heading .first-steps{justify-content:center;margin-top:6px}
   .river-stage{margin-top:0}

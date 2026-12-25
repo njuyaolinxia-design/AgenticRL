@@ -4,6 +4,7 @@ import {useLocation} from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useColorMode} from '@docusaurus/theme-common';
 import {Icon,Stamps,repo} from '../../academy/common';
+import brand from '../../../brand.cjs';
 import './navigation.css';
 
 const sections=[
@@ -12,7 +13,7 @@ const sections=[
     {to:'/tutor/', label:'智能师父 · 砚舟答疑', hint:'问概念、查错题、安排今天的练习', icon:'book'},
     {to:'/story/', label:'师徒同行 · 八境来信', hint:'从问津渡开始，一路学到接手工坊', icon:'book'},
     {to:'/journey/', label:'入门六关', hint:'零基础，跟着小船学原理', icon:'compass', related:['/crossing/','/docs/start/']},
-    {to:'/world/', label:'山河问道 · 八境历练', hint:'御剑闯关，检验所学', icon:'map'},
+    {to:'/world/', label:brand.worldName, hint:'八境历练 · 用闯关检验所学', icon:'map'},
     {to:'/growth/', label:'修炼者成长', hint:'佩戴法宝，做委托，查看工程能力', icon:'seal'},
     {to:'/progress/', label:'修炼手记 · 薄弱点与推荐', icon:'book'},
     {to:'/systems/', label:'系统实战', icon:'cube'},
@@ -27,7 +28,7 @@ const sections=[
   ]},
   {to:'/map/', label:'知识地图', icon:'map'},
   {id:'nav-read', label:'资料与博客', links:[
-    {to:'/blog/', label:'技术博客', icon:'book'},
+    {to:'/blog/', label:'问道手记 · 技术博客', icon:'book'},
     {to:'/glossary/', label:'术语词典', icon:'search'},
     {to:'/library/', label:'视频与教材', icon:'compass'},
   ]},
@@ -101,7 +102,7 @@ export default function Navbar(){
   // Docusaurus measures .navbar for desktop TOC highlighting on docs and blog pages.
   return <>
     <nav aria-label="主导航" className="navbar arl-nav"><div className="arl-nav-inner">
-      <Link to="/" className="arl-brand" aria-label="Agentic RL · 书院首页"><img width="58" height="44" alt="" src={useBaseUrl('/img/mark.svg')}/>Agentic RL</Link>
+      <Link to="/" className="arl-brand" aria-label={brand.siteName+' · 首页'}><img width="58" height="44" alt="" src={useBaseUrl('/img/mark.svg')}/><span>{brand.siteName}</span></Link>
       <div className={'arl-links'+(menu?' open':'')} id="academy-menu">
         {sections.map(section=>section.links?
           <NavGroup key={section.id} {...{section,isCurrent,expanded,setExpanded}}/>:
@@ -110,7 +111,7 @@ export default function Navbar(){
             <Icon name={section.icon} size={17}/>{section.label}
           </Link>)}
         <div className="nav-aux">
-          <Link to="/" onClick={()=>setExpanded(null)}>书院首页</Link>
+          <Link to="/" onClick={()=>setExpanded(null)}>返回首页</Link>
           <a href={repo}>GitHub 仓库 <Icon name="external" size={15}/></a>
         </div>
       </div>

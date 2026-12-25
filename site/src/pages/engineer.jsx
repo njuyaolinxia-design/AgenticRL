@@ -28,7 +28,7 @@ const lessons={duty:Duty,memory:Memory,distributed:Distributed,async:AsyncSampli
 function Banner({plan,current}){
   return <>
     <header className="eng-hero">
-      <div className="arl-kicker">山河问道<em/>加法助手 · 第二卷</div>
+      <div className="arl-kicker">加法助手实战<em/>第二阶段 · 跟练</div>
       <h1>RL Infra 工程师路线</h1>
       <p>接手加法助手的训练系统。先排查两张真实工单，再给多台机器分配任务，最后演练掉线恢复。</p>
       <div className="eng-row">
@@ -62,7 +62,7 @@ function Support({step,plan}){
     </section>
     <section><h3>从哪儿开始？</h3>
       <p>第一次接触训练，可以先<a href="#primer">看一分钟导读</a>。按顺序做完五站，手机就够用。电脑实验选做。</p>
-      <Link to="/projects/verl/">回第一卷 · 训练加法助手 <Icon name="arrow" size={16}/></Link>
+      <Link to="/projects/verl/">回到 verl 实战 · 训练加法助手 <Icon name="arrow" size={16}/></Link>
       {plan.next&&plan.next!==step&&<Link to={plan.next.path+'#task'}>接着做 · {plan.next.label} <Icon name="arrow" size={16}/></Link>}
     </section>
   </aside>;

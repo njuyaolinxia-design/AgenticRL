@@ -1,4 +1,4 @@
-"""山河问道 · 拯救显存不足的训练任务。只需 Python 3.10+，无需显卡。
+"""问道 AI Infra · 拯救显存不足的训练任务。只需 Python 3.10+，无需显卡。
 
 python3 oom_mission.py
 python3 oom_mission.py --stage 3 --micro 2 --accumulation 2

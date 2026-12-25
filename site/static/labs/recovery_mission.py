@@ -1,4 +1,4 @@
-"""山河问道 · 归档塔训练恢复。教学模拟，Python 3.10+ 标准库，无需 GPU。
+"""问道 AI Infra · 归档塔训练恢复。教学模拟，Python 3.10+ 标准库，无需 GPU。
 
 python3 recovery_mission.py
 python3 recovery_mission.py --step 10 --first 57

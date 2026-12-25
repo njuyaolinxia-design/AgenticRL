@@ -70,7 +70,7 @@ export default function SystemLesson({id}){
         {(id===2||id===6)&&<div className="field-note"><Link to="/docs/advanced/sandbox/#receipts">独立排障 · 回执重发后，重新核对覆盖率 →</Link></div>}
         <div className="field-note"><strong>工程进阶</strong><Link to={advancedPath(chapter[0])}>{chapter[1]} →</Link></div>
         <div id="further"><Further refs={s.refs}/></div>
-        <Link className="arl-link" to={'/world/?realm='+realm}><Icon name="map" size={17}/>山河问道 · 去{place}试一招 →</Link>
+        <Link className="arl-link" to={'/world/?realm='+realm}><Icon name="map" size={17}/>八境历练 · 去{place}试一招 →</Link>
         <div className="lesson-refs"><b>知识地图</b><Link to={routeTo(station.id)+'#steps'}>{station.label} · 学习清单</Link><Link to="/map/#loop">一轮训练怎么运转？</Link>{s.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>
         <nav className="lesson-foot">
           <Link to={id===1?'/systems/':systemPath(id-1)}><Icon name="back" size={18}/>{id===1?'实战目录':'上一节'}</Link>

@@ -224,7 +224,7 @@ function Record({relics, onAttempt, resetFeedback}) {
 export function PeakReport() {
   const text = reportText();
   return <div className="wp-report">
-    <a className="wp-download" download="山河问道-模拟复验卷.txt"
+    <a className="wp-download" download="ai-infra-wendao-模拟复验卷.txt"
       href={'data:text/plain;charset=utf-8,'+encodeURIComponent(text)}>下载模拟复验卷 ↓</a>
     <details><summary>展开复验卷</summary><pre>{text}</pre></details>
   </div>;

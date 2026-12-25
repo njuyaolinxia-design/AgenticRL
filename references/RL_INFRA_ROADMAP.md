@@ -1,5 +1,7 @@
 # RL Infra 知识地图 · 从一次尝试到一套训练系统
 
+[问道 AI Infra · 互动知识地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/) · [第一次学强化学习？从问津渡开始](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/1/)
+
 [学习顺序](#path) · [运行全景](#loop) · [知识清单](#modules) · [贯穿实验](#cases) · [框架实践](#practice) · [专题方向](#branches)
 
 **RL Infra 是让强化学习反复运行、正确学习、可以扩展并且出错后能够恢复的一整套基础设施。** 这里把学习对象分成七个知识域和一个综合实践模块。前 21 个模块按问题划分，最后再把同一批问题带进具体框架。
@@ -203,11 +205,11 @@ for case, scores in [
 
 ### 第三题　生成了四份答案中的两份，重启后要再发几份
 
-已有[在线实验说明](https://njuyaolinxia-design.github.io/AgenticRL/docs/labs/verl-reissue/)和[本地脚本](compare_verl_recovery.py)。克隆本仓库后，在根目录执行以下命令。需要 Git、Python 3.10 以上和首次拉取源码的网络访问。
+已有[在线实验说明](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/labs/verl-reissue/)和[本地脚本](../labs/compare_verl_recovery.py)。克隆本仓库后，在根目录执行以下命令。需要 Git、Python 3.10 以上和首次拉取源码的网络访问。
 
 ```bash
-python3 fetch_sources.py
-python3 -B compare_verl_recovery.py
+python3 labs/fetch_sources.py
+python3 -B labs/compare_verl_recovery.py
 ```
 
 在一组仍为 `running` 的请求里，第 0、2 份完成。对照两个固定版本，Uni-Agent 使用的 verl `769b3e6` 重发 4 份。verl `c147f56` 读到完成标记时补发 2 份，只有轨迹而没有完成标记时重发 4 份。程序调用实际的恢复方法，队列与分发器使用内存模拟。这个结果说明了调度决策，真实持久化、GPU 开销和外部动作是否重复需要另测。关联 05、07、13、20、22。
@@ -228,7 +230,7 @@ python3 -B compare_verl_recovery.py
 <a id="practice"></a>
 ## 22　综合实践 · 用框架和组件查证同一个问题
 
-先画流程，再选项目。以下 11 个项目涵盖训练框架、运行时、数据组件和研究原型，各自覆盖的边界不同。每次挑一行就够。具体入口见[分项目源码导读](LEARNING_PATHS.md)、[可靠性调研](README.md)、[固定版本](frameworks.lock.json)和[验证范围](CHECKS.md)。
+先画流程，再选项目。以下 11 个项目涵盖训练框架、运行时、数据组件和研究原型，各自覆盖的边界不同。每次挑一行就够。具体入口见[分项目源码导读](LEARNING_PATHS.md)、[可靠性调研](RELIABILITY.md)、[固定版本](../labs/frameworks.lock.json)和[验证范围](CHECKS.md)。
 
 | 带进源码的问题 | 复习模块 | 可选实践对象 | 提交的结果 |
 | --- | --- | --- | --- |

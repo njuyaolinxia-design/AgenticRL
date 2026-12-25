@@ -1,4 +1,4 @@
-"""山河问道 · 竹隐林。Python 3.10+，只用标准库，无须安装 verl。
+"""问道 AI Infra · 竹隐林。Python 3.10+，只用标准库，无须安装 verl。
 
 python3 verl_mission.py
 python3 verl_mission.py --case 1 --answers 1 2 1

@@ -1,4 +1,4 @@
-"""山河问道 · 独立挑战第一案。Python 3.10+，只读已有训练日志。
+"""问道 AI Infra · 独立挑战第一案。Python 3.10+，只读已有训练日志。
 
 python3 punctuation.py pairs-cpu/events.jsonl
 python3 punctuation.py half/events.jsonl continued/events.jsonl

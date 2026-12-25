@@ -1,4 +1,4 @@
-"""山河问道 · 百工坊训练队列。使用 Python 3.10+ 标准库，无需 GPU。
+"""问道 AI Infra · 百工坊训练队列。使用 Python 3.10+ 标准库，无需 GPU。
 
 python3 queue_mission.py
 python3 queue_mission.py --workers 2 --rate 10

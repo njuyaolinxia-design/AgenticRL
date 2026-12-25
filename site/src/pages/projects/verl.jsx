@@ -102,7 +102,7 @@ export default function VerlProject(){
   return <Layout title="verl 实战 · 训练一个会用工具的加法助手" description="跟着同一道加法题，读懂 verl 源码、排查回信丢失、比较吞吐、训练一个可恢复的小策略，再接入真实双卡实验。">
     <main className="arl-wrap vp-page">
       <header className="vp-banner">
-        <div className="arl-kicker">山河问道<em/>综合实战 · verl</div>
+        <div className="arl-kicker">加法助手实战<em/>第一阶段 · verl</div>
         <h1>训练一个加法助手</h1>
         <p>计算器返回 17 + 51 = 68，模型交卷时却写了 69。跟着这道题找出原因，再训练它正确使用计算结果。</p>
         <div className="vp-row">

@@ -95,7 +95,7 @@ function AfterLesson({showAlbum,restart}){
    <div className="quiz-links">
      <Link className="arl-btn" to={task.path}>{task.action}<Icon name="arrow"/></Link>
      {!!next&&task.kind!=='lesson'&&<Link className="arl-link" to={lessonTarget(next,course,saved).path}>先学第{numerals[next]}关</Link>}
-     <Link className="arl-link" to="/">回书院看灯</Link>
+     <Link className="arl-link" to="/">回首页看灯</Link>
      <button className="arl-link" onClick={showAlbum}>我的印谱</button>
      <button className="arl-link" onClick={restart}>再练一次</button>
    </div>
@@ -259,7 +259,7 @@ export default function Lesson({id}){
          {id===5&&<div className="field-note"><strong>进阶选做</strong><Link to="/missions/grpo/">给四份答案打完分，下一次答对的概率会变多少？ →</Link></div>}
          <Further refs={g.refs}/>
          <Link className="arl-link" to={id===5?'/world/?realm=lake':id===6?'/world/?realm=peak':'/world/?realm=ferry'}>
-           <Icon name="map" size={17}/>山河问道 · {id===5?'到明镜湖重评原卷':id===6?'去问道峰核对成功率':'回问津渡挑战引路锦鲤'} →
+           <Icon name="map" size={17}/>八境历练 · {id===5?'到明镜湖重评原卷':id===6?'去问道峰核对成功率':'回问津渡挑战引路锦鲤'} →
          </Link>
        </section>
        <div className="lesson-refs"><b>在知识地图中继续读</b><Link to="/map/?realm=ferry#steps">问津渡 · 学习清单</Link>{l.modules.map(n=><Link key={n} to={'/map/#m'+n}>{pad(n)} {modules[n-1].title}</Link>)}</div>

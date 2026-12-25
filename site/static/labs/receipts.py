@@ -1,4 +1,4 @@
-"""山河问道 | 从第六关的覆盖率，到重试后还能相信的判卷表。
+"""问道 AI Infra | 从第六关的覆盖率，到重试后还能相信的判卷表。
 
 在文件所在目录运行 python3 receipts.py 。仅使用标准库。
 想自己改代码，可把 summarize 替换成自己的实现，再运行 python3 receipts.py --check。

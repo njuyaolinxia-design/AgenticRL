@@ -20,7 +20,7 @@ import {checkProject} from './check-project-ui.mjs';
 import {checkTickets} from './check-tickets.mjs';
 
 const root=process.argv[2] || 'build';
-const site='https://njuyaolinxia-design.github.io/AgenticRL/';
+const site='https://njuyaolinxia-design.github.io/ai-infra-wendao/';
 class LocalScripts extends ResourceLoader {
   fetch(url,opts) {
     if(opts.element?.localName!=='script' || !url.startsWith(site+'assets/js/'))return null;

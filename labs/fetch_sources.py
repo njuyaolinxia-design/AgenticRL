@@ -1,8 +1,9 @@
-"""按 frameworks.lock.json 浅拉源码。默认只下载 verl 恢复对照实验所需的三份源码。
+"""按 labs/frameworks.lock.json 将源码下载到仓库根目录下的 frameworks/。
 
-python3 fetch_sources.py --all          拉取全部项目和子模块，不下载 LFS 大文件
-python3 fetch_sources.py --check        离线核对实验所需的仓库地址与 HEAD
-python3 fetch_sources.py --all --check  离线核对所有仓库，不检查未提交的修改
+python3 labs/fetch_sources.py                拉取 verl 恢复对照实验所需的三份源码
+python3 labs/fetch_sources.py --all          拉取全部项目和子模块，不下载 LFS 大文件
+python3 labs/fetch_sources.py --check        离线核对实验所需的仓库地址与 HEAD
+python3 labs/fetch_sources.py --all --check  离线核对所有仓库，不检查未提交的修改
 """
 
 import argparse
@@ -15,7 +16,8 @@ import sys
 import tempfile
 
 
-ROOT = Path(__file__).resolve().parent
+LABS = Path(__file__).resolve().parent
+ROOT = LABS.parent
 REQUIRED = {"frameworks/verl", "frameworks/uni-agent", "frameworks/uni-agent/verl"}
 NAME = r"[A-Za-z0-9_][A-Za-z0-9_.-]*"
 
@@ -92,7 +94,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="包括全部仓库和子模块")
     parser.add_argument("--check", action="store_true", help="只核对版本，不联网或写入")
     args = parser.parse_args()
-    lock = json.loads((ROOT / "frameworks.lock.json").read_text(encoding="utf-8"))
+    lock = json.loads((LABS / "frameworks.lock.json").read_text(encoding="utf-8"))
     repos = list(entries(lock["repositories"]))
     if not REQUIRED.issubset({item[0] for item in repos}):
         raise ValueError("版本清单缺少 verl 对照实验所需的仓库")

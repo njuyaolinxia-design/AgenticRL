@@ -1,3 +1,4 @@
+import brand from '../../../brand.cjs';
 import {sourceURL} from '../verlProject/sourceTrail.js';
 import {replay} from '../engineer/incidents.js';
 
@@ -50,12 +51,12 @@ const signal={
   id:'signal',title:'加法助手的训练分数突然变了',
   brief:'交班后，96 份训练答卷的判对数从 66 降到 31。同题两份答案得分不同，叫有分差的组，这样的组反而从 16 增到 31。找出同题两份的复判记录和判分程序的比较逻辑，解释为何数据没少，信号却变了。',
   source:'verl #9205 · GSM8K 数学题评分',url:'https://github.com/verl-project/verl/issues/9205',
-  scope:'96 份答卷取自第一卷六步 CPU 实验。参照工单，只改变每题第二份的排版，用 verl c147f56 的评分函数复判。这里重放的是教学实验，未重新训练模型。',
+  scope:'96 份答卷取自加法助手的六步 CPU 实验。参照工单，只改变每题第二份的排版，用 verl c147f56 的评分函数复判。这里重放的是教学实验，未重新训练模型。',
   evidence:[
-    {id:'raw',label:'第一卷 · 第 1 步存档',kind:'日志',
+    {id:'raw',label:'加法助手 · 第 1 步存档',kind:'日志',
       body:'CPU 训练实录摘编\n收到 16 份，取回缺件后唯一编号 16 个。\n答对 9 份，有分差的组 5 个。\n六步共 48 题，每题答两次。\n原始答案只会给出正确数字或多报 1。',
-      url:'https://njuyaolinxia-design.github.io/AgenticRL/labs/pairs-events.jsonl'},
-    {id:'log',label:'值班记录 · 第 3 题',kind:'日志',url:'https://njuyaolinxia-design.github.io/AgenticRL/labs/punctuation.py',
+      url:brand.website+'labs/pairs-events.jsonl'},
+    {id:'log',label:'值班记录 · 第 3 题',kind:'日志',url:brand.website+'labs/punctuation.py',
       body:'固定版复判实录 · 第 1 步第 3 题\n23 + 85，标准答案为 "108"。\nE 交卷 "#### 108"\n取出 "108"　得 1 分\nF 交卷 "#### 108."\n取出 "108."　得 0 分\n两份使用相同的严格规则。'},
     {id:'group',label:'组内比较',kind:'源码',
       body:'core_algos.py · 第 351 至 359 行节选\nid2mean[idx] = torch.mean(scores_tensor)\n每份得分减去同组均分后，再按设置决定是否缩放。两份原本都是 1 分时，都与平均分持平。',
@@ -75,7 +76,7 @@ const signal={
   controls:[
     ['parser','取答案方式',[['strict','严格 · 找 #### 后的数字'],['flexible','宽松 · 取最后一个数字']]],
     ['cleanup','提取后怎样处理',[['raw','按原样比较'],['all','删掉所有英文点号'],['suffix','仅去掉合法数字末尾的单个句号']]],
-    ['sample','复判输入',[['mixed','故障答卷'],['original','换回第一卷原卷']]],
+    ['sample','复判输入',[['mixed','故障答卷'],['original','换回原始答卷']]],
   ],
   run(config){
     if(!valid(signal,config))throw new RangeError('检查取数方式、处理规则和输入样本。');

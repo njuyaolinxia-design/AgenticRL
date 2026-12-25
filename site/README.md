@@ -1,10 +1,10 @@
-# Agentic RL · 问道书院
+# 问道 AI Infra · 网站维护指南
 
-[中文站首页](https://njuyaolinxia-design.github.io/AgenticRL/) · [山河问道](https://njuyaolinxia-design.github.io/AgenticRL/world/) · [入门六关](https://njuyaolinxia-design.github.io/AgenticRL/journey/) · [知识地图](https://njuyaolinxia-design.github.io/AgenticRL/map/) · [框架实践](https://njuyaolinxia-design.github.io/AgenticRL/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/AgenticRL/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/AgenticRL/blog/rss.xml)
+[中文站首页](https://njuyaolinxia-design.github.io/ai-infra-wendao/) · [AI Infra 江湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/) · [入门六关](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/) · [知识地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/) · [框架实践](https://njuyaolinxia-design.github.io/ai-infra-wendao/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/ai-infra-wendao/blog/rss.xml)
 
-这是用 Docusaurus 构建、通过 GitHub Pages 发布的中文强化学习站。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/AgenticRL/infra/)用一节[显存预备课](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/memory/)和 11 节工程课把硬件、算法和真实系统连起来。
+本站聚焦 RL Infra，用 Docusaurus 构建并通过 GitHub Pages 发布。游戏世界「AI Infra 江湖」的第一卷「山河问道」把八境任务和系统实战串在一起。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/ai-infra-wendao/infra/)用一节[显存预备课](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/advanced/memory/)和 11 节工程课把硬件、算法和真实系统连起来。
 
-第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/AgenticRL/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/AgenticRL/library/)按问题选读。
+第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/ai-infra-wendao/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/ai-infra-wendao/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/ai-infra-wendao/library/)按问题选读。
 
 ## 砚舟带做项目与独立交付
 
@@ -15,13 +15,13 @@
 
 ## 综合实战 · 训练一个加法助手
 
-[打开 verl 实战](https://njuyaolinxia-design.github.io/AgenticRL/projects/verl/)。同一道加法题从调用工具、丢失回信、调度对照走到六步更新。每一境都能进入相应阶段，修炼手记保留首次与最近结果、订正和到期复习。通过任一步计入当日「知」，不替代原来的 64 项学习任务和八枚道印。
+[打开 verl 实战](https://njuyaolinxia-design.github.io/ai-infra-wendao/projects/verl/)。同一道加法题从调用工具、丢失回信、调度对照走到六步更新。每一境都能进入相应阶段，修炼手记保留首次与最近结果、订正和到期复习。通过任一步计入当日「知」，不替代原来的 64 项学习任务和八枚道印。
 
 - 网页第一步走读固定版 verl 的五处断点。第二步对照收发编号。第三步使用教学计时做保留或回滚决策，另可在本机计时查找 16 份回执。第四步运行单参数策略，第三步更新后存档，再从第四步恢复。完成四项可下载报告。
 - 在 `static/labs` 目录执行 `python3 verl_project.py --out ./pairs-cpu`，每次使用新目录。将完整的 `report.json` 交给网页本地核对。网页只记下核对成功的标记，不上传文件，也无法证明报告的来源。
-- [双卡实验](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/capstone/)沿用同一题集。真实日志验收检查编号、计时、验证结果和存档文件，工具执行证据与检查点重载仍需另查。尚未实测双卡效果。
+- [双卡实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/advanced/capstone/)沿用同一题集。真实日志验收检查编号、计时、验证结果和存档文件，工具执行证据与检查点重载仍需另查。尚未实测双卡效果。
 
-启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/AgenticRL/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
+启动和构建网站时使用 Python 3.10+ 的标准库从源文件生成 [verl-pairs.zip](https://njuyaolinxia-design.github.io/ai-infra-wendao/labs/verl-pairs.zip)。修改脚本后可直接运行 `python3 build-pairs.py` 刷新项目包。运行 `node check-source-trail.mjs` 时，若本机有 frameworks/verl 检出，会按固定提交逐行比对。
 
 ## 师父带练与实验复盘
 
@@ -53,7 +53,7 @@
 
 ## 修炼者成长与实战委托
 
-[成长页](https://njuyaolinxia-design.github.io/AgenticRL/growth/)将主线与实战归入六项能力，可回到每份练习查看依据。学员可佩戴八境法宝，辅助核对回执、分配显存和断电恢复。委托验收加入今日「知」和间隔复习，换题重练只更新记录，每单首次完成才增加一件配饰。
+[成长页](https://njuyaolinxia-design.github.io/ai-infra-wendao/growth/)将主线与实战归入六项能力，可回到每份练习查看依据。学员可佩戴八境法宝，辅助核对回执、分配显存和断电恢复。委托验收加入今日「知」和间隔复习，换题重练只更新记录，每单首次完成才增加一件配饰。
 
 第二、三份委托分别在前一份通过后开放。已通过百工坊或归档塔考核、工程师路线相关站点或独立挑战相关工单的学员，也可直接接对应委托。场景和数值均为教学模拟。八境称号仍依道印晋升，工程练习进度独立统计。
 
@@ -61,45 +61,45 @@
 
 ## 新手指南与工程师独立挑战
 
-第一次来可从[三步演练](https://njuyaolinxia-design.github.io/AgenticRL/?guide=1)认识课程、地图与手记。完成工程师路线后，试着独立处理[四张故障工单](https://njuyaolinxia-design.github.io/AgenticRL/challenge/)。先查日志、引用源码，再做对照实验，交付修复、验收和回滚方案。网页按结构化选择和复测结果判分，自述留给自己或同伴复核。草稿和成绩只存于当前浏览器，可导出交接单。
+第一次来可从[三步演练](https://njuyaolinxia-design.github.io/ai-infra-wendao/?guide=1)认识课程、地图与手记。完成工程师路线后，试着独立处理[四张故障工单](https://njuyaolinxia-design.github.io/ai-infra-wendao/challenge/)。先查日志、引用源码，再做对照实验，交付修复、验收和回滚方案。网页按结构化选择和复测结果判分，自述留给自己或同伴复核。草稿和成绩只存于当前浏览器，可导出交接单。
 
-解压[实验包](https://njuyaolinxia-design.github.io/AgenticRL/labs/incident-lab.zip)后，进入 incident 目录运行 `python3 punctuation.py pairs-events.jsonl`，在 96 份 CPU 训练答卷上注入标点变化并检查反例。其余三案用教学模型推演运行条件，未在 GPU 集群复现。运行 `npm run check:challenge` 可检查四案规则、复习与复判脚本。
+解压[实验包](https://njuyaolinxia-design.github.io/ai-infra-wendao/labs/incident-lab.zip)后，进入 incident 目录运行 `python3 punctuation.py pairs-events.jsonl`，在 96 份 CPU 训练答卷上注入标点变化并检查反例。其余三案用教学模型推演运行条件，未在 GPU 集群复现。运行 `npm run check:challenge` 可检查四案规则、复习与复判脚本。
 
 ## 工程师路线 · 接手加法助手
 
-[五站实战](https://njuyaolinxia-design.github.io/AgenticRL/engineer/)从两张公开的 verl 工单入手，依次练习复判、显存排查、多卡调优、异步采样和两个节点上的架构设计。选择配置，比较两次运行，演练重启后交付设计书和实践记录。工程师路线与第一卷、64 项主线分别计分，可在[修炼手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/#engineer)继续上次的练习。
+[五站实战](https://njuyaolinxia-design.github.io/ai-infra-wendao/engineer/)从两张公开的 verl 工单入手，依次练习复判、显存排查、多卡调优、异步采样和两个节点上的架构设计。选择配置，比较两次运行，演练重启后交付设计书和实践记录。工程师路线与 verl 综合实战、64 项主线分别计分，可在[修炼手记](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/#engineer)继续上次的练习。
 
-- 执行 `python3 build-pairs.py` 生成第一卷项目包和供手机复判的教学日志。进入 `static/labs`，执行 `python3 rescore.py pairs-events.jsonl`。也可以把路径替换成自己跑出的 `pairs-cpu/events.jsonl`。隐藏答案标记前后对照严格与宽松得分，原始文件保持不变。
+- 执行 `python3 build-pairs.py` 生成 verl 综合实战项目包和供手机复判的教学日志。进入 `static/labs`，执行 `python3 rescore.py pairs-events.jsonl`。也可以把路径替换成自己跑出的 `pairs-cpu/events.jsonl`。隐藏答案标记前后对照严格与宽松得分，原始文件保持不变。
 - 可选参数 `--verl ../../../frameworks/verl` 会先检查固定版评分文件的摘要，再与原函数逐条核对。只执行评分代码，不会启动集群。
 - 生成示例后运行 `npm run check:engineer` 可单独检查评分、容量、版本、调度、故障恢复和学习记录。`npm run build && npm run check` 另会在生产页面完成一次五站验收和手记订正。模拟计时不能作为部署收益。
 
 ## 学习主线与实操验收
 
-- [宗门任务一 · 修复训练队列积压](https://njuyaolinxia-design.github.io/AgenticRL/missions/)先读三行日志，在浏览器里调整生成速度和训练工位。通过换数据的独立验收后可下载排障报告。可选的 `static/labs/queue_mission.py` 故意保留旧调度方案，让学习者在电脑上改好 `my_plan` 再执行 `python3 queue_mission.py --check`。项目页末尾附有参考解法。
-- [任务二 · 显存不足](https://njuyaolinxia-design.github.io/AgenticRL/missions/oom/)调分片等级、每卡每轮份数与累积轮数，既要放得下，也要保证用足样本。模型开销与显存账本按同一假设计算。
-- [任务三 · 模型版本](https://njuyaolinxia-design.github.io/AgenticRL/missions/weights/)暂停接单，装入新模型，发题试答，通过后再接单。旧答卷按实际作答记录筛选。
-- [任务四 · 中断恢复](https://njuyaolinxia-design.github.io/AgenticRL/missions/recovery/)根据提交标记和文件检查结果找出存档，区分提前读取、参与训练和存进检查点的数据。
-- [任务五 · 手写简化版 GRPO](https://njuyaolinxia-design.github.io/AgenticRL/missions/grpo/)从四次作答学起，比较三种打分规则，观察参数更新，手算一份答案的目标贡献。下载 `grpo_mission.py`，改两个函数，执行 `--check` 和 `--mine` 检查自己写的版本。
-- [任务六 · 动手改一处 verl 源码](https://njuyaolinxia-design.github.io/AgenticRL/missions/verl/)对照总体和样本标准差，给普通 GRPO 函数增加一个保留旧默认行为的选项。`verl_mission.py` 对固定版 c147f56 的副本做编译和程序结构检查，不执行框架。
-- [任务七 · 设计一套训练平台](https://njuyaolinxia-design.github.io/AgenticRL/missions/platform/)练习给生成和训练分卡，在掉线时调整发题量，交付架构方案和逐轮记录。可以用 `platform_mission.py` 复算。
+- [宗门任务一 · 修复训练队列积压](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/)先读三行日志，在浏览器里调整生成速度和训练工位。通过换数据的独立验收后可下载排障报告。可选的 `static/labs/queue_mission.py` 故意保留旧调度方案，让学习者在电脑上改好 `my_plan` 再执行 `python3 queue_mission.py --check`。项目页末尾附有参考解法。
+- [任务二 · 显存不足](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/oom/)调分片等级、每卡每轮份数与累积轮数，既要放得下，也要保证用足样本。模型开销与显存账本按同一假设计算。
+- [任务三 · 模型版本](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/weights/)暂停接单，装入新模型，发题试答，通过后再接单。旧答卷按实际作答记录筛选。
+- [任务四 · 中断恢复](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/recovery/)根据提交标记和文件检查结果找出存档，区分提前读取、参与训练和存进检查点的数据。
+- [任务五 · 手写简化版 GRPO](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/grpo/)从四次作答学起，比较三种打分规则，观察参数更新，手算一份答案的目标贡献。下载 `grpo_mission.py`，改两个函数，执行 `--check` 和 `--mine` 检查自己写的版本。
+- [任务六 · 动手改一处 verl 源码](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/verl/)对照总体和样本标准差，给普通 GRPO 函数增加一个保留旧默认行为的选项。`verl_mission.py` 对固定版 c147f56 的副本做编译和程序结构检查，不执行框架。
+- [任务七 · 设计一套训练平台](https://njuyaolinxia-design.github.io/ai-infra-wendao/missions/platform/)练习给生成和训练分卡，在掉线时调整发题量，交付架构方案和逐轮记录。可以用 `platform_mission.py` 复算。
 - 七项网页练习都可以在手机上完成。电脑练习放在 `static/labs/`，脚本只需 Python 3.10 及以上版本的标准库。任务一到五和任务七的起始代码故意留有错误，按网页提示改好后加 `--check` 验收。任务六的 `--check` 直接检查两种公式，`--compare` 配合 `--source` 核对手写副本。网页用教学数据，未测量真实 GPU 或集群。运行 `npm run check` 会自动核对工单、参考实现和网页计算。首页根据本浏览器进度推荐第一份尚未验收的任务。
 
-- [工程预备课](https://njuyaolinxia-design.github.io/AgenticRL/foundations/)把 Python 逐行执行、概率比与裁剪、数组分块和带宽换算拆成三节。每节含换数练习。
-- [回执排障](https://njuyaolinxia-design.github.io/AgenticRL/docs/advanced/sandbox/#receipts)要求识别重复和缺失，合并迟到结果，按应交名单核算覆盖率。配套 Python 不需要 GPU。
-- [实操验收](https://njuyaolinxia-design.github.io/AgenticRL/progress/#evidence)单独记录四项基础练习与七项宗门任务是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
+- [工程预备课](https://njuyaolinxia-design.github.io/ai-infra-wendao/foundations/)把 Python 逐行执行、概率比与裁剪、数组分块和带宽换算拆成三节。每节含换数练习。
+- [回执排障](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/advanced/sandbox/#receipts)要求识别重复和缺失，合并迟到结果，按应交名单核算覆盖率。配套 Python 不需要 GPU。
+- [实操验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/#evidence)单独记录四项基础练习与七项宗门任务是否通过。考核手算保留最近的题目编号，不保存填写内容。清空手记会重置这些记录。
 - `src/academy/studyPath.js` 用 49 个知识题目关联实验和八境。三课以知识任务为线索，已完成的项目显示当日实际所做。每个答对知识题的日子计一次，即使没有集齐三课也会推进学习安排。通常每三个学习日安排一次到期温习，知识题积压超过三项时改为新题与复习交替。温习日保留新课入口。快速温习每组至多三题，只推进实际作答的项目。用 `node check-path.mjs` 可模拟不同顺序的三课和每天只答一题的情况。
 
 ## 每日修炼与突破
 
-[今日三课](https://njuyaolinxia-design.github.io/AgenticRL/progress/#training)按设备本地日期计算。每天答对一道课程题或术语小测、实际完成一个实验、破一招或通过一场考核即可集一枚勤修印。同日重复不累加。近七天的达标情况、连续和累计天数可在手记查看。
+[今日三课](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/#training)按设备本地日期计算。每天答对一道课程题或术语小测、实际完成一个实验、破一招或通过一场考核即可集一枚勤修印。同日重复不累加。近七天的达标情况、连续和累计天数可在手记查看。
 
-[间隔复习](https://njuyaolinxia-design.github.io/AgenticRL/progress/?view=review#training)使用 1、3、7、14、30 天的教学节奏。术语、课程题、招式和答错过的考题分别排期。提前练习不延期，答错进入复练，订正后从一天重新开始。没有作答日期的旧数据等再次作答后才排期。
+[间隔复习](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/?view=review#training)使用 1、3、7、14、30 天的教学节奏。术语、课程题、招式和答错过的考题分别排期。提前练习不延期，答错进入复练，订正后从一天重新开始。没有作答日期的旧数据等再次作答后才排期。
 
-[突破考核](https://njuyaolinxia-design.github.io/AgenticRL/progress/?view=trials#training)每境从四道情境题中抽两道，另加一道数据变化的手算题。首次全对授予该境道印，重考不扣印。新玩家依次为凡人、炼气、筑基、结丹、元婴、化神、返虚、问道、大师。已按旧规则晋升的用户保留原境界，补齐道印后晋升。称号只表示本站教学关卡进度。
+[突破考核](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/?view=trials#training)每境从四道情境题中抽两道，另加一道数据变化的手算题。首次全对授予该境道印，重考不扣印。新玩家依次为凡人、炼气、筑基、结丹、元婴、化神、返虚、问道、大师。已按旧规则晋升的用户保留原境界，补齐道印后晋升。称号只表示本站教学关卡进度。
 
 ## 修炼手记
 
-在[手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/)中按主题展开 35 个术语小测、17 个动手实验、14 道课程题和 26 招。先找最近一次仍答错的项目，按出错次数选出优先复练项。没有待复练项时，根据刚完成的练习安排相应实验、题目、招式或下一关。
+在[手记](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/)中按主题展开 35 个术语小测、17 个动手实验、14 道课程题和 26 招。先找最近一次仍答错的项目，按出错次数选出优先复练项。没有待复练项时，根据刚完成的练习安排相应实验、题目、招式或下一关。
 
 - 课程、术语和招式分别统计。每题首次作答只计一次，重试更新累计次数和最近结果。实验只保存已完成的项目。
 - 浏览器本地的 `arl.learning.v1` 保存各项计数、首答及最近结果、实验完成状态、最近一项编号、每日学习记录与复习安排。原六关、八境存档继续用于判断解锁与通关。清空手记明细会重置每日记录和复习计划，保留通关进度和已获道印。重置六关会清除六关答题与课内实验，清空八境会清除相应的对战明细。
@@ -107,34 +107,34 @@
 
 ## 一条主线看八境
 
-[知识地图](https://njuyaolinxia-design.github.io/AgenticRL/map/)按上课顺序列出每一境的目标、练习清单、独立验收和下一境会用到的记录。点开「看训练流程」，可以换一条测试或模拟回信重发，观察四份补丁怎样影响训练。已有目标可用「查先修」生成一条去重的学习路线，逐项自测。编号仍对应原有的 22 个知识模块。
+[知识地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/)按上课顺序列出每一境的目标、练习清单、独立验收和下一境会用到的记录。点开「看训练流程」，可以换一条测试或模拟回信重发，观察四份补丁怎样影响训练。已有目标可用「查先修」生成一条去重的学习路线，逐项自测。编号仍对应原有的 22 个知识模块。
 
 - 主线共 64 项，分别是 6 盏入门灯、17 个实验、22 道情境自测、11 项实操验收和 8 次突破考核。每个成果只计一次。选读文章和查看答案不加分，地图自测按最近一次回答计入进度。
-- [修炼手记](https://njuyaolinxia-design.github.io/AgenticRL/progress/)按主题安排每日三课与到期复习。知识自测可完成今日「知」，并进入错题、订正和复习队列。原有 92 项主题进度、课程题首答正确率与主线进度分别统计。清空手记会删除知识自测记录。
+- [修炼手记](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/)按主题安排每日三课与到期复习。知识自测可完成今日「知」，并进入错题、订正和复习队列。原有 92 项主题进度、课程题首答正确率与主线进度分别统计。清空手记会删除知识自测记录。
 - 维护入口为 `src/academy/curriculum.js`，依赖来自 `domains.js`，每道题与逐项反馈在 `moduleQuiz.js`。本地运行 `node check-curriculum.mjs`、`node check-module-quiz.mjs` 和 `node check-module-learning.mjs` 可验证整条路线。
 
-## 山河问道 · 八境历练
+## AI Infra 江湖 · 八境历练
 
-[展开山河图](https://njuyaolinxia-design.github.io/AgenticRL/world/)，在八境里挑战 26 招。八境均可直达，点「本境学习路线」能回到知识地图的对应清单。战斗首胜获得法宝，突破考核全对获得道印。各项成绩互相独立。
+[展开山河图](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/)，在八境里挑战 26 招。八境均可直达，点「本境学习路线」能回到知识地图的对应清单。战斗首胜获得法宝，突破考核全对获得道印。各项成绩互相独立。
 
 | 地点 | 动手过招 | 能带到下一境的法宝 |
 | --- | --- | --- |
-| [问津渡](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=ferry) · 3 招 | 掌舵、读记录、区分动作与反馈 | 观水印帮你在百工坊找到排队的补丁 |
-| [百工坊](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=mill) · 3 招 | 调节水车，消除积压 | 疏流印帮你在赤炉山算清每单占用的空间 |
-| [赤炉山](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=kiln) · 3 招 | 调节并发，观察多存一个词元怎样挤占显存，再回收空闲缓存页接新单 | 量炉印能在云枢关标出模型就绪时刻和版本差 |
-| [云枢关](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=gate) · 3 招 | 拨动时钟，检查生成回执，挑出训练时仍可用的两份答卷 | 验令印能在明镜湖核对原卷与判题版本 |
-| [明镜湖](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=lake) · 3 招 | 找出超时被误记的零分，重评原卷，重算每份成绩与均值的差 | 明辨印能在竹隐林定位外部原账和缺失回执 |
-| [竹隐林](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=bamboo) · 3 招 | 重建沙箱后核对外部记录，逐单决定复用结果、隔离或重试 | 查账印能在归档塔核对两本账，也能在问道峰补全记录 |
-| [归档塔](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=tower) · 4 招 | 从提交记录推断中断后应重跑哪些任务 | 复卷印帮你在问道峰核对实验条件和回滚记录 |
-| [问道峰](https://njuyaolinxia-design.github.io/AgenticRL/world/?realm=peak) · 4 招 | 剔除过期回答，调并发，做三组同题对照，交出复验卷 | 求证印能帮你回问津渡追查每一桨的凭据 |
+| [问津渡](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=ferry) · 3 招 | 掌舵、读记录、区分动作与反馈 | 观水印帮你在百工坊找到排队的补丁 |
+| [百工坊](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=mill) · 3 招 | 调节水车，消除积压 | 疏流印帮你在赤炉山算清每单占用的空间 |
+| [赤炉山](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=kiln) · 3 招 | 调节并发，观察多存一个词元怎样挤占显存，再回收空闲缓存页接新单 | 量炉印能在云枢关标出模型就绪时刻和版本差 |
+| [云枢关](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=gate) · 3 招 | 拨动时钟，检查生成回执，挑出训练时仍可用的两份答卷 | 验令印能在明镜湖核对原卷与判题版本 |
+| [明镜湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=lake) · 3 招 | 找出超时被误记的零分，重评原卷，重算每份成绩与均值的差 | 明辨印能在竹隐林定位外部原账和缺失回执 |
+| [竹隐林](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=bamboo) · 3 招 | 重建沙箱后核对外部记录，逐单决定复用结果、隔离或重试 | 查账印能在归档塔核对两本账，也能在问道峰补全记录 |
+| [归档塔](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=tower) · 4 招 | 从提交记录推断中断后应重跑哪些任务 | 复卷印帮你在问道峰核对实验条件和回滚记录 |
+| [问道峰](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=peak) · 4 招 | 剔除过期回答，调并发，做三组同题对照，交出复验卷 | 求证印能帮你回问津渡追查每一桨的凭据 |
 
-问道峰通关后可下载《山河问道-模拟复验卷.txt》。卷中保留三组原始记录、有效吞吐的计算方法和调回原并发数的条件。数据来自固定教学模拟，真机性能和训练效果还需另行验证。
+问道峰通关后可下载《ai-infra-wendao-模拟复验卷.txt》。卷中保留三组原始记录、有效吞吐的计算方法和调回原并发数的条件。数据来自固定教学模拟，真机性能和训练效果还需另行验证。
 
 **破盾、集星与法宝。** 答对一招就击破一层护盾。每招在本轮第一次判定就答对，可得一颗星，最多 26 颗。答错能原地重试，通关后还可重新挑战补星。每境首胜收一枚法印并开启该境突破考核。法宝可跨境使用，例如复卷印能在赤炉山帮你回收已结束请求的缓存。没有法宝也能过关。
 
 ### 御剑巡境
 
-[八境地图](https://njuyaolinxia-design.github.io/AgenticRL/world/) 默认展示 3D 巡境。初到问津渡，向前飞近引路锦鲤，就能开始第一招。每收一枚法印，身边会多一颗星光。
+[八境地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/) 默认展示 3D 巡境。初到问津渡，向前飞近引路锦鲤，就能开始第一招。每收一枚法印，身边会多一颗星光。
 
 - 电脑用 WASD 或方向键移动，按住画面横拖转向。手机用左下角摇杆移动，在场景里横划转向。点按地面也能移动。
 - 点「寻兽」自动飞向当前灵兽，再点一次或按 Esc 取消。返回地图会停在原处，点「迎战」可立即重试，飞远再靠近也能再战。
@@ -147,7 +147,9 @@
 
 ## 本地预览
 
-准备 Node.js 22 和 npm，从仓库根目录运行下面三行。
+站点名、GitHub 仓库和 Pages 路径由 [brand.cjs](brand.cjs) 定义。新内容优先使用站内相对路径和 Docusaurus 的 `Link` 或 `useBaseUrl`。保持本地存储的键名和关卡编号稳定，便于老读者继续学习。
+
+准备 Node.js 22、npm 和 Python 3.10+，从仓库根目录运行下面三行。
 
 ```bash
 cd site
@@ -155,11 +157,11 @@ npm ci
 npm run start
 ```
 
-打开终端打印的本地网址，保留 `/AgenticRL/` 前缀。站内讲解、实验与答题无需模型服务、GPU、云沙箱账号或登录。外部论文、源码与教程里的可选实操有各自的网络和环境要求。
+打开终端打印的本地网址，保留 `/ai-infra-wendao/` 前缀。站内讲解、实验与答题无需模型服务、GPU、云沙箱账号或登录。外部论文、源码与教程里的可选实操有各自的网络和环境要求。
 
 ## 对照实验与代码
 
-在[系统实战](https://njuyaolinxia-design.github.io/AgenticRL/systems/)选一节，先做实验，再点脚本名核对默认情形。第 01 节把模型和工具写的内容分开，第 04 节比较给生成或训练加卡能省几秒，第 05 节用执行端回执核对权重版本。三节的交互组件在 `src/academy/SystemLabs.jsx`，时间线与发布规则在 `src/academy/SystemLabsModel.js`。
+在[系统实战](https://njuyaolinxia-design.github.io/ai-infra-wendao/systems/)选一节，先做实验，再点脚本名核对默认情形。第 01 节把模型和工具写的内容分开，第 04 节比较给生成或训练加卡能省几秒，第 05 节用执行端回执核对权重版本。三节的交互组件在 `src/academy/SystemLabs.jsx`，时间线与发布规则在 `src/academy/SystemLabsModel.js`。
 
 在 `site/` 下用 Python 3.10 以上版本运行工程进阶的实验。第 02 章比较扩卡前后的单卡显存和通信量，第 03 章观察两种组批方式怎样分配和回收缓存页。所有数字来自简化模型，不能直接用来预测硬件性能。
 
@@ -175,12 +177,12 @@ npm run check:labs
 
 | 关卡 | 可以动手试什么 | 看懂什么才算学会 |
 | --- | --- | --- |
-| [问津渡](https://njuyaolinxia-design.github.io/AgenticRL/journey/1/) | 在直行与绕行之间切换，翻开三张记录 | 把观察、动作和奖励分别说出来 |
-| [回澜溪](https://njuyaolinxia-design.github.io/AgenticRL/journey/2/) | 认船号，认第几趟，给出发和到岸消息配对 | 知道一批记录可能只有半趟航程 |
-| [听雨亭](https://njuyaolinxia-design.github.io/AgenticRL/journey/3/) | 比较只记分和更新估值 | 指出哪一次操作改变了选路依据 |
-| [照影桥](https://njuyaolinxia-design.github.io/AgenticRL/journey/4/) | 走两趟，拖动折扣滑块 | 解释第一步得零分时怎样学到未来收益 |
-| [藏卷阁](https://njuyaolinxia-design.github.io/AgenticRL/journey/5/) | 切换四份答卷中一份缺分时的处理规则 | 解释一份答卷如何影响另外三份 |
-| [望山台](https://njuyaolinxia-design.github.io/AgenticRL/journey/6/) | 补回失联船只的结果 | 分清总尝试次数、已判定次数和判定覆盖率 |
+| [问津渡](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/1/) | 在直行与绕行之间切换，翻开三张记录 | 把观察、动作和奖励分别说出来 |
+| [回澜溪](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/2/) | 认船号，认第几趟，给出发和到岸消息配对 | 知道一批记录可能只有半趟航程 |
+| [听雨亭](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/3/) | 比较只记分和更新估值 | 指出哪一次操作改变了选路依据 |
+| [照影桥](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/4/) | 走两趟，拖动折扣滑块 | 解释第一步得零分时怎样学到未来收益 |
+| [藏卷阁](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/5/) | 切换四份答卷中一份缺分时的处理规则 | 解释一份答卷如何影响另外三份 |
+| [望山台](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/6/) | 补回失联船只的结果 | 分清总尝试次数、已判定次数和判定覆盖率 |
 
 这些实验在浏览器中使用教学数据。第三、四关更新小型动作估值表，第五关只算个人得分减去组内均值，省略 GRPO 的归一化、损失和梯度。第六关比较统计口径。要验证真实训练效果，需要额外的模型、测试集和可复现实验。
 
@@ -235,15 +237,15 @@ blender --background --factory-startup --python-exit-code 1 --python tools/ink/b
 - `src/academy/basics.js` 与 `reliability.js` 存放六关讲解、算例和延伸阅读，`systems.js` 是系统实战正文，`path.js` 管理跨课导航。修改配套课程时同步核对 `src/pages/library.jsx`。
 - `src/academy/simulate.js` 包含选路、二选一策略优化、排队三个模拟器。二选一例子已知两个答案的奖励，直接对期望得分求梯度。选路示例和 `static/labs/crossing.py` 采用相同更新顺序。队列按秒入队、过滤过期、先进先出取样、有训练才发布，始终满足到达量等于已训练量、拒收量与剩余量之和。
 - `src/academy/Experiments.jsx` 与 `Experiments.css` 负责实验。课程编号对应实验顺序、关卡路径和 `common.jsx` 中的本地进度。若调整编号或题量，需同时处理已有进度的兼容性、场景图和构建检查。
-- `src/academy/domains.js` 对应[知识地图原稿](../RL_INFRA_ROADMAP.md)。模块编号用于前置关系和跨页引用。站内链接填写 `/docs/…/` 等路径，交给 Docusaurus 的 Link 添加站点前缀。引用外部资料时保留来源或版本。
-- [术语词典](https://njuyaolinxia-design.github.io/AgenticRL/glossary/)和正文气泡共用 `src/academy/glossary.js`。悬停、键盘聚焦或点按虚线词可查看释义，按 Esc 或点按空白处关闭。
+- `src/academy/domains.js` 对应[知识地图原稿](../references/RL_INFRA_ROADMAP.md)。模块编号用于前置关系和跨页引用。站内链接填写 `/docs/…/` 等路径，交给 Docusaurus 的 Link 添加站点前缀。引用外部资料时保留来源或版本。
+- [术语词典](https://njuyaolinxia-design.github.io/ai-infra-wendao/glossary/)和正文气泡共用 `src/academy/glossary.js`。悬停、键盘聚焦或点按虚线词可查看释义，按 Esc 或点按空白处关闭。
 - `src/academy/tracks.js` 把显存预备课与 11 节工程课映射到 22 个知识模块，同时提供术语搜索。正文见 `docs/advanced/`。进阶估算工具用 `budget.js` 中的显式单位与假设。
 - `static/labs/system01.py` 至 `system06.py` 由 Webpack 直接读成课内代码，运行输出用单独一行 `# 运行输出` 分隔。改动后执行 `python3 check-labs.py`，核对真实结果。脚本需要 Python 3.10 或以上。综合实验的 `run_pairs.sh check` 在指定版本的 verl 仓库执行，GPU 操作不随站点构建运行。
 - `src/academy/Panorama.jsx` 负责首页选关和预览，`landmarks.js` 按 2001 × 786 的原画标注景物、路牌与停船位置。`landscape.js` 管理三维场景的按需加载、暂停和释放。
 - `src/academy/progress.js` 读取旧成绩并管理书签。`RiverLights.jsx` 绘制水墨地图的雾、灯、船和通关反馈的六盏灯。`common.jsx` 包含印谱复习题，题目顺序与六关一致。
 - `src/academy/BoatTour.jsx` 管理主动进入的全屏漫游，`voyage.js` 绘制三维河谷。修改场景后，检查反复开关游览窗口是否释放渲染资源。
 - `static/img/` 包含首页山水图、六关场景图和书法字体。更新字体时一起核对 [Ma Shan Zheng 字体许可](static/img/MaShanZheng-OFL.txt) 和标题用字。
-- 教程放在 `docs/`，阅读顺序由 `sidebars.js` 管理。更新上游版本时在 `docs/changes/history.md` 记录依据和验证范围。恢复实验的参考实现是[仓库根目录的对照脚本](../compare_verl_recovery.py)，更新前先核对所有交卷组合。
+- 教程放在 `docs/`，阅读顺序由 `sidebars.js` 管理。更新上游版本时在 `docs/changes/history.md` 记录依据和验证范围。恢复实验的参考实现是[labs 下的对照脚本](../labs/compare_verl_recovery.py)，更新前先核对所有交卷组合。
 - 个人博客放在 `blog/YYYY-MM-DD-slug.md`。参考第一篇的标题、作者、标签和摘要分界符，保留已有文章的固定链接。
 
 ## 发布前检查

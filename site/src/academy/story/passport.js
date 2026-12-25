@@ -1,7 +1,8 @@
+import brand from '../../../brand.cjs';
 import {byId} from '../world/regions.js';
 
 export const handover=(plan,world,base)=>{
-  const lines=['# 山河问道 · 八境来信','',
+  const lines=['# '+brand.siteName+' · 八境来信','',
     '师承砚舟　'+plan.done+' / 8 章　'+plan.progress+' / 40 步　'+world.level,
     plan.complete?'八章已结，接过工坊钥匙。':'下回去'+plan.next.region.place+'，'+plan.next.next.title+'。',
     '记录来自这台设备的教学练习。八境道印、回信和工程验收各有依据。',''];

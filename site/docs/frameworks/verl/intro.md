@@ -57,19 +57,19 @@ python3 --version
 
 ### 下载本站的实验和对应版本的框架
 
-第一次做实验，选一个想存放代码的目录，在终端运行下面两行。`git clone` 会创建一个叫 `AgenticRL` 的文件夹，`cd` 表示进入这个文件夹。
+第一次做实验，选一个想存放代码的目录，在终端运行下面两行。`git clone` 会创建一个叫 `ai-infra-wendao` 的文件夹，`cd` 表示进入这个文件夹。
 
 ```bash
-git clone https://github.com/njuyaolinxia-design/AgenticRL.git
-cd AgenticRL
+git clone https://github.com/njuyaolinxia-design/ai-infra-wendao.git
+cd ai-infra-wendao
 ```
 
-已经下载过本站仓库的读者，直接进入已有的 `AgenticRL` 文件夹。可以输入 `ls` 查看当前文件，确认其中有 `fetch_sources.py` 和 `compare_verl_recovery.py`。
+以前下载过本站仓库？进入原来的目录（可能仍叫 `AgenticRL`），更新至最新版本。在仓库根目录输入 `ls labs`，确认其中有 `fetch_sources.py` 和 `compare_verl_recovery.py`。
 
 接着运行下面一行。它只下载这节课需要的代码，不会下载训练模型。
 
 ```bash
-python3 fetch_sources.py
+python3 labs/fetch_sources.py
 ```
 
 看到下面三行，说明你已拿到匹配的源码。后面的字母和数字是版本编号的开头。为什么有两份 verl？一份是 Uni-Agent 项目选用的版本，另一份是我们调研时的 verl 主线版本。稍后会用它们做对照。
@@ -164,10 +164,10 @@ PPO 是一种利用反馈更新模型的方法。可以先把它理解成「让�
 
 这时，负责分派任务的程序突然重启。它能看到保存下来的作答记录，整组任务仍显示为 `running`，即进行中。**有字迹的卷子，是否一定已经交卷？**
 
-在刚才的 `AgenticRL` 目录下执行下面一行。
+在刚才的 `ai-infra-wendao` 目录下执行下面一行。
 
 ```bash
-python3 -B compare_verl_recovery.py
+python3 -B labs/compare_verl_recovery.py
 ```
 
 先只找输出中三处「重发」，然后看末尾有没有 `Ran 3 tests` 和 `OK`。这里的重发数是恢复程序要求重新生成的回答数量。
@@ -193,7 +193,7 @@ python3 -B compare_verl_recovery.py
 
 ```bash
 python3 -B - <<'PYTEST'
-from compare_verl_recovery import MAIN, compare
+from labs.compare_verl_recovery import MAIN, compare
 print(compare(MAIN, (1, 3)))
 PYTEST
 ```
@@ -208,7 +208,7 @@ PYTEST
 如果你注意到程序还打印了「组版本 4」和「组版本 5」，这两个数字表示整组样本对应的训练步。实验设定这道题从第 4 步开始，第 5 步恢复。只要还保留了先前的回答，程序就沿用原来的第 4 步。整组重做才标为第 5 步。
 
 :::note 这一步实际验证了什么
-[对照脚本](https://github.com/njuyaolinxia-design/AgenticRL/blob/f32f52e3e5b7f701d5d3eda79c39f6866b695c19/compare_verl_recovery.py) 运行两版 verl 的重发逻辑，用内存里的数据模拟已恢复的任务队列，并记录要发出的任务。实验没有启动模型或真的让服务器崩溃。结果能说明在给定记录下程序决定补发多少条，实际集群能否保存好记录、节省多少时间还需要另外测量。
+[对照脚本](https://github.com/njuyaolinxia-design/ai-infra-wendao/blob/f32f52e3e5b7f701d5d3eda79c39f6866b695c19/compare_verl_recovery.py) 运行两版 verl 的重发逻辑，用内存里的数据模拟已恢复的任务队列，并记录要发出的任务。实验没有启动模型或真的让服务器崩溃。结果能说明在给定记录下程序决定补发多少条，实际集群能否保存好记录、节省多少时间还需要另外测量。
 :::
 
 ### 换个数字，检查自己是否真的懂了
@@ -217,7 +217,7 @@ PYTEST
 
 ```bash
 python3 -B - <<'PY'
-from compare_verl_recovery import MAIN, compare
+from labs.compare_verl_recovery import MAIN, compare
 done = (0, 1, 2)
 print("有完成标记，需要补发", compare(MAIN, done)[0], "条")
 print("无完成标记，需要补发", compare(MAIN, done, marked=False)[0], "条")
@@ -237,9 +237,9 @@ PY
 
 | 你看到的提示 | 可以先做什么 |
 | --- | --- |
-| `destination path 'AgenticRL' already exists` | 已有同名目录。确认它是本站仓库，再执行 `cd AgenticRL`，跳过重复下载 |
-| `can't open file` 或找不到 `compare_verl_recovery` | 输入 `pwd` 看当前目录，再用 `ls` 找到两个 Python 脚本。所有实验都在仓库根目录执行 |
-| 找不到 `gsm8k.py` | 执行 `python3 fetch_sources.py --check`。如果提示仓库缺失，联网后执行 `python3 fetch_sources.py` |
+| `destination path 'ai-infra-wendao' already exists` | 已有同名目录。确认它是本站仓库，再执行 `cd ai-infra-wendao`，跳过重复下载 |
+| `can't open file` 或找不到 `compare_verl_recovery` | 输入 `pwd` 看当前目录，再用 `ls labs` 找到两个 Python 脚本。所有实验都在仓库根目录执行 |
+| 找不到 `gsm8k.py` | 执行 `python3 labs/fetch_sources.py --check`。如果提示仓库缺失，联网后执行 `python3 labs/fetch_sources.py` |
 | 粘贴后只出现 `>` 或 `heredoc>`，一直没打印结果 | 终端在等代码结束。另起一行输入 `PY`，前后不要有空格，按回车 |
 | 提示源码版本不匹配或文件已变化 | 保留你修改过的代码，在另一个空目录重新下载本实验，避免把不同版本混用 |
 
