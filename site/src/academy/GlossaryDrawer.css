@@ -1,0 +1,19 @@
+.arl-dialog:has(.focus-dictionary){inset:0 0 0 auto;margin:0;max-width:100vw;width:min(450px,100vw);height:100dvh;max-height:100dvh;border-radius:0;border:0;border-left:1px solid var(--line);overflow:hidden}
+.arl-dialog:has(.focus-dictionary) .arl-modal-inner{padding:0;height:100%}
+.arl-dialog:has(.focus-dictionary) .dismiss{width:44px;height:44px;top:max(12px,env(safe-area-inset-top));right:16px}
+.focus-dictionary{display:flex;flex-direction:column;height:100%;padding:max(18px,env(safe-area-inset-top)) clamp(18px,4vw,26px) 0}
+.focus-dictionary h2{font:600 24px/1.6 var(--serif);margin:0 50px 14px 0}
+.fd-search{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:48px;color:var(--jade);background:var(--sheet);border:1px solid var(--line);border-radius:5px}
+.fd-search:focus-within{outline:2px solid var(--jade)}
+.fd-search input{font:400 16px/1.5 var(--ifm-font-family-base);color:var(--ink);background:none;border:0;outline:none;padding:0;min-width:0;width:100%}
+.fd-summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.fd-summary button{min-height:44px;color:var(--jade);font-weight:600}
+.fd-terms{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.fd-terms article{padding:19px 0;border-bottom:1px solid var(--line)}
+.fd-terms h3{font-size:20px;line-height:1.5;margin:0 0 8px;color:var(--jade)}
+.fd-terms h3 small{display:inline-block;font:400 14px/1.6 var(--ifm-font-family-base);color:var(--muted)}
+.fd-terms p{font-size:16px;line-height:1.8;margin:0;text-wrap:pretty}
+.fd-terms>p{padding-top:20px}
+.fd-terms .fd-example{font-size:15px;color:var(--muted);padding:10px 14px;margin-top:10px;background:var(--wash);border-left:2px solid var(--jade)}
+@media(prefers-reduced-motion:no-preference){.arl-dialog[open]:has(.focus-dictionary){animation:fd-open .2s ease-out}}
+@keyframes fd-open{from{transform:translateX(45px);opacity:.6}to{transform:none;opacity:1}}

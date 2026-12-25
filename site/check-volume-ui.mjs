@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {learningKey} from './src/academy/learning.js';
 
-const path=id=>'volume/?realm='+id+'#lesson';
+const path=id=>'?realm='+id+'&step=lab#room';
 export async function checkVolume(withPage,site){
   function controls(w,doc,ready){
     const q=s=>doc.querySelector(s),all=s=>[...doc.querySelectorAll(s)];
@@ -26,23 +26,40 @@ export async function checkVolume(withPage,site){
     }
     async function next(id){
       await submit();
-      const link=q('.vo-feedback a');
-      assert.equal(link.href,site+path(id));
-      link.click();
+      q('.vo-feedback .rr-next').click();
+      await ready(()=>q('.rr-room[data-step=battle] .wd-arena'));
+      // Other tests play the full guardian. Here verify that advanced
+      // readers can enter code directly, and that it leads to the next room.
+      q('.rr-steps button[data-step=code]').click();
+      await ready(()=>q('.rr-console output'));
+      const output=q('.rr-console output').textContent;
+      all('.rr-input button')[1].click();
+      await ready(()=>q('.rr-console output').textContent!==output);
+      q('.rr-next').click();
+      if(id!=='audit'){
+        await ready(()=>q('.rr-room[data-realm='+id+'][data-step=read]'));
+        q('.rr-next').click();
+      }
       await lab(id);
+      if(id!=='audit')assert.equal(w.location.href,site+path(id));
     }
     return {q,all,read,lab,group,pick,fill,submit,next};
   }
 
-  const saved=await withPage('volume/',async(w,doc,ready)=>{
+  const saved=await withPage('volume/?realm=ferry#lesson',async(w,doc,ready)=>{
     const {q,all,read,lab,pick,fill,submit,next}=controls(w,doc,ready);
     await lab('ferry');
-    assert(q('.vo-check').disabled);
-    pick(0,0);pick(1,0);
+    assert.equal(w.location.href,site+path('ferry'),'legacy lab URL');
+    assert(q('.steer input'));
     await submit(false);
     q('.vo-feedback button').click();
     await lab('ferry');
-    pick(0,1);
+    fill(0,78);
+    await ready(()=>q('.steer-log').textContent.includes('右侧航道'));
+    q('.vo-check').click();
+    await ready(()=>q('.steer-log').textContent.includes('0 分'));
+    fill(0,50);
+    await ready(()=>q('.steer-log').textContent.includes('木栈桥'));
     await next('mill');
     const r=read().voyages.ferry;
     assert.deepEqual([r.first,r.last,r.attempts,r.correct],[false,true,2,1]);
@@ -58,7 +75,7 @@ export async function checkVolume(withPage,site){
     await ready(()=>all('.vo-lab .vo-pick').length===2);
     pick(1,1);
     await submit();
-    assert.equal(q('.vo-feedback a').href,site+path('lake'));
+    assert(q('.vo-feedback .rr-next').textContent.includes('挑战'));
     return {[learningKey]:w.localStorage.getItem(learningKey)};
   });
 

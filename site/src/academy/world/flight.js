@@ -107,7 +107,7 @@ function createFlight(canvas,models,project,failed,painted,events){
   way.material.opacity=.85;
   const focus=point(0,0,0),look=point(0,0,0);
   let index=0,near=false,goal=0,initial=true,angle=0,scale=1,frames=0;
-  let previous=0,elapsed=0,scheduled,visible=true,dead=false,busy=0;
+  let projected=false,previous=0,elapsed=0,scheduled,visible=true,dead=false,busy=0;
   let travel=1,fromAim,fromEye,fromFov,fromNear,originX=null,originAngle;
   const dest=point(0,0,0),eye=point(0,0,0);
   let fov=37;
@@ -129,6 +129,14 @@ function createFlight(canvas,models,project,failed,painted,events){
       eye.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))
         .multiplyScalar(distance*Math.max(1,1.28/camera.aspect)).add(dest);
       fov=37;
+    } else if(events.home){
+      // Steepen the overview on phones to separate the three terraces. On a
+      // wide screen a lower view reveals the facades and keeps the peaks high.
+      const blend=clamp((2.05-camera.aspect)/1.25,0,1);
+      const pitch=(22+40*blend)*Math.PI/180;
+      dest.set(0,5.6,-1);
+      eye.set(0,dest.y+115*Math.sin(pitch),dest.z+115*Math.cos(pitch));
+      fov=2*Math.atan(Math.max(20+7*blend,34.4/camera.aspect)/115)*180/Math.PI;
     } else {
       dest.set(0,6.1,-2);
       eye.set(0,66,96);
@@ -138,7 +146,8 @@ function createFlight(canvas,models,project,failed,painted,events){
   function setCamera(dt){
     pose();
     if(reduced.matches||initial||(roam&&player.speed>.02)) travel=1;
-    travel=Math.min(1,travel+dt/1.28);
+    const duration=events.home&&near&&!roam&&fromNear===0 ? .76 : 1.28;
+    travel=Math.min(1,travel+dt/duration);
     const k=travel*travel*(3-2*travel);
     if(travel===1){
       camera.position.copy(eye);
@@ -156,7 +165,10 @@ function createFlight(canvas,models,project,failed,painted,events){
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
-    if(!near) {
+    // While pulling back, the near camera can project many pins onto the
+    // same edge. Keep the eight named targets steady until the view settles.
+    if(!near && !projected && travel===1) {
+      projected=true;
       islands.forEach(([x,y,z],i)=>{
         look.set(x,y+.15,z+1.6).project(camera);
         project(i,clamp(50+50*look.x,14,86),clamp(53-50*look.y,17,88));
@@ -169,12 +181,18 @@ function createFlight(canvas,models,project,failed,painted,events){
     const density=Math.min(devicePixelRatio,compact?1.48:1.65,Math.sqrt((compact?360000:1120000)/(w*h)))*scale;
     renderer.setSize(Math.round(w*density),Math.round(h*density),false);
     camera.aspect=w/h;
+    projected=false;
     if(!compact)mirror.setSize(Math.round(w*.52),Math.round(h*.52));
     wake();
   }
+  // Paint one still frame behind the welcome card. Only start the animation
+  // loop after dismissal, so the first tour can zoom from a real wide shot.
+  function canDraw(){
+    return !dead&&visible&&!document.hidden&&(!paused||events.home&&initial);
+  }
   function draw(t){
     scheduled=null;
-    if(dead||paused||!visible||document.hidden) return;
+    if(!canDraw())return;
     if(!reduced.matches && previous && t-previous<1000/(compact?24:32)-1){
       wake();
       return;
@@ -253,7 +271,7 @@ function createFlight(canvas,models,project,failed,painted,events){
     if(!reduced.matches||controls.moving()) wake();
   }
   function wake(){
-    if(!dead && !paused && visible && !document.hidden && scheduled==null){
+    if(canDraw()&&scheduled==null){
       scheduled=requestAnimationFrame(t=>{try{draw(t);}catch{failed();}});
     }
   }
@@ -290,6 +308,7 @@ function createFlight(canvas,models,project,failed,painted,events){
       player=controls.set(active,walking&&!blocked);
       if(index!==active||near!==close||walking!==roam) {
         travel=0;
+        projected=false;
         fromEye=camera.position.clone();fromAim=focus.clone();
         fromFov=camera.fov;fromNear=values.closeUp.value;
         angle=0;index=active;near=close;roam=walking;

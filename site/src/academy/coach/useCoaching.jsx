@@ -70,10 +70,12 @@ function Recap({id,step,solo,record,summary}){
     <div aria-live="polite">{choice!==null&&<>
       <div className="lc-note"><b>{correct?'答对了。':'再想一想。'}</b>{check.why}</div>
       <div className="lc-links">
-        {correct?<Link to={chapterPath(realm)}>回到{chapterById(realm).region.place} →</Link>:
-          <button type="button" className="lc-retry" onClick={()=>pick(null)}>再答一次</button>}
-        <Link to="/progress/#coach">看手记 →</Link>
-        <a href={solo}>独立再练</a>
+        {!correct&&<button type="button" className="lc-retry" onClick={()=>pick(null)}>再答一次</button>}
+        {!id.startsWith('j')&&<>
+          {correct&&<Link to={chapterPath(realm)}>回到{chapterById(realm).region.place} →</Link>}
+          <Link to="/progress/#coach">看手记 →</Link>
+          <a href={solo}>独立再练</a>
+        </>}
       </div>
     </>}</div>
     {choice===null&&<small>答对计入今日「知」。答错可订正，已完成的实验会保留。</small>}
@@ -167,7 +169,7 @@ export function useCoaching(id,checks,state,guide,enabled=true){
           {hint<2?<button type="button" className="lc-hint" onClick={()=>ask(hint+1)}>{hint?'指出位置':'给点提示'}</button>:
             <button type="button" className="lc-find" onClick={()=>locate(panel.current.parentElement.querySelector(target))}>去操作</button>}
           {hint>0&&<button type="button" onClick={()=>ask(0)}>收起提示</button>}
-          <Link to="/coach/">换实验 →</Link>
+          {!id.startsWith('j')&&<Link to="/coach/">换实验 →</Link>}
         </div>
       </>}
   </aside>;

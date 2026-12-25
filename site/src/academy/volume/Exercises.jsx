@@ -1,3 +1,4 @@
+import Ferry from './Steer';
 import StudyResult from '../StudyResult';
 import React,{useEffect,useRef,useState} from 'react';
 import Link from '@docusaurus/Link';
@@ -24,27 +25,6 @@ function NumberBox({label,value,change}){
 }
 function Check({children='提交判断',ready,judge}){
   return <button type="button" className="arl-btn vo-check" disabled={!ready} onClick={judge}>{children} <Icon name="arrow" size={16}/></button>;
-}
-
-function Ferry({send}){
-  const [paths,set]=useState([]);
-  const ok=(p,i)=>p===(i===0?'turn':'go');
-  const complete=paths[0]&&paths[1],pass=complete&&paths.every(ok);
-  return <>
-    <p>你来掌舵。给两种水面各选一次方向，让两趟都拿到正分。</p>
-    {['前方有礁石','水面开阔'].map((name,i)=><div className="vo-river" key={name}>
-      <svg viewBox="0 0 300 60" role="img" aria-label={name+(paths[i]?(ok(paths[i],i)?'，得一分':'，扣一分'):'')}>
-        <path d="M0 34 Q50 21 100 31T200 32T320 34 M0 45 Q60 33 120 41T220 39T315 47" fill="none" stroke="currentColor" opacity=".25"/>
-        {!i&&<path d="M130 38 142 17 151 25 160 15 176 38Z" fill="currentColor" opacity=".65"/>}
-        {paths[i]&&<path d={paths[i]==='go'?'M31 32H281':'M31 32C115 32 83 4 150 4S195 32 281 32'} stroke={ok(paths[i],i)?'currentColor':'var(--red)'} fill="none" strokeDasharray="5 3" strokeWidth="2.5"/>}
-        <path d="M7 30h39l-9 8H15ZM25 5 25 28H12ZM27 10 37 28H27Z" fill="currentColor"/>
-        <circle cx="283" cy="32" r="5" fill="var(--red)"/>
-      </svg>
-      <Pick label={name+(paths[i]?(ok(paths[i],i)?'　+1 分':'　−1 分'):'')} options={[[ 'go','直行'],['turn','绕行']]}
-        value={paths[i]} change={p=>set(prev=>Object.assign([...prev],{[i]:p}))}/>
-    </div>)}
-    <Check ready={complete} judge={()=>send(pass,pass?'有礁石就绕行，开阔就直行。你刚给出了两条正确记录，但小船还得靠很多次反馈自己学会。':'看看哪一趟得了负分。两种路况的最佳方向不同。')}>交出两条记录</Check>
-  </>;
 }
 
 function Mill({send}){
@@ -99,6 +79,7 @@ function Lake({send}){
   const [step,run]=useState(0),[rate,setRate]=useState(1),[why,choose]=useState();
   const row=learn(step,rate).at(-1);
   return <>
+    <p>这里换成电脑项目的单步选路任务。只考方向，遇礁绕行或开阔直行得 +1，选错得 −1。问津渡要连续划到岸，绕行只记 0 分。</p>
     <p>点「再跑一批」，看看两条概率怎样变化。跑满 8 批后切到「暂停更新」，对照从第一批起就不学习的结果。</p>
     <Pick label="策略" value={rate} change={setRate} options={[[1,'按得分更新'],[0,'暂停更新']]}/>
     <div className="vo-note" aria-live="polite">
@@ -185,8 +166,10 @@ function Audit({send,seed}){
 }
 
 const labs={ferry:Ferry,mill:Mill,kiln:Kiln,gate:Gate,lake:Lake,bamboo:Bamboo,tower:Tower,peak:Peak,audit:Audit};
-export default function Exercises({id,plan}){
-  const [result,set]=useState(),[seed,roll]=useState(()=>id==='audit'?Math.floor(Math.random()*10000):0);
+export default function Exercises({id,plan,continueTo}){
+  const [result,set]=useState(),[seed,roll]=useState(0);
+  // Pre-render and hydrate the same work order before drawing a fresh one.
+  useEffect(()=>{if(id==='audit')roll(Math.floor(Math.random()*10000));},[id]);
   const feedback=useRef(null),form=useRef(null);
   useEffect(()=>{
     if(!result)return;
@@ -213,8 +196,8 @@ export default function Exercises({id,plan}){
         <b>{result.ok?'已通过':'再检查一下'}</b>
         <p>{result.message}</p><StudyResult item={'voyages.'+id}/>
         {result.review&&<Link to={boatPath(result.review)}>回{activities.find(r=>r.id===result.review)?.place}补练 <Icon name="arrow" size={15}/></Link>}
-        {result.ok&&<Link className="arl-btn" to={target?.path||plan.path}>
-          {target?(target.record?'去复练 · ':'下一站 · ')+(target.place||'独立验收'):plan.code?'接手真实框架':'动手搭建训练系统'} <Icon name="arrow" size={16}/></Link>}
+        {result.ok&&(continueTo||<Link className="arl-btn" to={target?.path||plan.path}>
+          {target?(target.record?'去复练 · ':'下一站 · ')+(target.place||'独立验收'):plan.code?'接手真实框架':'动手搭建训练系统'} <Icon name="arrow" size={16}/></Link>)}
         <button type="button" className="arl-link" onClick={restart}>
           {result.ok?(audit?'换一份工单':'重新做一次'):'修改答案'}</button>
       </div>}

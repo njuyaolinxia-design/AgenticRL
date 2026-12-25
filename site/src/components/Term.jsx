@@ -10,7 +10,7 @@ function Definition({term,anchor,panel,uid,cancel,leave}){
   const score=useLearning().terms[term.id];
   useLayoutEffect(()=>{
     const button=anchor.current,tip=panel.current;
-    const navbar=document.querySelector('.arl-nav');
+    const navbar=document.querySelector('.focus-top, .arl-nav');
     function position(){
       const box=button.getBoundingClientRect();
       const width=document.documentElement.clientWidth||window.innerWidth;

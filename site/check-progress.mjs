@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import {lessons} from './src/academy/lessons.js';
-import {hourName} from './src/academy/riverPath.js';
 import {readProgress,describeProgress,progressActions,subscribeProgress} from './src/academy/progress.js';
 // A storage error puts the module in memory-only mode for the rest of a tab's
 // lifetime. Give each failure scenario its own module instance.
@@ -9,7 +8,7 @@ import * as full from './src/academy/progress.js?write-denied';
 
 const scoreKey='arl.academy.v1';
 const bookmarkKey='arl.academy.berth.v1';
-const homeButton='.scroll-heading .arl-btn';
+const directory='.campus-directory a[href$="/journey/"]';
 
 export function checkProgressStore(){
   const previous=Object.getOwnPropertyDescriptor(globalThis,'window');
@@ -79,40 +78,24 @@ export function checkProgressStore(){
 // simulated storage event manipulate storage. Every grade comes from the quiz.
 function journey(w,doc,ready,site){
   const get=selector=>doc.querySelector(selector);
-  // This walk deliberately skips the optional ferry to reach the next lesson.
-  const firstBattle=(scores,next)=>next===2&&scores[1]==='0';
-  const destination=(scores,next)=>site+(firstBattle(scores,next)?'world/?realm=ferry&battle=1&move=1':
-    next?'journey/'+next+'/'+(scores[next-1]==='1'?'#quiz':''):'systems/1/');
   function click(selector){
     const el=get(selector);
     assert(el&&!el.disabled,'missing or disabled '+selector+' at '+w.location.href);
     el.click();
   }
-  async function map(scores,next){
+  async function map(scores){
     const lit=[...scores].filter(c=>c==='2').length;
-    await ready(()=>w.location.href===site &&
-      get(`.academy-stage[data-lights="${lit}"][data-berth="${firstBattle(scores,next)?1:next||6}"]`),
-      'expected '+lit+' lamps with the ferry at '+(next||6));
-    assert.equal(get(homeButton).href,destination(scores,next));
-    const right=[...scores].reduce((total,s)=>total+Number(s),0);
-    assert.equal(get('.academy-stage').dataset.hour,hourName(right/12));
-    assert.equal(get('.river-light select').value,'auto');
-    assert.equal(get('.river-canvas canvas'),null);
-    assert.equal(doc.querySelectorAll('.academy-stage .lit-lantern').length,lit);
-    assert.equal(doc.querySelectorAll('.map-sign.stamped').length,lit);
-    for(const {id} of lessons){
-      assert.equal(!!get('.sign-'+id+'.stamped'),scores[id-1]==='2','seal for lesson '+id);
-    }
+    await ready(()=>w.location.href===site && get(directory)?.textContent.includes(lit+'/6'),
+      'expected '+lit+' lamps on the map');
   }
-  async function enter(id,{preview=false,resume=false}={}){
-    if(preview){
-      click('.sign-'+id+' .sign-face');
-      await ready(()=>get('.sign-'+id+'.revealed'),'missing preview for lesson '+id);
-      click('.sign-'+id+' .sign-question a');
-    }else if(resume&&get('.last-course'))click('.last-course');
-    else if(get('.scroll-heading[data-quest=battle]'))click('.scroll-heading .last-course');
-    else click(homeButton);
+  async function enter(id,{resume=false}={}){
+    if(!get('.campus-directory').open)click('.campus-directory summary');
+    click(directory);
+    await ready(()=>w.location.href===site+'journey/'&&get('.journey-cards'));
+    const card='.journey-cards li:nth-child('+id+') a';
     const route=site+'journey/'+id+'/'+(resume?'#quiz':'');
+    await ready(()=>get(card)?.href===route);
+    click(card);
     const prompt=lessons[id-1].questions[resume?1:0].prompt;
     await ready(()=>w.location.href===route && get('#quiz>h3')?.textContent===prompt,
       'expected question '+(resume?2:1)+' of lesson '+id);
@@ -137,9 +120,10 @@ function journey(w,doc,ready,site){
     assert.equal(get('.quiz-earned')?.dataset.outcome,review?'review':next?'lit':'complete');
     assert.equal(doc.querySelectorAll('.quiz-earned .lesson-lamp.is-lit').length,
       [...scores].filter(c=>c==='2').length);
-    assert.equal(get('.quiz-earned a.arl-btn').href,destination(scores,next));
-    click('.quiz-earned a[href="'+new URL(site).pathname+'"]');
-    await map(scores,next);
+    const destination=id===6?'?realm=ferry&step=lab#room':'journey/'+(id+1)+'/'+(scores[id]==='1'?'#quiz':'');
+    assert.equal(get('.focus-next a.arl-btn').href,site+destination);
+    click('.focus-top a');
+    await map(scores);
   }
   return {map,enter,answer,pass,click};
 }
@@ -148,46 +132,29 @@ export async function checkProgress(withPage,site){
   checkProgressStore();
   const saved=await withPage('',async(w,doc,ready)=>{
     const {map,enter,answer,pass,click}=journey(w,doc,ready,site);
-    await map('000000',1);
-    const lights=doc.querySelector('.river-light select');
-    async function setTime(mode,hour){
-      lights.value=mode;
-      lights.dispatchEvent(new w.Event('change',{bubbles:true}));
-      await ready(()=>doc.querySelector('.academy-stage').dataset.hour===hour);
-    }
-    click('.sign-6 .sign-face');
-    await ready(()=>lights.value==='route' && doc.querySelector('.academy-stage').dataset.hour==='月夜');
-    await setTime('sunset','晚霞');
-    click('.sign-2 .sign-face');
-    await ready(()=>doc.querySelector('.sign-2.revealed'));
-    assert.equal(doc.querySelector('.academy-stage').dataset.hour,'晚霞');
-    await setTime('route','晴岚');
-    await setTime('auto','晨雾');
+    await map('000000');
     assert.equal(w.localStorage.getItem(scoreKey),null);
     assert.equal(w.localStorage.getItem(bookmarkKey),null);
-    await enter(5,{preview:true});
-    click('.arl-brand');
-    await map('000000',1);
-    assert.equal(doc.querySelector('.last-course').href,site+'journey/5/');
-    assert.match(doc.querySelector(homeButton).textContent,/从第一关开始/);
-    await enter(3,{preview:true});
+    await enter(5);
+    click('.focus-top a');
+    await map('000000');
+    assert.equal(w.localStorage.getItem(bookmarkKey),w.localStorage.getItem(scoreKey)+'5');
+    await enter(3);
     await answer(3,0,true);
     assert.equal(w.localStorage.getItem(scoreKey),'000000','wrong answer earned progress');
     await answer(3,0);
     assert.equal(w.localStorage.getItem(scoreKey),'001000');
-    click('.arl-brand');
-    await map('001000',1);
-    assert.equal(doc.querySelector('.last-course').href,site+'journey/3/#quiz');
-    assert.equal(doc.querySelector('.academy-stage').dataset.hour,'朝晖');
+    click('.focus-top a');
+    await map('001000');
+    assert.equal(w.localStorage.getItem(bookmarkKey),'0010003');
     await enter(3,{resume:true});
     await pass(3,'002000',1,{resume:true});
     return {...w.localStorage};
-  });
+  },{'arl.intro.v2':'explore'});
 
   await withPage('',async(w,doc,ready)=>{
     const {map,enter,pass,click}=journey(w,doc,ready,site);
-    await map('002000',1);
-    assert.equal(doc.querySelector('.academy-stage').dataset.hour,'晴岚');
+    await map('002000');
     // jsdom lacks native modal behavior. Test the review controls and progress,
     // leaving focus trapping and the dialog's top layer to browser checks.
     const dialog=w.HTMLDialogElement.prototype;
@@ -203,25 +170,25 @@ export async function checkProgress(withPage,site){
     assert(doc.querySelector('#seal-answer').textContent.trim());
     click('dialog .dismiss');
     await ready(()=>!doc.querySelector('dialog[open]'));
-    await map('002000',1);
+    await map('002000');
     // Reading five should move only the bookmark. Replaying three must keep it.
-    await enter(5,{preview:true});
-    click('.arl-brand');
-    await map('002000',1);
-    assert.equal(doc.querySelector('.last-course').href,site+'journey/5/');
+    await enter(5);
+    click('.focus-top a');
+    await map('002000');
+    assert.equal(w.localStorage.getItem(bookmarkKey),w.localStorage.getItem(scoreKey)+'5');
     assert.equal(w.localStorage.getItem(scoreKey),'002000');
-    await enter(3,{preview:true});
+    await enter(3);
     await pass(3,'002000',1,{review:true});
     // Leave the bookmark in place. It must not resurrect a cleared scorecard.
     w.localStorage.removeItem(scoreKey);
     w.dispatchEvent(new w.StorageEvent('storage',{
       key:scoreKey,oldValue:'002000',newValue:null,storageArea:w.localStorage,
     }));
-    await map('000000',1);
-    // Starting at six checks wraparound as well as the all-complete destination.
+    await map('000000');
+    // Chapter exits follow reading order even when a learner studies out of order.
     let scores='000000';
     for(const id of [6,1,2,3,4,5]){
-      await enter(id,{preview:id===6});
+      await enter(id);
       scores=scores.slice(0,id-1)+'2'+scores.slice(id);
       await pass(id,scores,id===5?0:id%6+1);
     }

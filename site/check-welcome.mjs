@@ -1,90 +1,65 @@
 import assert from 'node:assert/strict';
+import {regions} from './src/academy/world/regions.js';
+import {syllabus} from './src/academy/curriculum.js';
+import {roomPath} from './src/academy/roomRoute.js';
 
-const key='arl.welcome.v1';
-const untouched=['arl.academy.v1','arl.academy.berth.v1','arl.world.v1','arl.learning.v1'];
+const key='arl.intro.v2';
 export async function checkWelcome(withPage,site){
-  await withPage('',async(w,doc,ready)=>{
+  const saved=await withPage('',async(w,doc,ready)=>{
     const get=s=>doc.querySelector(s);
-    const click=name=>{
-      const btn=get('[data-guide="'+name+'"]');
-      assert(btn&&!btn.disabled,'no active '+name);
-      btn.click();
-    };
-    const guide=()=>get('.wg-guide');
-    const stage=n=>ready(()=>guide()?.dataset.step===String(n));
-    const open=async()=>{
-      const menu=get('nav a[href$="/?guide=1"]');
-      assert(menu,'missing guide link in navigation');
-      menu.click();
-      await stage(1);
-      await ready(()=>w.location.href===site);
-    };
-    assert(!guide()&&!get('.wg-invite'));
-    const main=get('.arl-home');
-    assert.equal(main.firstElementChild,get('.academy-stage'));
-    assert.equal(main.querySelectorAll('.scroll-heading a').length,1);
-    assert.equal(get('.hero-actions a').href,site+'journey/1/');
-    assert(get('.home-route a[href$="/world/"]'));
-    assert.equal(main.querySelectorAll('.home-shelf').length,3);
-    assert(!get('.home-shelf[open]'));
-    get('.home-shelf summary').click();
-    await ready(()=>get('.home-shelf[open] [data-guide=open]'));
-    click('open');
-    await stage(1);
-    click('close');
-    await ready(()=>!guide());
-    assert.equal(w.localStorage.getItem(key),'skip');
-    await open();
-    doc.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-    await ready(()=>!guide());
-    await open();
-    assert(get('[data-guide=next]').disabled);
-    get('[data-route="0"]').click();
-    await ready(()=>!get('[data-guide=next]').disabled);
-    click('next');
-    await stage(2);
-    click('straight');
-    await ready(()=>get('[data-guide=action]'));
-    click('action');
-    await ready(()=>get('.wg-tip[data-error=true]'));
-    assert(get('[data-guide=next]').disabled);
-    click('right');
-    await ready(()=>get('[data-guide=reward]').textContent.includes('0'));
-    assert(!get('.wg-tip'));
-    click('reward');
-    await ready(()=>!get('[data-guide=next]').disabled);
-    click('next');
-    await stage(3);
-    click('map');
-    await ready(()=>get('.wg-tip[data-error=true]'));
-    assert(!get('[data-guide=launch]'));
-    click('journal');
-    await ready(()=>get('[data-guide=launch]')?.href===site+'journey/1/');
-    assert.equal(w.localStorage.getItem(key),'done');
-    click('close');
-    await ready(()=>!guide());
-    for(const name of untouched)assert.equal(w.localStorage.getItem(name),null,'guide wrote '+name);
-    assert.equal(w.localStorage.getItem(key),'done');
+    await ready(()=>get('.atlas-welcome[open]'));
+    assert.equal(doc.querySelectorAll('.atlas-welcome li').length,4);
+    assert(!get('.wd-fly'),'首访指南不等三维场景加载');
+    assert.equal(doc.querySelectorAll('.arl-links .nav-root').length,5);
+    assert(!get('.academy-stage,.sm-stage,.vo-route'));
+    get('[data-guide=browse]').click();
+    await ready(()=>!get('.atlas-welcome'));
+    assert.equal(w.localStorage.getItem(key),'explore');
+    const pins=doc.querySelectorAll('.wd-pin');
+    assert.equal(pins.length,8);
+    for(const [i,pin] of [...pins].entries()){
+      assert.equal(pin.dataset.realm,regions[i].id);
+      assert(pin.textContent.includes(syllabus[i].label));
+    }
+    assert(get('.wd-stage').dispatchEvent(new w.WheelEvent('wheel',{deltaY:42,bubbles:true,cancelable:true})));
+    assert(!get('.campus-directory').open);
+    const trigger=get('.nav-trigger');
+    trigger.click();
+    await ready(()=>trigger.getAttribute('aria-expanded')==='true');
+    get('.nav-panel a').focus();
+    doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    await ready(()=>trigger.getAttribute('aria-expanded')==='false');
+    assert.equal(doc.activeElement,trigger);
+    get('.nav-help').click();
+    await ready(()=>get('.atlas-welcome[open]'));
+    get('[data-guide=begin]').click();
+    await ready(()=>get('#room[data-realm=ferry][data-step=read]'));
+    assert.equal(w.location.href,site+roomPath('ferry').slice(1));
+    for(const word of ['智能体','观察','动作','奖励','环境','策略'])assert(get('#room').textContent.includes(word));
+    assert(!get('#room .vo-lab,#room .wd-question'));
+    get('.rr-next').click();
+    await ready(()=>get('.steer'));
+    get('.nav-glossary').click();
+    await ready(()=>get('.focus-dictionary'));
+    get('dialog .dismiss').click();
+    await ready(()=>!get('dialog'));
+    assert(get('.steer'));
+    for(const k of ['arl.academy.v1','arl.learning.v1','arl.world.v1'])assert.equal(w.localStorage.getItem(k),null);
+    return {...w.localStorage};
   });
-  for(const saved of [{[key]:'done'},{[key]:'skip'},{'arl.academy.v1':'010000'}]){
-    await withPage('',async(w,doc)=>{
-      assert(!doc.querySelector('.wg-invite,.wg-guide'));
-    },saved);
-  }
-  for(const saved of [{labs:{j1:true}},{quizzes:{'j1.0':{attempts:1,correct:0,last:false,first:false}}}]){
-    await withPage('',async(w,doc,ready)=>{
-      const path=site+'journey/1/#quiz';
-      await ready(()=>doc.querySelector('.hero-actions a')?.href===path);
-      assert.equal(doc.querySelector('.sign-1 .sign-question a').href,path);
-      assert.equal(doc.querySelector('.trail-stop.current').href,path);
-      assert.match(doc.querySelector('.book-progress').textContent,saved.labs?/答对两题/:/上次没答对/);
-      assert.equal(w.localStorage.getItem('arl.academy.v1'),null);
-    },{'arl.learning.v1':JSON.stringify(saved)});
-  }
-  const oldJournal={labs:{j1:true},quizzes:{'j1.0':{attempts:1,correct:1,last:true,first:true}}};
-  await withPage('',async(w,doc)=>{
-    assert.equal(doc.querySelector('.hero-actions a').href,site+'journey/1/');
-    assert.equal(doc.querySelector('.sign-1 .sign-question a').href,site+'journey/1/');
-  },{'arl.academy.v1':'000000','arl.learning.v1':JSON.stringify(oldJournal)});
-  console.log('OK 首页单一起点、折叠目录、新手指南 · 跳过、菜单重开、试划、订正、去上课、旧档及独立计分');
+  await withPage('',async(w,doc,ready)=>{
+    await ready(()=>doc.querySelector('.campus-start')?.textContent.includes('继续问津渡'));
+    assert(!doc.querySelector('.atlas-welcome'));
+    doc.querySelector('.campus-start').click();
+    await ready(()=>doc.querySelector('.steer'));
+    doc.querySelector('.rr-header button').click();
+    await ready(()=>doc.querySelectorAll('.wd-pin').length===8);
+    assert(!doc.querySelector('#room'));
+  },saved);
+  await withPage('?guide=1',async(w,doc,ready)=>{
+    await ready(()=>doc.querySelector('.atlas-welcome[open]'));
+    doc.querySelector('.intro-dismiss').click();
+    await ready(()=>!doc.querySelector('dialog')&&!w.location.search);
+  },saved);
+  console.log('OK 首访、全景选境、无 WebGL 回退、同页查词、回访续学与指南重开');
 }

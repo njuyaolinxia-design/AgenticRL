@@ -1,7 +1,8 @@
 import React,{useEffect,useRef} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import {useLocation} from '@docusaurus/router';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import {useLocation,useHistory} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import {Icon,pad} from '../academy/common';
@@ -10,55 +11,10 @@ import {projectProgress} from '../academy/verlProject/route';
 import {engineerProgress} from '../academy/engineer/route';
 import {challengeProgress} from '../academy/challenge/route';
 import {byId} from '../academy/world/regions';
-import {boatPlan} from '../academy/volume/route';
-import {guide} from '../academy/volume/guide';
+import {boatPlan,boatPath} from '../academy/volume/route';
 import Exercises from '../academy/volume/Exercises';
 import Workshop from '../academy/volume/Workshop';
 import '../academy/volume/Volume.css';
-
-function Passage({plan,row}){
-  return <section className="vo-route" aria-label="八境随船实验">
-    <div className="vo-line">
-      <b>随船实验　{plan.done} / 8</b>
-      <Link to="/progress/#boat">修炼手记 <Icon name="arrow" size={16}/></Link>
-    </div>
-    <nav aria-label="切换实验">{plan.rows.slice(0,8).map((item,i)=>
-      <Link key={item.id} to={item.path} aria-current={item===row?'step':undefined}>
-        <small>{pad(i+1)}　{item.label}</small>
-        <b>{item.place}</b>
-        {item.record&&<i aria-label={item.record.last?'已通过':'待订正'}>{item.record.last?'成':'练'}</i>}
-      </Link>)}</nav>
-    <div className="vo-line">
-      <span>先练八站，再接一份陌生工单</span>
-      <Link aria-current={row.id==='audit'?'step':undefined} to={plan.rows[8].path}>
-        {plan.exam?'已通过 · ':''}独立验收 <Icon name="arrow" size={16}/></Link>
-    </div>
-  </section>;
-}
-
-function Reading({row,world}){
-  const unit=guide[row.id],region=byId(row.id);
-  return <div className="vo-read">
-    <div className="arl-kicker">{region.place}　/　{row.label}</div>
-    <h2>{unit.title}</h2>
-    <p className="vo-goal">{unit.goal}</p>
-    <p>{unit.explain}</p>
-    <div className="vo-example"><b>看一个例子</b><p>{unit.example}</p></div>
-    <details><summary>再试一题，看看能不能独立说清</summary>
-      <p>{unit.task}</p><details><summary>对照解法</summary><p>{unit.answer}</p></details>
-    </details>
-    <details><summary>这和训练 AI 有什么关系？</summary>
-      <p>{unit.bridge}</p>{unit.links.map(item=>
-        <Link key={item.path} to={item.path}>{item.label} <Icon name="arrow" size={14}/></Link>)}
-    </details>
-    <Link className="vo-realm" to={'/world/?realm='+region.id}>
-      <Icon name="compass" size={24}/>
-      <span><b>回{region.place} · 挑战{region.spirit}</b>
-        <small>已破 {world.scores[row.id]} / {region.moves.length} 招　·　{world.relics.includes(row.id)?'已得':'可得'}{region.reward}</small></span>
-      <Icon name="arrow" size={17}/>
-    </Link>
-  </div>;
-}
 
 function Handoff({saved}){
   const p=projectProgress(saved),e=engineerProgress(saved),c=challengeProgress(saved);
@@ -85,49 +41,45 @@ function Handoff({saved}){
 }
 
 export default function Volume(){
-  const {saved,world,temporary}=useCurriculum();
+  const {saved,temporary}=useCurriculum();
   const {search,hash}=useLocation();
-  const lesson=useRef(null);
+  const history=useHistory(),base=useBaseUrl('/');
   const browser=useIsBrowser(),links=useBrokenLinks();
   for(const anchor of ['lesson','workshop','handoff'])links.collectAnchor(anchor);
-  const requested=new URLSearchParams(browser?search:'').get('realm');
-  const plan=boatPlan(saved),row=plan.rows.find(r=>r.id===requested)||plan.rows[0];
-  // Consecutive realms keep the same fragment. The router only scrolls
-  // when the fragment changes, so a new chapter used to open halfway down.
+  const id=new URLSearchParams(browser?search:'').get('realm');
+  const plan=boatPlan(saved),lesson=useRef(null);
+  const legacy=plan.rows.find(r=>r.id===id&&id!=='audit');
+  const audit=id==='audit'||hash==='#lesson';
   useEffect(()=>{
-    if(!browser||hash!=='#lesson')return;
-    const frame=requestAnimationFrame(()=>{
+    if(!browser)return;
+    if(legacy){
+      history.replace(base+boatPath(id).slice(1));
+    }else if(audit){
       lesson.current?.focus({preventScroll:true});
       lesson.current?.scrollIntoView({block:'start'});
-    });
-    return ()=>cancelAnimationFrame(frame);
-  },[browser,row.id,hash]);
-  return <Layout title="第一卷 · 山河问道 | 从零搭一套 RL 训练系统"
-    description="八境随船实验，从看懂一条记录到独立排障、恢复和测速。用 Python 在普通电脑上训练一艘小船，再迁移到 verl。">
+    }
+  },[browser,id,audit,history,base]);
+  return <Layout title="小船训练项目 · CPU 实操与独立验收" description="完成八境后，用普通电脑独立搭建一套小船训练系统，排查故障、恢复训练和验证提速。">
     <main className="arl-wrap vo-book">
       <header className="vo-hero">
-        <div className="arl-kicker">第一卷 · 山河问道　/　RL Infra</div>
-        <h1>训练一艘会选路的小船</h1>
-        <p>小船走对加分，走错扣分。你来搭一套训练系统，让它从得分中学会选路，再练习排障、恢复和提速。</p>
-        <div><Link className="arl-btn" to={plan.path}>{plan.complete?(plan.code?'接手 verl':'去电脑实操'):plan.rows.some(r=>r.record)?'继续 · '+(plan.next.place||'独立验收'):'从问津渡开始'} <Icon name="arrow" size={16}/></Link>
-          {(!plan.complete||plan.code)&&<Link to="#workshop">电脑实操</Link>}{(!plan.complete||!plan.code)&&<Link to="#handoff">工程实战</Link>}</div>
+        <div className="arl-kicker">第一卷 · 项目实战</div>
+        <h1>小船训练项目</h1>
+        <p>把八境学到的知识接成一套能运行的系统。只需普通电脑和 Python 3.10，手机可以先练故障排查。</p>
+        <div><Link className="arl-btn" to="#workshop">开始搭建 <Icon name="arrow" size={16}/></Link>
+          <Link to="/volume/?realm=audit#lesson">独立验收</Link><Link to="/">回总图学基础</Link></div>
       </header>
-      {temporary&&<p role="status">当前只能临时记录学习进度，关闭页面前请自行留存结果。</p>}
-      <Passage plan={plan} row={row}/>
-      <section className="vo-lesson" id="lesson" ref={lesson} tabIndex={-1} aria-label={row.title} key={row.id}>
-        {row.id==='audit'?<div className="vo-read">
+      {temporary&&<p role="status">当前只能临时记录学习进度。</p>}
+      <Workshop plan={plan}/>
+      <section id="lesson" className="vo-lesson" ref={lesson} tabIndex={-1} aria-label="独立验收">
+        <div className="vo-read">
           <div className="arl-kicker">独立验收　/　模拟值班</div>
           <h2>接手一批中断的训练</h2>
-          <p>你是今晚唯一的值班工程师。根据工单里的日志，交一份能让下一班接着训练的方案。先处理这次中断，再决定是否采用提速方案。</p>
-          <p>本题重新抽取批次、故障和耗时。提交后才会给出诊断。接单前可自行补练，通关以后还能换题。</p>
-          <Link to="/progress/?view=voyages#jr-detail-title">查看各站记录 <Icon name="arrow" size={16}/></Link>
-        </div>:<Reading row={row} world={world}/>}
-        <div>
-          {row.record&&<p className="vo-saved">{row.record.last?'已通过':'待订正'}　·　已提交 {row.record.attempts} 次</p>}
-          <Exercises id={row.id} plan={plan}/>
+          <p>你是今晚唯一的值班工程师。用日志判断从哪一批恢复，再决定是否采用提速方案。</p>
+          <p>工单会更换批次、故障和耗时。提交后查看诊断，通过后还能换一份。</p>
+          <Link to="/progress/?view=voyages#jr-detail-title">查看实验与验收记录 <Icon name="arrow" size={16}/></Link>
         </div>
+        <Exercises id="audit" plan={plan} continueTo={<Link className="arl-btn" to="#handoff">接手真实框架 <Icon name="arrow" size={16}/></Link>}/>
       </section>
-      <Workshop plan={plan}/>
       <Handoff saved={saved}/>
     </main>
   </Layout>;

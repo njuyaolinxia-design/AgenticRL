@@ -131,7 +131,7 @@ function Review({data,world,view,select,heading}){
   const items=lists[view];
   const stats=['terms','quizzes','battles','modules','project','engineer','challenge','orders','letters','drills','recaps','handoffs','voyages'].includes(view)&&accuracy(items);
   const info={
-    all:'这里按复习主题归类术语、实验、课程题和招式。知识地图按上课顺序安排，自测单独统计。',
+    all:'这里按复习主题归类术语、实验、课程题和招式。知识目录按上课顺序安排，自测单独统计。',
     weak:'最近一次答错的题目、招式和考题在这里。先练错得多的，订正后会自动移出。',
     fixed:'这些题曾答错，最近一次已答对。隔一段时间换个思路再做一次。',
     todo:'还没完成的基础练习、知识自测、师徒回信、师父随堂练、带练复盘和项目验收。按关卡顺序解锁的题目和招式会标明前置步骤。',

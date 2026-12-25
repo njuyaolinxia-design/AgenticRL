@@ -151,3 +151,7 @@
   .sm-action .arl-btn{font-size:14px;padding-inline:7px;gap:5px}
   .sm-sample{padding:12px}
 }
+.sm-pick label{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:700 19px var(--serif);max-width:100%}
+.sm-pick select{max-width:100%;min-height:44px;border-radius:6px;border:1px solid var(--line);padding:6px 9px;background:var(--sheet);color:var(--ink);font:16px var(--ifm-font-family-base)}
+.sm-syllabus{margin-top:12px;border-block:1px solid var(--line);padding:7px 0}
+.sm-syllabus>summary{font-weight:600;color:var(--jade);cursor:pointer;padding:10px 0}

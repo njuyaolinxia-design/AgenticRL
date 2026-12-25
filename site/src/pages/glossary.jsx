@@ -6,15 +6,12 @@ import Link from '@docusaurus/Link';
 import {useHistory,useLocation} from '@docusaurus/router';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {Dialog,Intro,Icon,numerals} from '../academy/common';
-import {glossary,sections} from '../academy/glossary';
+import {glossary,sections,normalizeTerm,matchesTerm} from '../academy/glossary';
 import {termQuestions} from '../academy/termQuestions';
 import {recordAttempt} from '../academy/learning';
 import {useLearning} from '../academy/useLearning';
 import '../components/Term.css';
 
-const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_·-]/g,'');
-const searchable=Object.fromEntries(Object.values(glossary).map(t=>[t.id,
-  [t.label,t.english,t.aliases,t.id,t.definition,t.example].map(normalize)]));
 const ids=Object.keys(glossary);
 
 function Entry({term:t,score,start,due}){
@@ -81,9 +78,9 @@ export default function Glossary(){
   const direct=new URLSearchParams(params).get('test');
   const field=useRef(null);
   const destination=useRef('');
-  const query=normalize(search);
+  const query=normalizeTerm(search);
   const visible=sections.map(s=>group&&group!==s.title?[]:
-    s.terms.filter(t=>searchable[t.id].some(value=>value.includes(query))));
+    s.terms.filter(t=>matchesTerm(t,query)));
   const count=visible.flat().length;
   const mastered=ids.filter(id=>terms[id]?.last).length;
   const weak=ids.filter(id=>terms[id]?.last===false);
@@ -144,7 +141,7 @@ export default function Glossary(){
         </div>
         <div className="lex-status"><span role="status">{query||group?'找到':'共'} {count} 个词条</span>
           {(search||group)&&<button type="button" onClick={reset}>清除筛选</button>}
-          <Link to="/map/">浏览知识地图 <Icon name="map" size={16}/></Link>
+          <Link to="/map/">浏览知识目录 <Icon name="map" size={16}/></Link>
         </div>
         {count===0&&<p className="map-start">试试更短的关键词。想查「KV Cache 占多少显存」，可以只搜「KV」。</p>}
         {sections.map((s,i)=>visible[i].length>0&&<section key={s.title} className="lex-section">

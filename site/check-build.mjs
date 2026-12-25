@@ -27,7 +27,7 @@ const base = new URL(brand.website);
 assert.equal(base.pathname, '/ai-infra-wendao/');
 const read = name => readFileSync(join('build', name), 'utf8');
 const voyage=read('volume/index.html');
-for (const text of ['第一卷','问津渡','独立验收','id="lesson"','id="workshop"','boat.zip'])
+for (const text of ['第一卷','小船训练项目','独立验收','id="lesson"','id="workshop"','boat.zip'])
   assert.ok(voyage.includes(text), 'volume missing '+text);
 assert.ok(statSync('build/labs/boat.zip').size>1024);
 const projects = ['verl', 'Uni-Agent', 'TransferQueue', 'Agent Lightning', 'rLLM',
@@ -367,7 +367,7 @@ for (const lesson of lessons) {
   assert(directory.includes('href="' + base.pathname + route + '"'), 'Missing lesson link ' + route);
   const guide = guides[lesson.id-1];
   checkPage(route, [lesson.title, '互动实验', '答题闯关', lesson.questions[0].prompt,
-    guide.example.title, '换题复习', '课后选读']);
+    guide.example.title, '换题复习', '学有余力 · 延伸资料']);
 }
 const systemIndex=checkPage('systems/', ['系统实战', ...systems.map(s=>s.title)]);
 checkPage('journey/2/', ['1号船','2号船','先认船号']);
@@ -393,7 +393,7 @@ checkPage('systems/6/', ['模拟一次程序重启']);
 checkPage('library/', ['视频与教材','上海交大','Nathan Lambert','HybridFlow','AReaL','rliable']);
 checkPage('crossing/', ['选路实验','偶数趟试远路','crossing.py']);
 assert.equal(read('labs/crossing.py'), readFileSync('static/labs/crossing.py','utf8'));
-checkPage('map/', ['知识地图', ...modules.map(m => m.title)]);
+checkPage('map/', ['知识目录与先修', ...modules.map(m => m.title)]);
 const directoryPage = checkPage('practice/', ['框架实践', '实验', ...projects]);
 assert(directoryPage.includes('/docs/frameworks/areal/intro/#async-admission'));
 assert(checkPage('docs/frameworks/areal/intro/', ['StalenessManager','verl']).includes('id="async-admission"'));
@@ -408,7 +408,13 @@ assert.deepEqual([...infra.matchAll(/class="sys-count">(\d+)</g)].map(m=>m[1]),
 checkPage('docs/advanced/memory/', ['显存账本','参数','梯度','优化器状态','激活值','KV Cache']);
 checkPage('glossary/',['术语词典','GRPO','KV Cache']);
 checkPage('world/',['AI Infra 江湖','第一卷 · 山河问道','RL Infra']);
-checkPage('',['问道 AI Infra','第一卷 · 山河问道','从第一关开始','选航向','翻三张卡','答对两题','入门六关学基础','AI Infra 江湖八境历练','RL Infra','系统实战跑代码']);
+const home=checkPage('',['问道 AI Infra','第一卷 · 山河问道','从问津渡开始','AI Infra 江湖','RL Infra','3D 全景地图','入门六关','系统实战']);
+assert.equal((home.match(/class="wd-pin"/g)||[]).length,8);
+for(const page of ['', 'world/', 'map/', 'volume/']){
+  const html=read(page+'index.html');
+  assert(!/class="(rc-point|vo-route|academy-stage)/.test(html),'parallel map on '+page);
+  for(const path of ['engineer/','challenge/','projects/verl/'])assert(html.includes(base.pathname+path));
+}
 assert.equal(infra.match(/class="infra-terms"/g)?.length,advanced.length);
 for(const chapter of ['parallel','inference']){
   const script='labs/'+chapter+'.py';
@@ -464,7 +470,7 @@ assert(challengePage.includes('href="'+base.pathname+'labs/incident-lab.zip"'),'
 for(const id of ['signal','memory','stream','restore']){
   assert(challengePage.includes('case='+id+'#board'),'missing incident '+id);
 }
-for(const path of ['','world/','map/','infra/','engineer/']){
+for(const path of ['map/','infra/','engineer/']){
   assert(read(path+'index.html').includes('challenge-entry'),path+' missing challenge link');
 }
 for(const file of ['incident-lab.zip','punctuation.py']){
@@ -474,7 +480,7 @@ const engineerPage=checkPage('engineer/',['工程师路线','故障值班','显�
 for(const id of ['duty','memory','distributed','async','design']){
   assert(engineerPage.includes('station='+id+'#task'),'missing station '+id);
 }
-for(const path of ['','world/','map/','infra/','progress/','practice/','projects/verl/']){
+for(const path of ['map/','infra/','progress/','practice/','projects/verl/']){
   assert(read(path+'index.html').includes(base.pathname+'engineer/?station=')||read(path+'index.html').includes('eng-entry'),path+' missing engineering route');
 }
 for(const file of ['pairs-events.jsonl','rescore.py']){

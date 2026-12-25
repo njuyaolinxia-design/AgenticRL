@@ -19,6 +19,7 @@ const ids=regions.map(r=>r.id);
 assert.equal(ids.length,8);
 assert.deepEqual(Object.keys(guide),ids);
 assert.deepEqual(stops.map(s=>s.id),ids);
+assert.deepEqual(stops.map(s=>s.label),regions.map(r=>r.skill));
 assert.deepEqual(activities,[...stops,audit]);
 assert.equal(audit.id,'audit');
 assert.equal(audit.topic,'peak');
@@ -37,7 +38,7 @@ for(const {id,place} of regions){
 for(const item of activities){
   assert(isBoat(item.id));
   assert.equal(item.path,boatPath(item.id));
-  assert.equal(item.path,'/volume/?realm='+item.id+'#lesson');
+  assert.equal(item.path,item.id==='audit'?'/volume/?realm=audit#lesson':'/?realm='+item.id+'&step=lab#room');
   assert(item.title&&item.hint&&item.guide.startsWith('/'));
 }
 for(const key of ['','toString','unknown','__proto__',null])assert(!isBoat(key));

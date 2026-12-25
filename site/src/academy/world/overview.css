@@ -1,0 +1,95 @@
+/* Keep all eight destinations available during loading and on devices
+   without WebGL. Reserve enough space for three rows of two-line signs. */
+.wd-world .wd-stage.wd-overview {
+  container:wd-overview / inline-size;
+  width:100%;border-radius:12px;background:linear-gradient(155deg,#acc2b4,#345856);
+  box-shadow:0 9px 28px #0a30251c;isolation:isolate
+}
+.wd-world .wd-stage.wd-overview .wd-layer {
+  aspect-ratio:auto;min-height:0;height:var(--wd-stage-height,clamp(382px,clamp(42cqw,61svh,66cqw),715px))
+}
+.wd-overview:not([data-mode=scroll]) .wd-layer>:is(img,.wd-weather,.wd-night,.wd-mist,.wd-charms,.wd-road) {
+  visibility:hidden;transition:visibility 0s .5s
+}
+.wd-overview:not([data-mode=scroll]) :is(.wd-mist,.wd-charms *,.wd-road *) {animation-play-state:paused}
+.wd-overview .wd-fly {touch-action:pan-y pinch-zoom}
+.wd-world .wd-stage.wd-overview .wd-pin {
+  --ink:#173f36;--sub:#36594e;--edge:#b7955d;--wash:#fff9eaef;
+  left:clamp(70px,var(--x),100% - 70px);
+  top:clamp(96px,var(--y),100% - 39px);
+  display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px;row-gap:4px;
+  min-width:124px;min-height:58px;padding:7px 14px 8px 10px;
+  color:var(--ink);background:linear-gradient(105deg,#f3cf7920,transparent 48%),var(--wash);
+  border:1px solid var(--edge);border-radius:5px;line-height:1.1;white-space:nowrap;
+  box-shadow:0 3px 12px #142c2959,inset 0 0 0 2px #fffc;
+  transition:box-shadow .2s,background-color .2s
+}
+.wd-world .wd-stage.wd-overview[data-mode=far] .wd-pin {
+  left:clamp(70px,var(--fly-x,var(--x)),100% - 70px);
+  top:clamp(96px,var(--fly-y,var(--y)) + 18px,100% - 38px)
+}
+.wd-world .wd-stage.wd-overview[data-mode=scroll] .wd-pin[data-realm=peak] {
+  top:max(96px,var(--y))
+}
+[data-theme=dark] .wd-world .wd-stage.wd-overview .wd-pin {
+  --ink:#fff8dc;--sub:#d7dfcd;--wash:#102f2ff2;--edge:#deb978;
+  box-shadow:0 2px 10px #041f22a8,inset 0 0 0 2px #e6d6af2b
+}
+.wd-world .wd-overview .wd-pin:after,.wd-world .wd-overview .wd-pin[aria-pressed=true]:before {content:none}
+.wd-world .wd-overview .wd-pin strong {font:700 clamp(17px,1.66cqw,21px)/1.12 var(--wd-script);letter-spacing:.09em}
+.wd-world .wd-overview .wd-pin i {
+  grid-row:1/3;width:21px;height:26px;color:#fff4d8;background:#a3422d;
+  border:1px solid #953824;border-radius:4px;box-shadow:inset 0 0 0 1px #f8e6b999;
+  font-size:14px;font-weight:700
+}
+.wd-world .wd-overview.wd-stage[data-mode] .wd-pin small {
+  display:block;color:var(--sub);font-size:clamp(12px,1.11cqw,14px)
+}
+.wd-world .wd-stage.wd-overview .wd-pin:is([aria-pressed=true],:hover,:focus-visible) {
+  --ink:#fffae5;--sub:#fff1cc;--edge:#fff4cf;--wash:#91341ff7;
+  z-index:1;box-shadow:0 0 0 2px #f3c47b,0 3px 12px #54280fab,inset 0 0 0 2px #fee8bf44
+}
+.wd-world .wd-overview .wd-pin:is([aria-pressed=true],:hover,:focus-visible) i {
+  color:#7e2a1c;background:#fde8bf;border-color:#fff2cd
+}
+.wd-overview .wd-pin:focus-visible {outline:3px solid #fff9c3;outline-offset:5px}
+.wd-complete {
+  position:absolute;top:-8px;right:-1px;background:#225647;color:#fff8e0;
+  border:1px solid #efd89d;border-radius:50%;width:19px;height:19px;display:grid;place-items:center
+}
+.wd-complete svg {stroke-width:3}
+.wd-overview .wd-weatherbar label,.wd-overview .wd-weatherbar button {min-height:44px}
+.wd-overview .wd-enter {background:#903422;border-radius:4px;gap:4px;padding-inline:10px}
+.wd-overview .wd-enter b {font-size:17px}
+@container wd-overview (max-width:640px) {
+  .wd-world .wd-stage.wd-overview .wd-layer {height:var(--wd-stage-height,clamp(350px,105cqw,432px))}
+  .wd-world .wd-stage.wd-overview .wd-pin {
+    min-width:0;width:clamp(81px,29cqw,112px);min-height:48px;
+    padding:4px 1px 5px;row-gap:3px;column-gap:4px;
+    grid-template-columns:auto auto;justify-content:center;
+    left:clamp(17%,var(--x),83%);top:clamp(89px,var(--y),100% - 35px)
+  }
+  .wd-world .wd-stage.wd-overview[data-mode=far] .wd-pin {
+    left:var(--x);top:clamp(89px,var(--fly-y,var(--y)) + 19px,100% - 31px)
+  }
+  .wd-world .wd-stage.wd-overview .wd-pin:is([data-realm=ferry],[data-realm=bamboo]) {left:17%}
+  .wd-world .wd-stage.wd-overview .wd-pin:is([data-realm=kiln],[data-realm=gate]) {left:83%}
+  .wd-world .wd-stage.wd-overview .wd-pin i {grid-row:1;justify-self:end;width:16px;height:18px;font-size:11px;border-radius:3px}
+  .wd-world .wd-stage.wd-overview .wd-pin strong {justify-self:start;letter-spacing:.02em;font-size:clamp(15px,4.3cqw,17px)}
+  .wd-world .wd-stage.wd-overview .wd-pin small {grid-column:1/3;font-size:12px}
+  .wd-overview .wd-complete {width:16px;height:16px;top:-7px}
+  .wd-world .wd-stage.wd-overview .wd-weatherbar {gap:4px;left:6px;right:6px;top:6px;font-size:12px}
+  .wd-world .wd-stage.wd-overview[data-mode=roam] .wd-weatherbar {left:auto}
+  .wd-overview .wd-weatherbar button {padding-inline:7px}
+  .wd-overview .wd-weatherbar label {padding-left:5px}
+  .wd-overview .wd-weatherbar select {font-size:12px}
+}
+@container wd-overview (max-width:410px) {
+  .wd-world .wd-stage.wd-overview .wd-weatherbar svg {display:none}
+  .wd-overview .wd-weatherbar :is(button,label) {padding-inline:4px}
+  .wd-overview .wd-flybar button {padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .wd-overview .wd-fly,.wd-overview .wd-layer,.wd-overview .wd-pin {transition:none}
+  .wd-overview :is(.wd-mist,.wd-charms *,.wd-road *) {animation:none}
+}

@@ -2,6 +2,24 @@ import assert from 'node:assert/strict';
 import {learningKey} from './src/academy/learning.js';
 import {lessons} from './src/academy/lessons.js';
 
+function checkFocus(w,doc,id,site){
+  const q=s=>doc.querySelector(s);
+  assert(!q('.arl-nav, .study-nav, .chapter-nav, .footer'));
+  assert.equal(q('.focus-top a').href,site);
+  assert(!q('#further').open);
+  const activeLinks=[...doc.querySelectorAll('.focus-top a,main a')].filter(a=>!a.closest('details:not([open])'));
+  assert(activeLinks.length<=4,'too many links in focused lesson '+id);
+  const order=['story','worked','lab','quiz','further'];
+  for(const [i,name] of order.entries()){
+    assert.equal(doc.querySelectorAll('#'+name).length,1);
+    if(i)assert(q('#'+order[i-1]).compareDocumentPosition(q('#'+name))&w.Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+  assert(!q('#story').textContent.includes('选读'));
+  assert(q('#story .story-intro')&&q('#worked .worked'));
+  assert.equal(doc.querySelectorAll('.focus-next a.arl-btn').length,1);
+  assert.equal(q('.focus-next a').href,site+(id===6?'?realm=ferry&step=lab#room':'journey/'+(id+1)+'/'));
+}
+
 export async function checkFirstLesson(withPage,site){
   const grades='arl.academy.v1';
   const half=await withPage('journey/1/',async(w,doc,ready)=>{
@@ -12,14 +30,7 @@ export async function checkFirstLesson(withPage,site){
       control.click();
     };
     const learned=()=>JSON.parse(w.localStorage.getItem(learningKey)||'{}');
-    const order=['lab','quiz','story','worked','further'];
-    for(const [i,id] of order.entries()){
-      assert.equal(doc.querySelectorAll('#'+id).length,1);
-      assert(q('.chapter-nav a[href="#'+id+'"]'));
-      if(i)assert(q('#'+order[i-1]).compareDocumentPosition(q('#'+id))&w.Node.DOCUMENT_POSITION_FOLLOWING);
-    }
-    assert(q('#story .story-intro')&&q('#worked .worked'));
-    assert(q('#quiz').compareDocumentPosition(q('.chapter-nav'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
+    checkFocus(w,doc,1,site);
     assert(q('.exp-choice').compareDocumentPosition(q('.lc-start'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
     const link='#lab .first-quiz-link';
     assert(!q(link));
@@ -29,6 +40,23 @@ export async function checkFirstLesson(withPage,site){
     assert.equal(doc.querySelectorAll('.exp-slip').length,3);
     click('[data-aim="slip-0"]');
     await ready(()=>q('.exp-slip b'));
+    // Dictionary search must not navigate, score an answer or reset the first flip.
+    const proto=w.HTMLDialogElement.prototype;
+    proto.showModal??=function(){this.open=true;};
+    proto.close??=function(){this.open=false;};
+    const before=w.location.href;
+    click('.focus-top button');
+    await ready(()=>q('dialog[open] .focus-dictionary input'));
+    const field=q('.focus-dictionary input');
+    assert(q('.fd-terms h3').textContent.includes('观察'));
+    Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(field,'ＫＶ Cache');
+    field.dispatchEvent(new w.Event('input',{bubbles:true}));
+    await ready(()=>q('.fd-terms h3')?.textContent.includes('KV Cache'));
+    click('dialog .dismiss');
+    await ready(()=>!q('.focus-dictionary'));
+    assert.equal(w.location.href,before);
+    assert(q('[data-aim="slip-0"][aria-pressed=true]'));
+    assert.deepEqual(learned(),{});
     click('.exp-reset');
     await ready(()=>!q('.exp-slip'));
     assert(!learned().labs?.j1);
@@ -69,15 +97,17 @@ export async function checkFirstLesson(withPage,site){
     q('.quiz-answers button').click();
     await ready(()=>q('.quiz-earned[data-outcome=lit]'));
     assert.equal(w.localStorage.getItem(grades),'200000');
-    assert.equal(q('.quiz-earned .arl-btn').href,site+'world/?realm=ferry&battle=1&move=1');
-    assert(q('.quiz-earned a[href$="/journey/2/"]'));
+    checkFocus(w,doc,1,site);
+    assert(!q('.quiz-earned a'));
+    q('.focus-next a').click();
+    await ready(()=>w.location.href===site+'journey/2/'&&q('#quiz>h3')?.textContent===lessons[1].questions[0].prompt);
     const saved=JSON.parse(w.localStorage.getItem(learningKey));
     assert.equal(saved.quizzes['j1.1'].first,false);
     assert.equal(saved.quizzes['j1.1'].last,true);
     assert.equal(saved.recaps.j1.attempts,1);
   },half);
   await checkOtherLessons(withPage,site,grades);
-  console.log('入门六关 · 动手入口、实验回执、复盘与点灯分开、续答和订正通过');
+  console.log('入门六关 · 专注阅读顺序、原地查词、动手实验、续答订正与单一出口通过');
 }
 
 async function checkOtherLessons(withPage,site,grades){
@@ -98,17 +128,8 @@ async function checkOtherLessons(withPage,site,grades){
         assert(!q(link),'premature quiz prompt in '+lab);
         assert(!data().labs?.[lab]);
       };
-      const order=['story','lab','worked','quiz','further'];
-      for(const [i,part] of order.entries()){
-        assert.equal(doc.querySelectorAll('#'+part).length,1);
-        assert.equal(doc.querySelectorAll('.chapter-nav a[href="#'+part+'"]').length,1);
-        if(i)assert(q('#'+order[i-1]).compareDocumentPosition(q('#'+part))&w.Node.DOCUMENT_POSITION_FOLLOWING);
-      }
-      const entry='.chapter-nav .lesson-lab-link';
-      assert(q(entry).textContent.includes(cues[id]),lab+' needs a concrete first move');
-      assert.equal(q(entry).href,site+route+'#lab');
-      click(entry);
-      await ready(()=>w.location.hash==='#lab');
+      checkFocus(w,doc,id,site);
+      assert(q('.focus-move').textContent.includes(cues[id]),lab+' needs a concrete first move');
       early();
       if(id===2){
         for(const [choice,next] of [['boat-2','next'],['next','trip-2'],['trip-2','next'],['next','count-1']]){
@@ -159,7 +180,6 @@ async function checkOtherLessons(withPage,site,grades){
       assert.equal(doc.querySelectorAll(link).length,1);
       assert.equal(q(link).href,site+route+'#quiz');
       assert.match(q(link).textContent,/答对两题/);
-      assert.equal(q('#lab .lesson-example-link').href,site+route+'#worked');
       assert.deepEqual(data().quizzes,{});
       assert.equal(w.localStorage.getItem(grades),'000000');
       click(link);

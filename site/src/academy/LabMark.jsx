@@ -42,6 +42,6 @@ export default function LabMark({id, pending}) {
     {practiced&&<StudyResult/>}
     <Companion stage="lab" activity={id}/>
     {done&&!id.startsWith('j')&&id!=='crossing'&&<NextPractice id={id}/>}
-    <Link to="/progress/">修炼手记 · 实验 {count}/{labCatalog.length} →</Link>
+    {!id.startsWith('j')&&<Link to="/progress/">修炼手记 · 实验 {count}/{labCatalog.length} →</Link>}
   </div>;
 }

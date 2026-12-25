@@ -53,6 +53,8 @@ async function withPage(start,verify,saved={}){
       // walk up through zero-size parents. Never supply or patch the navbar.
       w.HTMLHeadingElement.prototype.getBoundingClientRect=()=>new w.DOMRect(0,110,380,30);
       w.matchMedia=media=>({media,matches:media.includes('min-width'),addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
+      w.HTMLDialogElement.prototype.showModal??=function(){this.open=true;};
+      w.HTMLDialogElement.prototype.close??=function(){this.open=false;};
       w.scrollTo=w.HTMLElement.prototype.scrollIntoView=()=>{};
       w.IntersectionObserver=class {
         constructor(callback){this.callback=callback;}
@@ -80,56 +82,6 @@ async function withPage(start,verify,saved={}){
 }
 async function test(start,dest){
   return withPage(start,async (w,doc,ready)=>{
-    if(start===''){
-      const marks=[...doc.querySelectorAll('.map-sign .sign-face')];
-      assert.equal(marks.length,6);
-      assert.equal(doc.querySelector('.river-canvas canvas'),null,'no WebGL available');
-      assert.equal(doc.querySelector('.enter-voyage'),null);
-      const post=doc.querySelectorAll('.post-hit')[3];
-      post.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
-      await ready(()=>doc.querySelector('.sign-4.revealed'));
-      doc.body.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true}));
-      await ready(()=>!doc.querySelector('.revealed'));
-      const wheel=new w.WheelEvent('wheel',{deltaY:42,bubbles:true,cancelable:true});
-      assert(doc.querySelector('.river-stage').dispatchEvent(wheel),'homepage must not capture the wheel');
-      for(const [index,mark] of marks.entries()){
-        const preview=doc.getElementById(mark.getAttribute('aria-controls'));
-        assert(preview.hidden);
-        mark.click();
-        await ready(()=>!preview.hidden&&mark.getAttribute('aria-expanded')==='true');
-        assert.equal(w.location.href,site);
-        assert.equal(preview.querySelector('a').href,site+'journey/'+(index+1)+'/');
-        doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-        await ready(()=>preview.hidden);
-      }
-      w.localStorage.setItem('arl.academy.v1','210000');
-      w.dispatchEvent(new w.StorageEvent('storage',{key:'arl.academy.v1'}));
-      await ready(()=>doc.querySelectorAll('.map-sign.stamped').length===1);
-      assert.equal(doc.querySelector('.sign-1 .place-seal').textContent,'印');
-      assert.equal(doc.querySelector('.scroll-heading .arl-btn').href,site+'journey/2/#quiz');
-      const groups=[...doc.querySelectorAll('button.nav-trigger')];
-      assert.equal(groups.length,3);
-      for(const trigger of groups){
-        trigger.focus();
-        trigger.click();
-        await ready(()=>trigger.getAttribute('aria-expanded')==='true');
-        const panel=doc.getElementById(trigger.getAttribute('aria-controls'));
-        panel.querySelector('a').focus();
-        doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-        await ready(()=>trigger.getAttribute('aria-expanded')==='false');
-        assert.equal(doc.activeElement,trigger);
-      }
-      groups[0].click();
-      await ready(()=>groups[0].getAttribute('aria-expanded')==='true');
-      doc.body.dispatchEvent(new w.MouseEvent('pointerdown',{bubbles:true}));
-      await ready(()=>groups[0].getAttribute('aria-expanded')==='false');
-      marks[3].click();
-      await ready(()=>doc.querySelector('.sign-4.revealed'));
-      doc.querySelector('.sign-4 .sign-question a').click();
-      await ready(()=>w.location.href===site+'journey/4/'&&!doc.querySelector('.academy-stage'));
-      console.log('OK homepage: poster, previews, progress, wheel, keyboard, navigation');
-      return;
-    }
     if(start!==dest){
       const a=Array.from(doc.links).find(a=>a.href===site+dest);
       assert(a,'missing link from '+start);
@@ -177,7 +129,7 @@ async function test(start,dest){
     console.log('OK',start===dest?'direct':start+' →',dest);
   });
 }
-await test('','journey/4/');
+
 await withPage('journey/2/',async(w,doc,ready)=>{
   const find=s=>doc.querySelector(s);
   const click=(s,i=0)=>doc.querySelectorAll(s)[i].click();
@@ -312,10 +264,14 @@ console.log('OK glossary search, keyboard tooltip and Escape');
 const worldKey='arl.world.v1';
 const mapSave=await withPage('map/',async(w,doc,ready)=>{
   const q=selector=>doc.querySelector(selector);
-  assert.equal(doc.querySelectorAll('.rc-point').length,8);
-  assert.equal(q('.sm-action a').href,site+'journey/1/');
-  q('.rc-point[data-realm=peak]').click();
-  await ready(()=>q('.sm-panel[data-station=peak]'));
+  assert(!q('.rc-point'),'a knowledge index must not draw a parallel map');
+  const station=q('.sm-pick select');
+  assert.equal(station.options.length,8);
+  station.value='peak';
+  station.dispatchEvent(new w.Event('change',{bubbles:true}));
+  await ready(()=>q('.sm-pick[data-station=peak]'));
+  assert.equal(q('.sm-pick a').href,site+'?realm=peak&step=read#room');
+  q('.sm-syllabus summary').click();
   assert(q('#steps a[href$="/missions/platform/"]'));
   assert.equal(doc.querySelectorAll('#steps li').length,4,'switching realms must replace all previous steps');
   q('.sm-loop nav button:nth-child(4)').click();
@@ -355,8 +311,10 @@ console.log('OK 八境主线、训练流程、按目标查先修、存档恢复�
 const earned=await withPage('world/', async(w,doc,ready)=>{
   const find=selector=>doc.querySelector(selector);
   assert.equal(doc.querySelectorAll('.wd-pin').length,8);
-  assert.equal(doc.querySelectorAll('.wd-stops [data-stop]').length,8);
-  find('.wd-start').click();
+  assert.equal(doc.querySelectorAll('.wd-stops [data-stop]').length,0);
+  find('.wd-pin[data-realm=ferry]').click();
+  await ready(()=>find('.rr-steps'));
+  find('.rr-steps button[data-step=battle]').click();
   const helm=()=>doc.querySelectorAll('.wd-ferry-helm button');
   await ready(()=>helm().length===3);
   helm()[1].click();
@@ -371,35 +329,36 @@ const earned=await withPage('world/', async(w,doc,ready)=>{
   return w.localStorage.getItem(worldKey);
 },{'arl.academy.v1':'120000'});
 await withPage('world/', async(w,doc,ready)=>{
-  await ready(()=>doc.querySelector('.wd-start')?.textContent.includes('继续第二招'));
-  doc.querySelector('.wd-start').click();
+  doc.querySelector('.wd-pin[data-realm=ferry]').click();
+  await ready(()=>doc.querySelector('.rr-steps'));
+  doc.querySelector('.rr-steps button[data-step=battle]').click();
   await ready(()=>doc.querySelectorAll('.wd-ferry-row').length===3);
-  doc.querySelector('.wd-exit').click();
+  doc.querySelector('.rr-header button').click();
   await ready(()=>doc.querySelector('.wd-stage'));
   for(const id of ['mill','tower','kiln','gate','lake','bamboo','peak']){
     const pin=()=>doc.querySelector('.wd-pin[data-realm="'+id+'"]');
     pin().click();
-    await ready(()=>pin()?.getAttribute('aria-pressed')==='true');
-    doc.querySelector('.wd-start').click();
+    await ready(()=>doc.querySelector('#room')?.dataset.realm===id);
+    doc.querySelector('.rr-steps button[data-step=battle]').click();
     await ready(()=>doc.querySelector('.wd-question'));
-    doc.querySelector('.wd-exit').click();
+    doc.querySelector('.rr-header button').click();
     await ready(()=>doc.querySelector('.wd-stage'));
   }
   assert.equal(JSON.parse(w.localStorage.getItem(worldKey)).scores.ferry,1);
 },{[worldKey]:earned});
 await withPage('world/',async(w,doc,ready)=>{
   const find=q=>doc.querySelector(q);
-  await ready(()=>find('.wd-lore .wd-spark'));
+  await ready(()=>find('.campus-caption button'));
   const dialog=w.HTMLDialogElement.prototype;
   dialog.showModal??=function(){this.open=true;};
   dialog.close??=function(){this.open=false;};
-  find('.wd-record .wd-btn').click();
+  find('.campus-caption button').click();
   await ready(()=>find('.wd-bag .wd-spark'));
   find('dialog .dismiss').click();
   await ready(()=>!find('.wd-bag'));
   find('.wd-pin[data-realm=lake]').click();
-  await ready(()=>find('.wd-pin[data-realm=lake][aria-pressed=true]'));
-  find('.wd-start').click();
+  await ready(()=>find('#room[data-realm=lake]'));
+  find('.rr-steps button[data-step=battle]').click();
   await ready(()=>find('.wl-audit')?.textContent.includes('甲比均分高 0.25'));
   assert(!doc.body.textContent.includes('\u2726'));
 },{[worldKey]:JSON.stringify({edition:2,scores:{ferry:1},stars:{ferry:1}})});
@@ -423,7 +382,8 @@ await withPage('journey/1/',async(w,doc,ready)=>{
   await ready(()=>q('#quiz>h3')?.textContent.includes('计算器'));
   click('.quiz-answers button:nth-child(2)');
   await ready(()=>q('.quiz-result.wrong'));
-  click('.quiz-track a');
+  if(!q('#further').open)click('#further summary');
+  click('#further .focus-journal');
   await ready(()=>q('.jr-offer .arl-btn')?.href===site+'journey/1/?question=2#quiz');
   assert.match(q('[data-group=labs] strong').textContent,/1\s*\/\s*17/);
   assert.equal(q('[data-group=quizzes] strong').textContent,'50%');
@@ -431,7 +391,8 @@ await withPage('journey/1/',async(w,doc,ready)=>{
   await ready(()=>q('#quiz>h3')?.textContent.includes('计算器'));
   click('.quiz-answers button');
   await ready(()=>q('.quiz-earned'));
-  click('.quiz-track a');
+  if(!q('#further').open)click('#further summary');
+  click('#further .focus-journal');
   await ready(()=>q('.jr-offer .arl-btn')?.href===site+'world/?realm=ferry&battle=1&move=1');
   click('[data-view=fixed]');
   await ready(()=>q('[data-item="quizzes-j1.1"]'));

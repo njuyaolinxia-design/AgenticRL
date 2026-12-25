@@ -4,6 +4,7 @@ import {Icon, numerals} from '../common';
 import {regions} from './regions.js';
 import {landings} from './navigation.js';
 import './mountains.css';
+import './overview.css';
 
 const paths = [
   'M190 840 Q275 940 365 890T500 880',
@@ -103,9 +104,9 @@ function Riding({region,flight,encounter,progress}){
   </>;
 }
 
-export default function MountainStage({region,progress,select,start,clock,setClock,travel}){
+export default function MountainStage({region,progress,select,start,clock,setClock,travel,home=false}){
   const {scores,relics,solved}=progress;
-  const {view:mode,setView:setMode,position,paused}=travel;
+  const {view:mode=home?'far':'roam',setView:setMode,position,paused}=travel;
   const index=regions.indexOf(region);
   const stage=useRef(), canvas=useRef(), flight=useRef(), pins=useRef([]);
   const [issue,setIssue]=useState(false);
@@ -113,7 +114,7 @@ export default function MountainStage({region,progress,select,start,clock,setClo
   const [tour,cruise]=useState(false);
   const [ready,setReady]=useState(false);
   const [encounter,meet]=useState(null);
-  const active=mode!=='scroll',roam=mode==='roam',close=mode==='near';
+  const active=mode!=='scroll'&&!travel.defer,roam=mode==='roam',close=mode==='near';
   const autoHour=Math.min(2,solved/13);
   const hour=clock==='auto'?autoHour:Number(clock);
   const latest=useRef();
@@ -152,10 +153,12 @@ export default function MountainStage({region,progress,select,start,clock,setClo
       pin.style.setProperty('--fly-x',x+'%');
       pin.style.setProperty('--fly-y',y+'%');
     }
-    const events={save:position,select:i=>latest.current.select(regions[i].id),meet};
+    const events={home,save:position,select:i=>latest.current.select(regions[i].id),meet};
     async function load(){
       try {
-        if(!window.WebGL2RenderingContext||!node.getContext('webgl2',{antialias:true,powerPreference:'low-power'})){
+        const auto=home&&!explicit.current;
+        if(!window.WebGL2RenderingContext||auto&&navigator.connection?.saveData||
+          !node.getContext('webgl2',{antialias:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:auto})){
           fail();return;
         }
         const module=await import('./flight.js');
@@ -167,13 +170,24 @@ export default function MountainStage({region,progress,select,start,clock,setClo
         flight.current.set(index,mode,hour,earned,paused);
       }catch{fail();}
     }
-    load();
+    // A deep link can open a lesson with the stage hidden. Defer scene
+    // setup until the learner visits the map, with the poster already usable.
+    let observer;
+    if(home&&window.IntersectionObserver){
+      observer=new IntersectionObserver(([entry])=>{
+        if(!entry.isIntersecting||disposed)return;
+        observer.disconnect();
+        load();
+      });
+      observer.observe(node);
+    }else load();
     return ()=>{
       disposed=true;
+      observer?.disconnect();
       flight.current?.dispose();
       flight.current=null;
     };
-  },[active]);
+  },[active,home]);
   useEffect(()=>{
     flight.current?.set(index,mode,hour,earned,paused);
   },[index,mode,hour,sealMask,paused,ready]);
@@ -182,36 +196,55 @@ export default function MountainStage({region,progress,select,start,clock,setClo
     cruise(false);setIssue(false);setMode(next);
     if(next==='scroll')setReady(false);
   }
+  function openRegion(id){
+    // Passive changes (tour and flying) only change the current destination.
+    // Only an explicit click enters the lesson.
+    if(home){
+      if(ready)changeMode('near');
+      select(id,'enter');
+      return;
+    }
+    select(id);
+    if(active)changeMode('roam');
+  }
   function tilt(e){
     if(active||e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const box=stage.current.getBoundingClientRect();
     stage.current.style.setProperty('--turn',3*((e.clientX-box.left)/box.width-.5)+'deg');
     stage.current.style.setProperty('--lean',-3*((e.clientY-box.top)/box.height-.5)+'deg');
   }
-  return <div ref={stage} className="wd-stage" data-view={mode} data-mode={ready?mode:'scroll'} onPointerMove={tilt}
+  return <div ref={stage} className={home?'wd-stage wd-overview':'wd-stage'} data-view={mode} data-mode={ready?mode:'scroll'} onPointerMove={tilt}
       onPointerLeave={()=>{
         stage.current.style.removeProperty('--turn');
         stage.current.style.removeProperty('--lean');
       }} role="group" aria-label="八境地图">
     <div className="wd-layer">
-      {!ready&&<Scroll {...{index,relics,hour}}/>}
+      {(home||!ready)&&<Scroll {...{index,relics,hour}}/>}
       {active&&<canvas ref={canvas} className="wd-fly" tabIndex={ready&&roam?0:-1}
-        aria-label="御剑巡境。用 WASD 或方向键移动，拖动转向，点击地面飞行。靠近灵兽自动迎战。"/>}
+        aria-label={roam?'御剑巡境。用 WASD 或方向键移动，拖动转向，点击地面飞行。靠近灵兽自动迎战。':close?region.place+'近景，横向拖动转动视角':'八境山水全景'}/>}
       {(!ready||mode==='far')&&regions.map((r,i)=><button key={r.id} type="button" className="wd-pin" data-realm={r.id}
         ref={el=>{pins.current[i]=el;}} style={{'--x':r.pos[0]+'%', '--y':r.pos[1]+'%'}}
-        onClick={()=>{select(r.id);if(active)changeMode('roam');}} aria-pressed={r===region}
-        aria-label={r.place+'，'+r.skill+'，已破 '+scores[r.id]+' / '+r.moves.length+' 招'}>
-        <i>{relics.includes(r.id)?<Icon name="check" size={15}/>:numerals[i+1]}</i>
+        onClick={()=>openRegion(r.id)} aria-pressed={r===region}
+        aria-label={(home?'进入第'+numerals[i+1]+'境，':'')+r.place+'，'+r.skill+'，已破 '+scores[r.id]+' / '+r.moves.length+' 招'}>
+        <i>{!home&&relics.includes(r.id)?<Icon name="check" size={15}/>:numerals[i+1]}</i>
+        {home&&relics.includes(r.id)&&<span className="wd-complete" aria-hidden="true"><Icon name="check" size={13}/></span>}
         <strong>{r.place}</strong><small>{r.skill}</small>
       </button>)}
     </div>
     {ready&&roam&&<Compass {...{relics,index}} open={()=>changeMode('far')}/>}
     {!issue&&<div className="wd-weatherbar">
-      <button type="button" className="wd-3d" onClick={()=>changeMode(active?'scroll':'roam')}>
-        <Icon name={active?'map':'cube'} size={17}/>{active?'水墨图':'3D 巡境'}
-      </button>
-      {ready&&(roam?<button type="button" className="wd-tour" onClick={()=>{setMode('near');cruise(true);}}>自动巡游</button>:
-        <button type="button" className="wd-aerial" onClick={()=>changeMode('roam')}>返回御剑</button>)}
+      {home&&ready&&close&&<button className="wd-aerial" type="button" onClick={()=>changeMode('far')}>
+        <Icon name="map" size={16}/>返回全景
+      </button>}
+      {home&&ready&&!roam&&<button className="wd-ride" type="button" onClick={()=>changeMode('roam')}>
+        <Icon name="compass" size={16}/>自由御剑
+      </button>}
+      {home&&ready&&mode==='far'&&<button type="button" className="wd-tour" onClick={()=>{setMode('near');cruise(true);}}>自动巡游</button>}
+      {(!home||!active||ready&&mode==='far')&&<button type="button" className="wd-3d" onClick={()=>changeMode(active?'scroll':home?'far':'roam')}>
+        <Icon name={active?'map':'cube'} size={17}/>{active?'水墨图':home?'3D 全景':'3D 巡境'}
+      </button>}
+      {ready&&roam&&<button type="button" className="wd-tour" onClick={()=>{setMode('near');cruise(true);}}>自动巡游</button>}
+      {!home&&ready&&!roam&&<button type="button" className="wd-aerial" onClick={()=>changeMode('roam')}>返回御剑</button>}
       <label><Icon name={hour>1.5?'moon':'sun'} size={16}/>
         <select aria-label="八境时辰" value={clock} onChange={e=>setClock(e.target.value)}>
           <option value="auto">随修炼 · {hours[Math.round(autoHour)]}</option>
@@ -224,7 +257,9 @@ export default function MountainStage({region,progress,select,start,clock,setClo
       3D 暂不可用，仍可点图选境　×</button>}
     {ready&&close&&<div className="wd-flybar">
       <button type="button" aria-label="上一境" onClick={()=>{cruise(false);step(-1);}}><Icon name="back" size={16}/></button>
-      <b aria-live="polite">{region.place}</b>
+      {home?<button type="button" className="wd-enter" aria-label={'进入'+region.place+' · '+region.skill}
+        onClick={()=>openRegion(region.id)}>进入<b aria-live="polite">{region.place}</b></button>:
+        <b aria-live="polite">{region.place}</b>}
       <button type="button" aria-label="下一境" onClick={()=>{cruise(false);step(1);}}><Icon name="arrow" size={16}/></button>
       <button type="button" aria-pressed={tour} onClick={()=>cruise(!tour)}>{tour?'暂停巡游':'自动巡游'}</button>
     </div>}

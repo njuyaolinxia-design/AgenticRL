@@ -137,3 +137,9 @@ export const sections=[
 ];
 
 export const glossary=Object.fromEntries(sections.flatMap(section=>section.terms.map(t=>[t.id,t])));
+
+// Search in place or from the standalone dictionary with the same aliases.
+export const normalizeTerm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s_·-]/g,'');
+const index=Object.fromEntries(Object.values(glossary).map(t=>[t.id,
+  [t.label,t.english,t.aliases,t.id,t.definition,t.example].map(normalizeTerm)]));
+export const matchesTerm=(term,query)=>index[term.id].some(value=>value.includes(query));

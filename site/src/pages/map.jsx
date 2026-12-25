@@ -109,14 +109,14 @@ export default function MapPage(){
   const visible=domains.map(d=>d.modules.filter(m=>matches(m)&&(filter==='all'||filter===result(m)||opened.includes(m.id))));
   const ids=visible.flat().map(m=>m.id);
   const all=ids.every(n=>opened.includes(n));
-  return <Layout title="RL Infra 知识地图" description="从一次尝试到搭建训练平台。八境学习路线、22 个知识模块、自测与先修查询。">
+  return <Layout title="RL Infra 知识目录与先修" description="从一次尝试到搭建训练平台。八境学习路线、22 个知识模块、自测与先修查询。">
     <main className="sm-page">
       <StudyMap {...{area,plan,select}}/>
       <TrainingLoop visit={visit}/>
       <Planner checks={plan.checks} visit={visit} target={target} set={setTarget} route={path}/>
       <div className="arl-wrap map-shell" id="catalog">
         <aside className="map-nav">
-          <Link className="map-head" to={routeTo(area.id)+'#route'}>返回八境地图 ↑</Link>
+          <Link className="map-head" to="/">返回 3D 总图 ↑</Link>
           {domains.map((d,i)=><a key={i} href={'#d'+(i+1)} aria-current={i===current?'location':undefined} onClick={()=>domain(i)}><span>{numerals[i+1]}</span>{d.title}</a>)}
           <Link to="/progress/">修炼手记 · 查漏补缺 →</Link>
           <Link to="/infra/">工程进阶 · 预备课与 11 章 →</Link>

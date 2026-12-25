@@ -1,6 +1,6 @@
 /* Keep the paper and brush accents from the shared academy theme. */
 .arl-nav .nav-group{position:relative}
-.arl-nav .nav-aux,.arl-nav .nav-caption,.arl-links a.nav-root svg{display:none}
+.arl-nav .nav-aux,.arl-nav .nav-caption,.arl-links .nav-root:not(.nav-trigger) svg{display:none}
 .arl-links .nav-root{
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;
   min-height:44px;white-space:nowrap;line-height:1.5;font-size:clamp(15px,1.26vw,16px);
@@ -57,15 +57,15 @@
   .arl-links .nav-panel a{padding-inline:9px;gap:6px;font-size:16px;letter-spacing:0}
   .arl-links .nav-panel a.current::after{display:none}
   .arl-links .nav-panel .current svg{color:var(--red)}
-  .arl-links a.nav-root{justify-self:start;font-size:16px;letter-spacing:0;gap:6px;padding:0 9px}
-  .arl-links a.nav-root svg{display:block}
+  .arl-links .nav-root:not(.nav-trigger){justify-self:start;font-size:16px;letter-spacing:0;gap:6px;padding:0 9px}
+  .arl-links .nav-root:not(.nav-trigger) svg{display:block}
   .arl-nav .nav-aux{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .arl-nav .nav-aux a{display:flex;align-items:center;font-size:14px;color:var(--muted);gap:5px}
   .arl-nav .arl-links a:focus-visible{outline-offset:-2px}
 }
 @media(max-width:400px){
-  .arl-nav .nav-panel a,.arl-links a.nav-root{padding-inline:7px;font-size:15px}
-  .arl-links .nav-panel svg,.arl-links a.nav-root svg{display:none}
+  .arl-nav .nav-panel a,.arl-links .nav-root:not(.nav-trigger){padding-inline:7px;font-size:15px}
+  .arl-links .nav-panel svg,.arl-links .nav-root:not(.nav-trigger) svg{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
   .arl-links .nav-trigger svg{transition:transform .16s ease-out}
@@ -86,3 +86,19 @@
   .arl-nav .arl-tools .arl-album svg{display:none}
   .arl-nav .arl-tools .arl-album{padding-inline:2px}
 }
+
+.arl-nav .nav-help{display:inline-flex;align-items:center;gap:5px;min-width:34px;min-height:44px;justify-content:center;text-decoration:none;color:var(--jade);white-space:nowrap}
+.nav-help span{font:700 14px/18px Georgia,serif;border:1.5px solid currentColor;border-radius:50%;width:20px;height:20px;text-align:center}
+.nav-help b{font-size:14px;font-weight:500}
+.arl-nav .arl-album{width:35px}
+@media(min-width:931px){
+  .arl-nav .arl-links{gap:clamp(17px,2.5vw,42px)}
+  .arl-nav .arl-tools{gap:5px}
+}
+@media(min-width:931px) and (max-width:1080px){
+  .arl-nav .arl-links{gap:16px}
+  .arl-nav .arl-tools :is(.repo-icon,.tool-rule){display:none}
+}
+@media(max-width:480px){.arl-nav .arl-tools{gap:0}.arl-nav .arl-album{width:32px}}
+@media(max-width:390px){.arl-nav .nav-help b{display:none}}
+@media(max-width:355px){.arl-nav .arl-tools .arl-album svg{display:block}}

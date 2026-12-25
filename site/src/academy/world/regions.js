@@ -2,7 +2,7 @@
 // Each exercise is deterministic. No learner data or runtime model calls.
 export const regions=[
   {
-    id:'ferry', place:'问津渡', skill:'强化学习', spirit:'引路锦鲤', pos:[19,84], title:'雾中第一桨',
+    id:'ferry', place:'问津渡', skill:'强化学习基础', spirit:'引路锦鲤', pos:[19,84], title:'雾中第一桨',
     reward:'观水印', power:'在百工坊查看排队情况，找到第 24 份代码补丁。',
     tool:'先分清看到的、选择的和得到的分数，再连成一步。',
     modules:[1,2,4,5,6,9], journey:[1,2,3,4,5,6], systems:[], chapters:[], frameworks:[],
@@ -11,7 +11,7 @@ export const regions=[
     moves:['划船过江', '给记录分类', '看懂测试结果'],
   },
   {
-    id:'mill', place:'百工坊', skill:'训练流水线', spirit:'水车灵獭', pos:[50,88], title:'水车停不下来',
+    id:'mill', place:'百工坊', skill:'采样与组批', spirit:'水车灵獭', pos:[50,88], title:'水车停不下来',
     reward:'疏流印', power:'去赤炉山分清每单占用的空间，也能在归档塔验印、在问道峰筛卷。',
     tool:'每秒送来的比处理的少，排队的答卷才会越来越少。',
     modules:[7,8], journey:[], systems:[1,2,3], chapters:[], frameworks:['transferqueue','openrlhf'],
@@ -29,7 +29,7 @@ export const regions=[
     moves:['能放几条', '多开一页', '腾出空间'],
   },
   {
-    id:'gate', place:'云枢关', skill:'异步调度', spirit:'传信仙鹤', pos:[84,45],title:'两关换新模型',
+    id:'gate', place:'云枢关', skill:'同步与异步', spirit:'传信仙鹤', pos:[84,45],title:'两关换新模型',
     reward:'验令印', power:'去明镜湖找出缺分的卷子、核对评分规则、算出差值总和。',
     tool:'要查一份答案到底用了哪版模型，就按单号查实际作答时留下的记录。',
     modules:[13,14,15],journey:[],systems:[5],chapters:['hybrid','async'],frameworks:['areal','slime','laminar'],
@@ -38,7 +38,7 @@ export const regions=[
     moves:['何时放行', '核对版本', '选两份答卷'],
   },
   {
-    id:'lake',place:'明镜湖',skill:'算法与数值',spirit:'镜中灵狐',pos:[49.5,53],title:'镜里的假零分',
+    id:'lake',place:'明镜湖',skill:'算法与评估',spirit:'镜中灵狐',pos:[49.5,53],title:'镜里的假零分',
     reward:'明辨印', power:'在竹隐林找到账目，分清哪些记录会被清掉、哪些还需核实。',
     tool:'没收到成绩就先留空。先确认整组有几份卷、哪些已经判完，再算平均分。',
     modules:[3,8,9],journey:[5],systems:[2],chapters:['objectives','mismatch'],frameworks:['rllm'],
@@ -65,7 +65,7 @@ export const regions=[
     moves:['谁已交卷', '印章丢了', '整组结束了吗', '别记两次账'],
   },
   {
-    id:'peak',place:'问道峰',skill:'实战与复现',spirit:'守峰白龙',pos:[63,20.5],title:'白龙的验收单',
+    id:'peak',place:'问道峰',skill:'性能与实战',spirit:'守峰白龙',pos:[63,20.5],title:'白龙的验收单',
     reward:'求证印', power:'回问津渡追查每一桨留下的凭据。',
     tool:'同样条件下比每秒能用多少份。保留每次测量的结果，写清出了问题怎么恢复。',
     modules:[19,20,21,22],journey:[6],systems:[4,6],chapters:['capstone'],frameworks:[],

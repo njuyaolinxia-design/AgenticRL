@@ -1,12 +1,12 @@
-import {boatPath,stops} from './volume/route';
-import {projectProgress} from './verlProject/route';
+import {roomPath} from './roomRoute';
+
 import {relicPath} from './growth/route';
 import ChallengeLink from './challenge/ChallengeLink';
 import EngineerLink from './engineer/EngineerLink';
 import ProjectLink from './verlProject/ProjectLink';
 import React,{useState} from 'react';
 import Link from '@docusaurus/Link';
-import RealmChart from './RealmChart';
+
 import {Icon,numerals,pad} from './common';
 import {dimensions,concept,modules} from './curriculum';
 import {advanced,advancedPath} from './tracks';
@@ -32,37 +32,19 @@ function Readings({region}){
   </details>;
 }
 
-function RoutePanel({area,select,plan}){
-  const {recommended}=plan;
-  const {id,label,place,number,done,total,next}=area;
-  return <section className="sm-panel" data-station={id} aria-live="polite">
-    <div className="sm-between">
-      <div className="arl-kicker">第{numerals[number]}境<em/>{place}</div>
-      <span>完成 {done} / {total} 项</span>
-    </div>
-    <h2>{label}</h2>
-    <p>{area.goal}</p>
-    <div className="sm-proof"><b>学完能做什么</b>{area.proof}</div>
-    <div className="sm-action">
-      {next?<><small>{next.retry?'先订正这道题':'下一步'} · {dimensions[next.kind]}</small>
-        <Link className="arl-btn" to={next.path}>{next.title}<Icon name="arrow" size={17}/></Link>
-      </>:recommended?<button className="arl-btn" onClick={()=>select(recommended.id)}>本境已完成 · 前往{recommended.place}<Icon name="arrow"/></button>:
-        <Link className="arl-btn" to={projectProgress(plan.saved).path}>八境已完成 · 挑战 verl 综合实战<Icon name="arrow"/></Link>}
-    </div>
-    <div className="sm-between sm-forks">
-      <Link to={boatPath(id)} className="arl-link"><Icon name="experiment" size={16}/>小船实验 · {stops.find(s=>s.id===id).label}</Link>
-      <a href="#steps" className="arl-link">本境清单 <Icon name="chevron" size={16}/></a>
-      <Link to={'/world/?realm='+id} className="arl-link"><Icon name="compass" size={17}/>去{place}历练</Link>
-    </div>
-  </section>;
-}
-
 export function StudyMap({area,plan,select}){
-  const {items,counts,done,total,recommended,complete,temporary}=plan;
+  const {items,counts,done,total,complete,temporary}=plan;
   const after=items[area.number];
+  const [expanded,expand]=useState(false);
+  React.useEffect(()=>{
+    const sync=()=>expand(window.location.hash==='#steps');
+    sync();
+    window.addEventListener('hashchange',sync);
+    return ()=>window.removeEventListener('hashchange',sync);
+  },[area.id]);
   return <div className="arl-wrap sm-guide" id="route">
     <header className="sm-header">
-      <div><h1>知识地图</h1><p>跟着四份代码补丁学强化学习系统（RL Infra），从理解 AI 的一次尝试，到搭建能从故障中恢复的训练平台。</p></div>
+      <div><h1>知识目录与先修</h1><p>按境查课程清单，或搜索 22 个知识模块。想按顺序学习，请回<Link to="/">3D 全景地图</Link>。</p></div>
       <nav aria-label="地图快捷入口">
         <a href="#loop"><Icon name="refresh" size={17}/>看训练流程</a>
         <a href="#planner"><Icon name="map" size={17}/>查先修</a>
@@ -71,25 +53,24 @@ export function StudyMap({area,plan,select}){
       </nav>
     </header>
     {temporary&&<p role="alert" className="sm-warning">浏览器没能保存进度。刷新页面后，本次记录可能丢失。</p>}
-    <div className="sm-stage">
-      <RealmChart items={items} active={area.id} onSelect={select}/>
-      <RoutePanel {...{area,select,plan}}/>
-    </div>
-    <div className="sm-between sm-legend">
-      <span>点地名选境 · 荐 为推荐 · 勾为已完成 · ! 待订正</span>
-      {recommended&&area!==recommended?
-        <button className="arl-link" onClick={()=>select(recommended.id)}>回到推荐 · {recommended.place} <Icon name="back" size={16}/></button>:
-        <span>可自由选学，按编号走能先打好基础。</span>}
-    </div>
     <div className="sm-stats" aria-label="八境学习进度">
       <b>全程 {done} / {total}<small><Link to="/progress/">已完成 {complete} 境 · 查手记</Link></small></b>
       {counts.map(c=><div key={c.kind}><span>{c.label}</span> <strong>{c.done}/{c.total}</strong>
         <i aria-hidden="true"><i style={{width:(100*c.done/c.total)+'%'}}/></i></div>)}
     </div>
     <section id="steps" className="sm-steps" aria-labelledby="sm-list-title">
-      <div className="sm-between"><h2 id="sm-list-title">{area.place} · 学习清单</h2>
-        <a href="#route" className="arl-link">切换境地 <Icon name="map" size={16}/></a></div>
-      <p>按顺序做，已完成的可以跳过。自测按最近一次答案计算，实操要通过验收，突破要先打完本境招式。</p>
+      <div className="sm-between sm-pick" data-station={area.id}>
+        <label id="sm-list-title">按境查课
+          <select value={area.id} onChange={e=>select(e.target.value)}>
+            {items.map(a=><option key={a.id} value={a.id}>{a.place} · {a.label}</option>)}
+          </select>
+        </label>
+        <Link className="arl-link" to={roomPath(area.id)}>进入{area.place} <Icon name="arrow" size={16}/></Link>
+      </div>
+      <p>{area.goal}</p>
+      {area.next?.retry&&<div className="sm-action"><Link to={area.next.path}>订正上次的自测 · {area.next.title}</Link></div>}
+      <details className="sm-syllabus" key={area.id} open={expanded} onToggle={e=>expand(e.currentTarget.open)}>
+        <summary>{area.place} · 学习清单　{area.done} / {area.total}</summary>
       <ol>{area.steps.map((x,i)=><li key={x.kind+x.key}>
         <Link to={x.path} data-state={x.done?'done':x.retry?'retry':'open'}>
           <span>{x.done?<Icon name="check" size={16}/>:pad(i+1)}</span>
@@ -109,6 +90,7 @@ export function StudyMap({area,plan,select}){
         {after?<button className="arl-link" onClick={()=>select(after.id,true)}>去{after.place} <Icon name="arrow" size={17}/></button>:
           <Link className="arl-link" to="/docs/advanced/capstone/">综合实验 <Icon name="arrow" size={17}/></Link>}
       </div>
+      </details>
     </section>
   </div>;
 }

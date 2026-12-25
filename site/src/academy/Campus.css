@@ -1,0 +1,49 @@
+.wd-world.campus{padding-top:clamp(16px,2.1vw,28px);max-width:1340px}
+.campus-atlas:focus,.wd-world.campus #room:focus{outline:none}
+.campus-atlas[hidden]{display:none}
+.campus-heading,.campus-caption{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.campus-heading{padding-inline:6px;margin-bottom:20px}
+.campus-heading .arl-kicker{margin-bottom:5px;letter-spacing:.085em}
+.campus-heading h1{display:inline-block;font:700 clamp(31px,3.25vw,49px)/1.25 "Kaiti SC",KaiTi,var(--serif);margin-right:20px}
+.campus-heading h1 span{font:700 .94em/1 Georgia,serif;letter-spacing:-.03em}
+.campus-caption>span,.campus-heading p{text-wrap:balance}
+.campus-heading p{display:inline-block;font:500 clamp(15px,1.28vw,17px)/1.75 var(--serif);color:var(--muted)}
+.campus-start{flex-shrink:0}
+.campus-land{box-shadow:0 8px 32px #132d2512;border-radius:9px;overflow:hidden}
+.campus-caption{padding-block:9px 13px;color:var(--muted);font-size:15px}
+.campus-caption .arl-link{min-height:44px;white-space:nowrap}
+.campus-directory{border-block:1px solid var(--line);padding:4px 0}
+.campus-directory summary{display:flex;align-items:center;gap:9px;cursor:pointer;font:600 17px var(--serif);color:var(--jade);min-height:48px;list-style:none}
+.campus-directory summary::-webkit-details-marker{display:none}
+.campus-directory summary small{font:400 14px var(--ifm-font-family-base);color:var(--muted)}
+.campus-directory summary svg:last-child{margin-left:auto}
+.campus-directory[open] summary svg:last-child{transform:rotate(180deg)}
+.campus-directory>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--wash);padding:21px 4%;margin:6px 0}
+.campus-directory section{display:flex;flex-direction:column;align-items:flex-start}
+.campus-directory section b{font:700 18px/1.7 var(--serif);margin-bottom:6px}
+.campus-directory section :is(a,button){min-height:42px;display:inline-flex;align-items:center;color:var(--jade);font-size:15px}
+.campus-legacy>.arl-link{margin-bottom:14px;min-height:40px}
+@media(max-width:1060px){
+ .campus-heading p{display:block;margin-top:4px}
+ .campus-heading{margin-bottom:15px}
+}
+@media(max-width:670px){
+ .campus-heading{display:grid;grid-template-columns:1fr auto;gap:7px 6px;padding-inline:0}
+ .campus-heading>div{display:contents}
+ .campus-heading .arl-kicker{margin:0;grid-column:1/-1;font-size:13px}
+ .campus-heading h1{font-size:clamp(23px,6.8vw,30px);margin:0;white-space:nowrap}
+ .campus-heading p{grid-column:1/-1;grid-row:3;font-size:14px;line-height:1.6;margin:0}
+ .campus-heading .campus-start{padding:8px 10px;gap:6px;min-width:0;min-height:44px;font-size:14px;letter-spacing:0}
+ .campus-caption{font-size:14px;gap:10px}
+ .campus-caption>span span{display:inline-block;text-wrap:balance}
+ .campus-caption .arl-link{gap:3px;font-size:13px}
+ .campus-directory>div{grid-template-columns:1fr}
+ .campus-directory section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+ .campus-directory section b{grid-column:1/-1;font-size:16px}
+ .campus-directory section :is(a,button){font-size:14px;min-height:44px}
+}
+@media(max-width:380px){
+ .campus-heading .campus-start svg{display:none}
+ .campus-heading .campus-start{padding-inline:7px;font-size:13px}
+ .campus-heading h1{font-size:22px}
+}

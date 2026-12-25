@@ -17,7 +17,7 @@ export default function VolumeLink({saved,journal=false}){
       {journal&&<p>电脑复现{plan.cpu?'已核对':'待验证'}　·　补代码{plan.code?'已核对':'待验证'}</p>}
     </div>
     <div>
-      <Link className="arl-link" to={started?plan.path:'/volume/'}>{!started?'从问津渡试航':plan.complete?(plan.code?'进阶 · 接手 verl':'去电脑实操'):(plan.next.record?'复练':'继续')+' · '+plan.next.title} <Icon name="arrow" size={18}/></Link>
+      <Link className="arl-link" to={started?plan.path:'/?realm=ferry&step=read#room'}>{!started?'从问津渡试航':plan.complete?(plan.code?'进阶 · 接手 verl':'去电脑实操'):(plan.next.record?'复练':'继续')+' · '+plan.next.title} <Icon name="arrow" size={18}/></Link>
       {journal&&<Link to="/progress/?view=voyages#jr-detail-title">查看九项记录与订正</Link>}
     </div>
   </section>;

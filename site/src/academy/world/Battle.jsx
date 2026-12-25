@@ -52,17 +52,17 @@ function Hints({region, round, ready}) {
   </div>;
 }
 
-function MoveRecord({moveId}) {
+function MoveRecord({moveId,embedded}) {
   const {battles} = useLearning();
   const record = battles[moveId];
   return <div className="wd-move-record">
     {record&&<span>本招答对 {record.correct} / {record.attempts} 次</span>}
     <StudyResult item={'battles.'+moveId}/>
-    <Link className="arl-link wd-journal" to="/progress/">修炼手记<Icon name="arrow" size={15}/></Link>
+    {!embedded&&<Link className="arl-link wd-journal" to="/progress/">修炼手记<Icon name="arrow" size={15}/></Link>}
   </div>;
 }
 
-function Prize({region, result, next, choose, exit, progress}) {
+function Prize({region, result, next, choose, exit, progress, continueTo}) {
   const task=mainQuest(useCurriculum());
   const guided=new URLSearchParams(useLocation().search).get('mentor')===region.id;
   const passed=progress.passed.includes(region.id);
@@ -73,7 +73,7 @@ function Prize({region, result, next, choose, exit, progress}) {
   return <div className="wd-prize">
     <div><Seal region={region}/>
       <div><h3>{result.repeat?'再战告捷 · ':result.inherited?'旧印进阶 · ':'获得法宝 · '}{region.reward}</h3>
-        <strong>{passed?'已获道印，可重考':'已解锁本境突破考核'}</strong></div>
+        <strong>{continueTo?'已通过本境自测':passed?'已获道印，可重考':'已解锁本境突破考核'}</strong></div>
     </div>
     <div className="wd-ascension">
       <div><b>{progress.level} · {seals} / {regions.length} 道印</b>
@@ -82,6 +82,7 @@ function Prize({region, result, next, choose, exit, progress}) {
     </div>
     <p><b>法宝用法</b>　{region.power}</p>
     <p>{region.tool}</p>
+    {continueTo||<>
     {!guided&&learnFirst&&<p>突破会用到估值和折扣，建议学完第四关再考。</p>}
     <Companion stage="battle" activity={region.id}/>
     {region.id==='peak'&&<PeakReport/>}
@@ -100,10 +101,11 @@ function Prize({region, result, next, choose, exit, progress}) {
         </button>
       </div>
     </details>
+    </>}
   </div>;
 }
 
-export default function Battle({region, progress, choose, exit, replay, requestedMove, advanceReview}) {
+export default function Battle({region, progress, choose, exit, replay, requestedMove, advanceReview, continueTo}) {
   const {id, moves, place, spirit} = region;
   const {scores, stars, relics, next} = progress;
   const [round, move] = useState(()=>openingRound(region,scores[id],requestedMove,replay));
@@ -118,8 +120,12 @@ export default function Battle({region, progress, choose, exit, replay, requeste
   const remaining = moves.length-round-Number(solved);
   const Trial = trials[id];
   const ready = supports[id].filter(item=>relics.includes(item));
+  const entered=useRef(false);
 
   useEffect(()=>{
+    // Embedded encounters start at the room introduction. Only focus a
+    // new move after the learner explicitly advances within this battle.
+    if(continueTo&&!entered.current){entered.current=true;return;}
     title.current?.focus({preventScroll:true});
     title.current?.scrollIntoView({block:'nearest'});
   }, [round]);
@@ -173,7 +179,7 @@ export default function Battle({region, progress, choose, exit, replay, requeste
     </aside>
     <div className="wd-ring">
       <header><h2 tabIndex={-1} ref={title}>第{numerals[round+1]}招 · {moves[round]}</h2>
-        <button type="button" className="wd-exit" onClick={exit}><Icon name="map" size={16}/>返回地图</button>
+        {!continueTo&&<button type="button" className="wd-exit" onClick={exit}><Icon name="map" size={16}/>返回地图</button>}
       </header>
       {!solved&&<Hints key={round} {...{region, round, ready}}/>}
       <div inert={solved || undefined}>
@@ -184,11 +190,11 @@ export default function Battle({region, progress, choose, exit, replay, requeste
         {result.clean&&<span className="wd-star"> <Star/> 一击破招</span>}
         <p>{result.message}</p>
         {solved&&(remaining===0 ?
-          <Prize {...{region, result, next, choose, exit, progress}}/> :
+          <Prize {...{region, result, next, choose, exit, progress, continueTo}}/> :
           <button type="button" className="wd-btn wd-primary wd-advance" onClick={advance}>
             下一招 · {moves[round+1]} <Icon name="arrow" size={17}/>
           </button>)}
-        <MoveRecord moveId={moveId}/>
+        <MoveRecord moveId={moveId} embedded={!!continueTo}/>
       </div>}
     </div>
   </section>;

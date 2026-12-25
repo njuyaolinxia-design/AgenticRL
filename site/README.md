@@ -1,14 +1,15 @@
 # 问道 AI Infra · 网站维护指南
 
-[中文站首页](https://njuyaolinxia-design.github.io/ai-infra-wendao/) · [AI Infra 江湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/) · [入门六关](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/) · [知识地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/) · [框架实践](https://njuyaolinxia-design.github.io/ai-infra-wendao/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/ai-infra-wendao/blog/rss.xml)
+[中文站首页](https://njuyaolinxia-design.github.io/ai-infra-wendao/) · [新手指南](https://njuyaolinxia-design.github.io/ai-infra-wendao/?guide=1) · [入门六关](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/) · [知识目录](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/) · [框架实践](https://njuyaolinxia-design.github.io/ai-infra-wendao/practice/) · [数学题入门](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/start/intro/) · [博客订阅](https://njuyaolinxia-design.github.io/ai-infra-wendao/blog/rss.xml)
 
-本站聚焦 RL Infra，用 Docusaurus 构建并通过 GitHub Pages 发布。游戏世界「AI Infra 江湖」的第一卷「山河问道」把八境任务和系统实战串在一起。初次接触 RL，可以从[第一关](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/1/)掌舵开始。想查单个概念，可以直接进入知识地图。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/ai-infra-wendao/infra/)用一节[显存预备课](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/advanced/memory/)和 11 节工程课把硬件、算法和真实系统连起来。
+本站聚焦 RL Infra，用 Docusaurus 构建并通过 GitHub Pages 发布。游戏世界「AI Infra 江湖」的第一卷「山河问道」把八境任务和系统实战串在一起。初次接触 RL，可以从[问津渡](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=ferry&step=read#room)开始。想查单个概念，可以直接进入知识目录。框架实践收录 11 个项目的站内教程。[工程进阶](https://njuyaolinxia-design.github.io/ai-infra-wendao/infra/)用一节[显存预备课](https://njuyaolinxia-design.github.io/ai-infra-wendao/docs/advanced/memory/)和 11 节工程课把硬件、算法和真实系统连起来。
 
 第四关后可以先做[选路加练](https://njuyaolinxia-design.github.io/ai-infra-wendao/crossing/)，也可在仓库根目录执行 `python3 site/static/labs/crossing.py`。学完六关，沿着[系统实战](https://njuyaolinxia-design.github.io/ai-infra-wendao/systems/)跟踪四份补丁从生成到恢复的过程。在[视频与教材](https://njuyaolinxia-design.github.io/ai-infra-wendao/library/)按问题选读。
 
 ## 第一卷 · 山河问道
 
-- [八境随船实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/)按 [route.js](src/academy/volume/route.js) 的顺序串起试航、组批、显存、同步、更新、重试、恢复和提速。[独立验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/?realm=audit#lesson)换一份故障记录。进度单独保存，优先推荐上次没通过的项目，保留原有 64 项主线和道印。
+- 首页与旧地址 `/world/` 共用 [Campus.jsx](src/academy/Campus.jsx)。地名、技术副标题和出场顺序取自 [regions.js](src/academy/world/regions.js)。每境依次讲概念、做实验、闯关自测、看代码。以[问津渡](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=ferry&step=read#room)为例，链接中的 `step` 可填 `read`、`lab`、`battle` 或 `code`。书签记录在 `arl.room.v1`，只看讲解或代码不记成绩。
+- 旧地址 `/volume/?realm=ferry#lesson` 进入同一境的实验。问津渡讲两桨过江，绕礁 0 分、靠岸 +1 分、碰撞 −1 分。明镜湖和 CPU 训练项目单独考一次选路，选对 +1，选错 −1。网页里的代码输出是预览，维护时用 `npm run check:volume` 与 Python 的实际输出比对。[独立验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/?realm=audit#lesson)另给一份故障记录。
 - 从[终端练习](https://njuyaolinxia-design.github.io/ai-infra-wendao/foundations/#terminal)进入[电脑实操区](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/#workshop)。参考实现和补代码练习分别生成 `run/report.json` 与 `practice-run/report.json`。[网页](src/academy/volume/Workshop.jsx)只在本机核对汇总，预览示例不计分。手记保留通过标记，无法凭报告证明代码来源。
 - 在 `site/` 下执行 `python3 build-pairs.py`，把[小船项目](static/labs/boat/README.md)打包成 `static/labs/boat.zip`。执行 `npm run check:volume` 检查故障处理、断点恢复、`assemble.py` 组装练习、网页与 CPU 的逐批结果和手记复习。修改训练规则或种子后，同步核对 [draws.js](src/academy/volume/draws.js) 与 [model.js](src/academy/volume/model.js)。默认独立评估命中数从 136/256 提升至 220/256，判分耗时随设备而变。
 
@@ -67,7 +68,7 @@
 
 ## 新手指南与工程师独立挑战
 
-第一次来可从[三步演练](https://njuyaolinxia-design.github.io/ai-infra-wendao/?guide=1)认识课程、地图与手记。完成工程师路线后，试着独立处理[四张故障工单](https://njuyaolinxia-design.github.io/ai-infra-wendao/challenge/)。先查日志、引用源码，再做对照实验，交付修复、验收和回滚方案。网页按结构化选择和复测结果判分，自述留给自己或同伴复核。草稿和成绩只存于当前浏览器，可导出交接单。
+第一次来可从[新手指南](https://njuyaolinxia-design.github.io/ai-infra-wendao/?guide=1)了解知识范围与学习顺序。完成工程师路线后，试着独立处理[四张故障工单](https://njuyaolinxia-design.github.io/ai-infra-wendao/challenge/)。先查日志、引用源码，再做对照实验，交付修复、验收和回滚方案。网页按结构化选择和复测结果判分，自述留给自己或同伴复核。草稿和成绩只存于当前浏览器，可导出交接单。
 
 解压[实验包](https://njuyaolinxia-design.github.io/ai-infra-wendao/labs/incident-lab.zip)后，进入 incident 目录运行 `python3 punctuation.py pairs-events.jsonl`，在 96 份 CPU 训练答卷上注入标点变化并检查反例。其余三案用教学模型推演运行条件，未在 GPU 集群复现。运行 `npm run check:challenge` 可检查四案规则、复习与复判脚本。
 
@@ -113,7 +114,7 @@
 
 ## 一条主线看八境
 
-[知识地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/)按上课顺序列出每一境的目标、练习清单、独立验收和下一境会用到的记录。点开「看训练流程」，可以换一条测试或模拟回信重发，观察四份补丁怎样影响训练。已有目标可用「查先修」生成一条去重的学习路线，逐项自测。编号仍对应原有的 22 个知识模块。
+[知识目录](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/)按上课顺序列出每一境的目标、练习清单、独立验收和下一境会用到的记录。点开「看训练流程」，可以换一条测试或模拟回信重发，观察四份补丁怎样影响训练。已有目标可用「查先修」生成一条去重的学习路线，逐项自测。编号仍对应原有的 22 个知识模块。
 
 - 主线共 64 项，分别是 6 盏入门灯、17 个实验、22 道情境自测、11 项实操验收和 8 次突破考核。每个成果只计一次。选读文章和查看答案不加分，地图自测按最近一次回答计入进度。
 - [修炼手记](https://njuyaolinxia-design.github.io/ai-infra-wendao/progress/)按主题安排每日三课与到期复习。知识自测可完成今日「知」，并进入错题、订正和复习队列。原有 92 项主题进度、课程题首答正确率与主线进度分别统计。清空手记会删除知识自测记录。
@@ -121,18 +122,18 @@
 
 ## AI Infra 江湖 · 八境历练
 
-[展开山河图](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/)，在八境里挑战 26 招。八境均可直达，点「本境学习路线」能回到知识地图的对应清单。战斗首胜获得法宝，突破考核全对获得道印。各项成绩互相独立。
+[八境总图](https://njuyaolinxia-design.github.io/ai-infra-wendao/)收录 26 招。点地名进入课程，在第三步「闯关自测」挑战灵兽。战斗首胜获得法宝，突破考核全对获得道印。各项成绩互相独立。
 
 | 地点 | 动手过招 | 能带到下一境的法宝 |
 | --- | --- | --- |
-| [问津渡](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=ferry) · 3 招 | 掌舵、读记录、区分动作与反馈 | 观水印帮你在百工坊找到排队的补丁 |
-| [百工坊](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=mill) · 3 招 | 调节水车，消除积压 | 疏流印帮你在赤炉山算清每单占用的空间 |
-| [赤炉山](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=kiln) · 3 招 | 调节并发，观察多存一个词元怎样挤占显存，再回收空闲缓存页接新单 | 量炉印能在云枢关标出模型就绪时刻和版本差 |
-| [云枢关](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=gate) · 3 招 | 拨动时钟，检查生成回执，挑出训练时仍可用的两份答卷 | 验令印能在明镜湖核对原卷与判题版本 |
-| [明镜湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=lake) · 3 招 | 找出超时被误记的零分，重评原卷，重算每份成绩与均值的差 | 明辨印能在竹隐林定位外部原账和缺失回执 |
-| [竹隐林](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=bamboo) · 3 招 | 重建沙箱后核对外部记录，逐单决定复用结果、隔离或重试 | 查账印能在归档塔核对两本账，也能在问道峰补全记录 |
-| [归档塔](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=tower) · 4 招 | 从提交记录推断中断后应重跑哪些任务 | 复卷印帮你在问道峰核对实验条件和回滚记录 |
-| [问道峰](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/?realm=peak) · 4 招 | 剔除过期回答，调并发，做三组同题对照，交出复验卷 | 求证印能帮你回问津渡追查每一桨的凭据 |
+| [问津渡](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=ferry) · 3 招 | 掌舵、读记录、区分动作与反馈 | 观水印帮你在百工坊找到排队的补丁 |
+| [百工坊](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=mill) · 3 招 | 调节水车，消除积压 | 疏流印帮你在赤炉山算清每单占用的空间 |
+| [赤炉山](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=kiln) · 3 招 | 调节并发，观察多存一个词元怎样挤占显存，再回收空闲缓存页接新单 | 量炉印能在云枢关标出模型就绪时刻和版本差 |
+| [云枢关](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=gate) · 3 招 | 拨动时钟，检查生成回执，挑出训练时仍可用的两份答卷 | 验令印能在明镜湖核对原卷与判题版本 |
+| [明镜湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=lake) · 3 招 | 找出超时被误记的零分，重评原卷，重算每份成绩与均值的差 | 明辨印能在竹隐林定位外部原账和缺失回执 |
+| [竹隐林](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=bamboo) · 3 招 | 重建沙箱后核对外部记录，逐单决定复用结果、隔离或重试 | 查账印能在归档塔核对两本账，也能在问道峰补全记录 |
+| [归档塔](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=tower) · 4 招 | 从提交记录推断中断后应重跑哪些任务 | 复卷印帮你在问道峰核对实验条件和回滚记录 |
+| [问道峰](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=peak) · 4 招 | 剔除过期回答，调并发，做三组同题对照，交出复验卷 | 求证印能帮你回问津渡追查每一桨的凭据 |
 
 问道峰通关后可下载《ai-infra-wendao-模拟复验卷.txt》。卷中保留三组原始记录、有效吞吐的计算方法和调回原并发数的条件。数据来自固定教学模拟，真机性能和训练效果还需另行验证。
 
@@ -140,11 +141,11 @@
 
 ### 御剑巡境
 
-[八境地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/) 默认展示 3D 巡境。初到问津渡，向前飞近引路锦鲤，就能开始第一招。每收一枚法印，身边会多一颗星光。
+[八境地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/)默认俯瞰全景，在支持 WebGL 2 的设备上点「自由御剑」进入巡境。在问津渡飞近引路锦鲤，就能开始第一招。每收一枚法印，身边会多一颗星光。
 
 - 电脑用 WASD 或方向键移动，按住画面横拖转向。手机用左下角摇杆移动，在场景里横划转向。点按地面也能移动。
 - 点「寻兽」自动飞向当前灵兽，再点一次或按 Esc 取消。返回地图会停在原处，点「迎战」可立即重试，飞远再靠近也能再战。
-- 左上角「俯瞰八境」可直接选境。想看风景就选「自动巡游」，选「返回御剑」继续操控角色。右上角可以切换晨岚、晚霞、月夜，默认随已破招数渐变。
+- 左上角「俯瞰八境」可直接选境。想看风景就选「自动巡游」，选「自由御剑」继续操控角色。右上角可以切换晨岚、晚霞、月夜，默认随已破招数渐变。
 - 载入期间水墨图即可选关。设备不支持 WebGL 2 时自动保留水墨图，也可手动切换。两种视图共用学习进度。飞行位置只在当前页面往返战斗时保留，刷新后会从所选区域的出发点开始。
 
 **存档。** 每破一招就保存到当前浏览器的 `arl.world.v1`。老玩家保留已通过的招式、法印和境界。旧版已过两招的区域可从第三招继续，新增招式和星星留给自己挑战。重玩不会扣星，也不会重复发印。八境存档第 3 版还保存每境考核次数、最佳成绩和旧版境界下限。在法宝囊清空八境存档会保留书院六关的印谱与行舟泊位。清除站点数据会删除本浏览器的全部学习进度。
@@ -192,21 +193,21 @@ npm run check:labs
 
 这些实验在浏览器中使用教学数据。第三、四关更新小型动作估值表，第五关只算个人得分减去组内均值，省略 GRPO 的归一化、损失和梯度。第六关比较统计口径。要验证真实训练效果，需要额外的模型、测试集和可复现实验。
 
-每关答对第一题，水墨地图上对应的雾会变淡。答对第二题点灯、收印。在「我的印谱」里点朱印可以做一道新题，翻看答案，或去对应的系统实战课。六关全通后，首页主按钮通往系统实战。
+入门六课提供更详细的讲解和例子。看完讲解再做实验，每课答对两题就点灯收印。在「我的印谱」里点朱印可以做一道新题，翻看答案，或去对应的系统实战课。
 
-小舟和主按钮始终指向第一盏还没点亮的灯。跳读后，可用「上次看到」单独返回上次浏览的未通关课程。复习已通关的课程不会改写书签。第一题已通过时，「继续答题」会打开第二题。成绩和阅读书签只保存在当前浏览器，支持同源标签页同步和旧成绩。清除站点数据或确认重新开始会重置记录。浏览器限制存储时仍可学习，刷新后进度可能丢失。
+成绩和阅读书签只保存在当前浏览器，支持同源标签页同步和旧成绩。清除站点数据会重置记录。浏览器限制存储时仍可学习，刷新后进度可能丢失。
 
-首页先显示六关水墨地图。支持 WebGL 2 时会自动淡入与「自由漫游」共用的三维河谷，点击路牌行舟，点预览里的链接上课。可随时切换「水墨地图」和「3D 行舟」。Tab 逐项查看，Esc 关闭预览。首页滚轮始终用于翻页。三维视图会在页面不可见时暂停，持续低帧率时降低分辨率或停下自动运镜。省流量、偏好减少动态效果和不支持 WebGL 的设备默认保留原画。
+首次进入首页会先展示指南，选择从问津渡开始或自由探索后，浏览器记住选择（`arl.intro.v2`）。顶栏的问号可以重新打开指南。已有课程链接直接进课。想看江上书院的六处旧景，在总图下方展开「找课程与工具」，选择「3D 行舟赏景」。
 
 主动进入「自由漫游」后可拖动环顾、滚轮或双指缩放、点关卡行舟。键盘支持方向键、加减号、0 复原视角、Esc 退出。交互实验和答题需要启用 JavaScript。
 
 ### 三维行舟与学习进度
 
-首页的「随进度」按十二道题的答对数推进天色。第一题答对后回首页可见朝晖，两题答对后转晴岚，同一关答对两题才会点灯。重复答题不会多计。水墨地图和三维河谷都使用这份进度。
+行舟场景的「随进度」按十二道题的答对数推进天色。同一关答对两题才会点灯，重复答题不会多计。八境总图按破招数推进天色。
 
 点站牌或开启「沿江巡游」会暂时按沿途位置预览晨雾、晴岚、碧空、晚霞、暮色、月夜，返程时倒放。选回「随进度」就能回到自己的泊位和天色。手动选定晨雾、晚霞或月夜后，行舟也会保持该时辰。预览不会修改答题记录。
 
-「自由漫游」沿用首页时辰。点「船夫特写」可近看撑篙，用复原视角键或数字 0 返回。「沿江巡游」每 8 秒驶向相邻一站，至两端折返。手动操作会停在所选站点，页面隐藏时暂停计时。
+点「船夫特写」可近看撑篙，用复原视角键或数字 0 返回。「沿江巡游」每 8 秒驶向相邻一站，至两端折返。手动操作会停在所选站点，页面隐藏时暂停计时。
 
 `src/academy/riverBanks.js` 分河段复用四种植被和山石网格，`riverPath.js` 控制机位与时辰。`puntsman.js` 的船夫和 `riverLife.js` 的白鹤、花瓣在网页里逐帧计算，随船体和河岸一起参与倒影。Blender 工程里只有静态模型。
 
@@ -216,7 +217,7 @@ npm run check:labs
 
 ### 山水、云雾与运镜
 
-首页开场用约 4 秒从贴近水面的机位向前推进。选关时按镜头到桥洞的距离提前降低视角。连续改选会接着当前的高度过渡。漫游从泊位直接起步。减弱动态效果时，首页默认展示可选关的水墨地图。
+行舟从泊位直接起步。选关时按镜头到桥洞的距离提前降低视角。连续改选会接着当前的高度过渡。
 
 - `src/academy/riverInk.js` 将笔触、纸色和不同尺度的噪声收进一张 256 × 256 纹理。山石使用相邻顶点的平均颜色柔化切面，近岸保留皴纹，远山随距离淡入雾色。
 - `src/academy/riverClouds.js` 用椭球限定流云的范围。根据视线穿过椭球的长度和内部纹理计算浓淡，水中的倒影与正景共用同一组云。它是实时近似，未做逐像素的完整体积光照模拟。
@@ -247,7 +248,7 @@ blender --background --factory-startup --python-exit-code 1 --python tools/ink/b
 - [术语词典](https://njuyaolinxia-design.github.io/ai-infra-wendao/glossary/)和正文气泡共用 `src/academy/glossary.js`。悬停、键盘聚焦或点按虚线词可查看释义，按 Esc 或点按空白处关闭。
 - `src/academy/tracks.js` 把显存预备课与 11 节工程课映射到 22 个知识模块，同时提供术语搜索。正文见 `docs/advanced/`。进阶估算工具用 `budget.js` 中的显式单位与假设。
 - `static/labs/system01.py` 至 `system06.py` 由 Webpack 直接读成课内代码，运行输出用单独一行 `# 运行输出` 分隔。改动后执行 `python3 check-labs.py`，核对真实结果。脚本需要 Python 3.10 或以上。综合实验的 `run_pairs.sh check` 在指定版本的 verl 仓库执行，GPU 操作不随站点构建运行。
-- `src/academy/Panorama.jsx` 负责首页选关和预览，`landmarks.js` 按 2001 × 786 的原画标注景物、路牌与停船位置。`landscape.js` 管理三维场景的按需加载、暂停和释放。
+- `src/academy/world/MountainStage.jsx` 负责总图、视角与选境，`src/academy/room/RealmRoom.jsx` 组织四步课程。`landscape.js` 管理行舟赏景的三维场景加载、暂停和释放。
 - `src/academy/progress.js` 读取旧成绩并管理书签。`RiverLights.jsx` 绘制水墨地图的雾、灯、船和通关反馈的六盏灯。`common.jsx` 包含印谱复习题，题目顺序与六关一致。
 - `src/academy/BoatTour.jsx` 管理主动进入的全屏漫游，`voyage.js` 绘制三维河谷。修改场景后，检查反复开关游览窗口是否释放渲染资源。
 - `static/img/` 包含首页山水图、六关场景图和书法字体。更新字体时一起核对 [Ma Shan Zheng 字体许可](static/img/MaShanZheng-OFL.txt) 和标题用字。
@@ -263,9 +264,9 @@ npm run build && npm run check
 npm run serve
 ```
 
-`check-build.mjs` 检查讲解、算例、引用与题库结构、模拟器输出和守恒关系、知识地图依赖、站内链接、静态资源、页面正文、项目入口和订阅源。`check-runtime.mjs` 用 jsdom 在离线环境加载构建产物并运行脚本，验证地图预览、印谱、滚轮、分组导航、目录高亮依赖、代码差异着色、文档跳转与计算器。自定义主导航必须保留 `.navbar`，Docusaurus 会读取其高度。`check-progress.mjs` 连续模拟答题、重载、复习和清空，并验证禁用存储时的行为。布局与 WebGL 仍需在浏览器检查。
+`check-build.mjs` 检查讲解、算例、引用与题库结构、模拟器输出和守恒关系、知识目录依赖、站内链接、静态资源、页面正文、项目入口和订阅源。`check-runtime.mjs` 用 jsdom 在离线环境加载构建产物并运行脚本，验证地图预览、印谱、滚轮、分组导航、目录高亮依赖、代码差异着色、文档跳转与计算器。自定义主导航必须保留 `.navbar`，Docusaurus 会读取其高度。`check-progress.mjs` 连续模拟答题、重载、复习和清空，并验证禁用存储时的行为。布局与 WebGL 仍需在浏览器检查。
 
-1. 在手机窄屏和桌面端打开首页、六课目录、系统实战、视频与教材、知识地图与框架实践。确认鼠标、触屏和键盘都能进入课程。
+1. 在手机窄屏和桌面端打开首页、六课目录、系统实战、视频与教材、知识目录与框架实践。确认鼠标、触屏和键盘都能进入课程。
 2. 每关操作一次实验并重置，先选错再答对。刷新页面核对进度，在测试用浏览器里确认取消清空和确认清空两种结果。
 3. 按默认参数运行选路实验，六趟后应改走远岸。对照评分器颠倒前后的正确率，并检查队列实验中版本差限制是否改变了拒收数。
 4. 检查减少动态效果、WebGL 不可用和浏览器限制存储时的阅读体验。访问旧教程、恢复实验和博客深链接。
@@ -274,4 +275,4 @@ npm run serve
 
 ## 图像和字体
 
-首页沿用原创的江上书院长卷。六关插画以一张精灵图加载，题字取自 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，使用 Google Fonts 提供的字形子集并随站分发 [SIL 开放字体许可证](static/img/MaShanZheng-OFL.txt)。首页按需载入 Three.js，漫游中的船、河道、山石与亭阁均由程序建模。
+首页使用八境山水图。六关插画以一张精灵图加载，题字取自 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，使用 Google Fonts 提供的字形子集并随站分发 [SIL 开放字体许可证](static/img/MaShanZheng-OFL.txt)。首页按需载入 Three.js，漫游中的船、河道、山石与亭阁均由程序建模。

@@ -2,15 +2,17 @@
 
 **从一叶扁舟，到万卡集群。** 这是一个中文互动学习网站，当前主线是强化学习训练系统（RL Infra）。
 
-**[第一次来，去问津渡掌舵 →](https://njuyaolinxia-design.github.io/ai-infra-wendao/journey/1/)**　·　[回首页继续学习](https://njuyaolinxia-design.github.io/ai-infra-wendao/)　·　[知识地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/)
+**[第一次来，打开新手指南 →](https://njuyaolinxia-design.github.io/ai-infra-wendao/?guide=1)**　·　[回八境总图继续学习](https://njuyaolinxia-design.github.io/ai-infra-wendao/)　·　[查知识目录与先修](https://njuyaolinxia-design.github.io/ai-infra-wendao/map/)
 
-[![问道 AI Infra 的水墨山河，点击进入学习首页](site/static/img/river.jpg)](https://njuyaolinxia-design.github.io/ai-infra-wendao/)
+[![问道 AI Infra 八境山河图，点击进入学习首页](site/static/img/eight-realms.webp)](https://njuyaolinxia-design.github.io/ai-infra-wendao/)
 
-前方有礁石，直行还是绕开？先选一次航向，再翻开三张记录卡，把「看到了什么、做了什么、得了几分」分清楚。答对两题，就能点亮第一盏灯。第一关用手机就能玩，无需写代码或准备显卡。
+[问津渡的第一课](https://njuyaolinxia-design.github.io/ai-infra-wendao/?realm=ferry&step=read#room)从一个问题开始。绕开礁石得 0 分，为什么还值得绕？读完小船的三项记录，拖动船舵，自己划两桨。靠岸得 +1 分，碰到障碍扣 1 分。用手机就能试，无需写代码或准备显卡。
 
 ## 第一卷 · 山河问道
 
-点亮第一盏灯后，试试[八境随船实验](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/)。从看懂一条试航记录开始，到 [AI Infra 江湖](https://njuyaolinxia-design.github.io/ai-infra-wendao/world/)各境练习。第三批发出 16 道题，收到 16 行评分，为什么还不能训练？找出异常、恢复训练，再验证合并判分能否提速。最后用一份新工单做[独立验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/?realm=audit#lesson)。
+在 [3D 全景地图](https://njuyaolinxia-design.github.io/ai-infra-wendao/)上点一个地名，每境依次讲概念、做实验、闯关自测、读代码。下次回来可以接着上次的步骤学。到了明镜湖，我们把两桨过江简化成一次选路，用代码观察每批得分怎样改变下一次的选择。
+
+第三批发出 16 道题，收到 16 行评分，为什么还不能训练？沿途找出异常、恢复训练，再验证合并判分能否提速。最后用一份新工单做[独立验收](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/?realm=audit#lesson)。
 
 第一次用命令行，可以先做[终端练习](https://njuyaolinxia-design.github.io/ai-infra-wendao/foundations/#terminal)。在[电脑实操区](https://njuyaolinxia-design.github.io/ai-infra-wendao/volume/#workshop)下载小船项目，解压后进入 `boat.py` 所在目录，运行 `python3 boat.py`，再导入 `run/report.json`。只需 Python 3.10+。手机上可以先预览实测报告。跑通后，在 `practice.py` 补齐三条规则，再用 `assemble.py` 自己接好一批训练，验证故障时能否安全停下。
 
