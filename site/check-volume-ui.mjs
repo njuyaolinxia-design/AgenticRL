@@ -6,7 +6,27 @@ export async function checkVolume(withPage,site){
   function controls(w,doc,ready){
     const q=s=>doc.querySelector(s),all=s=>[...doc.querySelectorAll(s)];
     const read=()=>JSON.parse(w.localStorage.getItem(learningKey));
-    const lab=id=>ready(()=>q('.vo-lab[data-lab="'+id+'"]')&&!q('.vo-feedback'),id);
+    const stages=()=>all('.vo-lab .lab-steps li').map(el=>el.dataset.done);
+    function checkNext(unlocked){
+      const buttons=all('.vo-lab .lab-dock .rr-next');
+      assert.equal(buttons.length,1,'操作栏始终只保留一个下一步');
+      const [button]=buttons;
+      assert(!button.closest('fieldset'),'下一步不能被禁用的表单锁住');
+      assert.equal(button.disabled,!unlocked);
+      assert.match(button.textContent,/下一步/);
+      assert.match(button.textContent,unlocked?/挑战/:/闯关/);
+      return button;
+    }
+    async function lab(id){
+      await ready(()=>q('.vo-lab[data-lab="'+id+'"]')&&!q('.vo-feedback'),id);
+      if(id==='audit')return;
+      assert(q('.vo-lab .lab-goal')?.textContent.trim(),id+' 实验目标');
+      assert(q('.vo-lab .lab-hint')?.textContent.trim(),id+' 操作提示');
+      const progress=stages();
+      assert(progress.length>=2&&progress.every(value=>['true','false'].includes(value)),id+' 实验步骤');
+      assert(!q('.vo-lab fieldset').disabled);
+      checkNext(false);
+    }
     const group=i=>[...all('.vo-lab .vo-pick')[i].querySelectorAll('button')];
     const pick=(i,j)=>group(i)[j].click();
     function fill(index,value){
@@ -19,15 +39,22 @@ export async function checkVolume(withPage,site){
     async function submit(pass=true){
       const id=q('.vo-lab').dataset.lab;
       await ready(()=>q('.vo-check:enabled'),id+' 提交');
+      if(id!=='audit')checkNext(false);
       q('.vo-check').click();
       await ready(()=>q('.vo-feedback')&&read()?.voyages[id]?.last===pass,id+' 反馈与记录');
       assert.equal(!!q('.vo-retry'),!pass);
       assert(q('.vo-lab fieldset').disabled);
+      if(id!=='audit'){
+        checkNext(pass);
+        if(pass)assert(stages().every(value=>value==='true'),id+' 通过后标记所有操作');
+        assert(q(pass?'.lab-replay':'.lab-retry'));
+      }
     }
     async function next(id){
       await submit();
-      q('.vo-feedback .rr-next').click();
-      await ready(()=>q('.rr-room[data-step=battle] .wd-arena'));
+      const from=q('.vo-lab').dataset.lab;
+      q('.lab-dock .rr-next').click();
+      await ready(()=>q('.rr-room[data-realm='+from+'][data-step=battle] .wd-arena'),from+' 下一步到本境闯关');
       // Other tests play the full guardian. Here verify that advanced
       // readers can enter code directly, and that it leads to the next room.
       q('.rr-steps button[data-step=code]').click();
@@ -43,21 +70,30 @@ export async function checkVolume(withPage,site){
       await lab(id);
       if(id!=='audit')assert.equal(w.location.href,site+path(id));
     }
-    return {q,all,read,lab,group,pick,fill,submit,next};
+    return {q,all,read,lab,group,pick,fill,submit,next,stages,checkNext};
   }
 
   const saved=await withPage('volume/?realm=ferry#lesson',async(w,doc,ready)=>{
-    const {q,all,read,lab,pick,fill,submit,next}=controls(w,doc,ready);
+    const {q,all,read,lab,pick,fill,submit,next,stages,checkNext}=controls(w,doc,ready);
     await lab('ferry');
     assert.equal(w.location.href,site+path('ferry'),'legacy lab URL');
     assert(q('.steer input'));
+    assert.deepEqual(stages(),['false','false']);
+    assert.match(q('.vo-check').textContent,/划第一桨/);
+    checkNext(false).click();
+    assert.equal(w.location.href,site+path('ferry'));
+    assert(!read()?.voyages?.ferry);
     await submit(false);
-    q('.vo-feedback button').click();
+    q('.lab-retry').click();
     await lab('ferry');
     fill(0,78);
     await ready(()=>q('.steer-log').textContent.includes('右侧航道'));
     q('.vo-check').click();
     await ready(()=>q('.steer-log').textContent.includes('0 分'));
+    assert.deepEqual(stages(),['true','false']);
+    assert.match(q('.vo-check').textContent,/划第二桨/);
+    checkNext(false);
+    assert.equal(read().voyages.ferry.attempts,1,'绕礁只算第一桨，不重复计分');
     fill(0,50);
     await ready(()=>q('.steer-log').textContent.includes('木栈桥'));
     await next('mill');
@@ -65,6 +101,11 @@ export async function checkVolume(withPage,site){
     assert.deepEqual([r.first,r.last,r.attempts,r.correct],[false,true,2,1]);
     q('.vo-tickets button:nth-child(2)').click();
     await ready(()=>all('.vo-tickets [aria-pressed=true]').length===2);
+    fill(1,'B03-03');
+    await submit(false);
+    q('.lab-retry').click();
+    await lab('mill');
+    assert.equal(all('.vo-tickets [aria-pressed=true]').length,2,'重试时保留已选的重复编号');
     fill(1,'B03-02');
     await next('kiln');
     pick(0,1);
@@ -74,9 +115,33 @@ export async function checkVolume(withPage,site){
     pick(0,2);
     await ready(()=>all('.vo-lab .vo-pick').length===2);
     pick(1,1);
-    await submit();
-    assert(q('.vo-feedback .rr-next').textContent.includes('挑战'));
+    await next('lake');
     return {[learningKey]:w.localStorage.getItem(learningKey)};
+  });
+
+  await withPage(path('ferry'),async(w,doc,ready)=>{
+    const {q,lab,fill,submit,read,stages}=controls(w,doc,ready);
+    await lab('ferry');
+    fill(0,86);
+    await ready(()=>q('.steer-log').textContent.includes('右侧航道'));
+    q('.vo-check').click();
+    await ready(()=>q('.steer-log').textContent.includes('0 分'));
+    fill(0,98);
+    await submit(false);
+    q('.lab-retry').click();
+    await lab('ferry');
+    assert.deepEqual(stages(),['true','false'],'第二桨失败后从绕礁的位置继续');
+    assert.match(q('.vo-check').textContent,/划第二桨/);
+    fill(0,50);
+    await ready(()=>q('.steer-log').textContent.includes('木栈桥'));
+    await submit();
+    assert.deepEqual(stages(),['true','true']);
+    const passed=read().voyages.ferry;
+    q('.lab-replay').click();
+    await lab('ferry');
+    assert.deepEqual(stages(),['false','false']);
+    assert.match(q('.vo-check').textContent,/划第一桨/);
+    assert.deepEqual(read().voyages.ferry,passed,'再练一次只重置操作，保留已得成绩');
   });
 
   await withPage(path('lake'),async(w,doc,ready)=>{

@@ -1,0 +1,83 @@
+/* The step rail describes actions taken, never an answer key. */
+.rr-lab .lab-task {
+  --lab-inset:clamp(18px,2.8vw,36px);
+  --lab-clearance:calc(122px + env(safe-area-inset-bottom,0px));
+  padding:var(--lab-inset) var(--lab-inset) 0;
+}
+.lab-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.lab-task .lab-heading h3 {margin:0;font:700 clamp(21px,3vw,24px)/1.4 var(--serif)}
+.lab-goal {flex:1 1 270px;color:var(--ink);line-height:1.65;font-weight:500;text-wrap:pretty}
+.lab-steps {
+  display:flex;align-items:center;list-style:none;gap:10px;
+  padding:10px 14px;margin:12px 0 16px;border-radius:5px;
+  color:var(--muted);background:var(--wash)
+}
+.lab-steps li {
+  flex:auto;display:flex;align-items:center;gap:8px;
+  margin:0;line-height:1.45;font-size:15px;text-wrap:balance
+}
+.lab-steps li:last-child {flex:0 0 auto}
+.lab-steps li:not(:last-child)::after {content:'';height:1px;flex:auto;min-width:8px;background:var(--line)}
+.lab-steps li>span {
+  display:inline-grid;place-items:center;flex-shrink:0;width:23px;height:23px;
+  border-radius:50%;border:1px solid var(--soft-gray);font:600 14px/1 Georgia,serif;
+}
+.lab-steps [aria-current],.lab-steps [data-done=true] {color:var(--jade);font-weight:600}
+.lab-steps [aria-current]>span {color:#fffdf2;background:#a53d28;border-color:#a53d28}
+.lab-steps [data-done=true]>span {background:#205447;border-color:#205447;color:#fffdf2}
+.lab-steps [data-done=true]:not(:last-child)::after {background:var(--jade);opacity:.55}
+.lab-task fieldset:focus {outline:none}
+.lab-task :is(button,select,input):focus-visible {outline:2px solid var(--jade);outline-offset:2px}
+.lab-task fieldset :is(button,select,input,[data-show-on-entry]) {scroll-margin-bottom:var(--lab-clearance)}
+.lab-task .vo-feedback {scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom,0px));margin-bottom:15px}
+.lab-task .vo-feedback p {margin:4px 0}
+.lab-task .vo-feedback b {color:var(--jade)}
+.lab-task .vo-feedback.vo-retry b {color:var(--red)}
+
+/* Keep the two actions inside this exercise, including when the reader
+   scrolls past a long list of controls. No fixed overlay outside the card. */
+.lab-dock {
+  position:sticky;bottom:0;z-index:3;
+  margin:6px calc(-1 * var(--lab-inset)) 0;
+  border-top:1px solid var(--line);border-radius:0 0 6px 6px;
+  padding:12px var(--lab-inset) max(15px,env(safe-area-inset-bottom,0px));
+  background:var(--sheet);box-shadow:0 -8px 14px -14px #102d254d
+}
+.lab-hint {font-size:15px;color:var(--jade);line-height:1.5;margin-bottom:9px;text-wrap:pretty}
+.lab-buttons {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lab-buttons :is(.arl-btn,.lab-locked,.lab-replay) {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:46px;gap:7px;width:auto;line-height:1.4;letter-spacing:0;margin:0
+}
+.lab-buttons .arl-btn,.lab-buttons .lab-locked {padding:9px 19px;border-radius:5px;font-size:16px}
+.lab-buttons .lab-replay {color:var(--jade);font-size:15px}
+.lab-dock .lab-locked {border:1px solid var(--line);color:var(--muted);background:var(--paper)}
+.lab-task .lab-buttons .vo-check {margin-top:0;min-height:46px}
+.lab-dock button:disabled {box-shadow:none;transform:none;cursor:not-allowed}
+.lab-dock .vo-check:disabled {opacity:1;color:var(--muted);background:var(--wash);border-color:var(--line)}
+@media(max-width:620px){
+  .rr-lab .lab-task {--lab-inset:14px}
+  .lab-heading {display:block}
+  .lab-goal {font-size:15px;margin-top:4px}
+  .lab-steps {margin:9px 0 12px;padding:9px 10px;gap:7px}
+  .lab-steps li {gap:6px;font-size:14px}
+  .lab-steps li>span {width:20px;height:20px;font-size:13px}
+  .lab-dock {padding-top:10px;padding-bottom:max(11px,env(safe-area-inset-bottom,0px))}
+  .lab-hint {font-size:14px;margin-bottom:7px}
+  .lab-buttons {gap:7px}
+  .lab-dock .lab-buttons button {padding:8px 11px;font-size:15px;gap:5px;min-width:0}
+  .lab-dock .lab-buttons .lab-replay {padding-inline:2px;flex-shrink:0}
+  .lab-dock .lab-buttons .rr-next {width:auto}
+  .lab-dock .lab-buttons .vo-check,.lab-dock .lab-buttons .lab-retry {flex:1}
+}
+@media(max-width:365px){
+  .lab-steps {padding-inline:6px;gap:4px}
+  .lab-steps li {gap:4px;font-size:13px}
+  .lab-steps li:not(:last-child)::after {min-width:4px}
+  .lab-dock .lab-buttons button {font-size:14px;padding-inline:7px;gap:3px}
+}
+@media(max-height:440px){
+  .lab-dock {position:static}
+  .rr-lab .lab-task {--lab-clearance:10px}
+  .lab-task .vo-feedback {scroll-margin-bottom:10px}
+}

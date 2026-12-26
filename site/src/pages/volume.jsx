@@ -78,7 +78,7 @@ export default function Volume(){
           <p>工单会更换批次、故障和耗时。提交后查看诊断，通过后还能换一份。</p>
           <Link to="/progress/?view=voyages#jr-detail-title">查看实验与验收记录 <Icon name="arrow" size={16}/></Link>
         </div>
-        <Exercises id="audit" plan={plan} continueTo={<Link className="arl-btn" to="#handoff">接手真实框架 <Icon name="arrow" size={16}/></Link>}/>
+        <Exercises id="audit" continueTo={<Link className="arl-btn" to="#handoff">接手真实框架 <Icon name="arrow" size={16}/></Link>}/>
       </section>
       <Handoff saved={saved}/>
     </main>

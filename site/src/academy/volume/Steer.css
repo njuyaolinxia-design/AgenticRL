@@ -1,6 +1,28 @@
-.steer>svg{display:block;width:100%;max-width:500px;margin:14px auto;border-radius:6px}
+.steer>svg{display:block;width:100%;margin:auto;border-radius:6px}
 .steer label{display:block;font-weight:600;color:var(--jade)}
-.steer input{margin:0;display:block;width:100%;height:41px;accent-color:var(--jade)}
-.steer-help{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:-5px}
-.steer-log{margin-block:10px;font-size:15px;background:var(--wash);padding:10px 14px;border-radius:4px}
+.steer input{margin:0;display:block;width:100%;height:44px;accent-color:var(--jade);cursor:pointer;touch-action:pan-y}
+.steer input:disabled{cursor:default}
+.steer-help{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:-6px;font-weight:400}
+.steer-log{margin-block:10px;font-size:15px;background:var(--wash);padding:8px 12px;border-radius:4px;font-variant-numeric:tabular-nums}
+.steer-log>div{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px}
+.steer-log b,.steer-log strong:not(.vo-red){color:var(--jade)}
+.steer-log strong{white-space:nowrap}
+@media(min-width:720px){
+  .steer{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:22px;align-content:center;margin-bottom:18px}
+  .steer>svg{grid-column:1;grid-row:1/3;align-self:center}
+  .steer>label{align-self:end}
+  .steer-log{align-self:start;margin-bottom:0}
+  .steer>svg+.steer-log{grid-row:1/3;align-self:center;margin:0}
+}
+@media(max-width:719px){
+  .steer>svg{max-width:360px;max-width:clamp(236px,calc(100svh - 515px),360px);margin-bottom:6px}
+  .lab-task[data-lab=ferry] .lab-heading{display:flex;align-items:baseline;gap:4px 12px}
+  .lab-task[data-lab=ferry] .lab-goal{flex:auto;font-size:14px}
+  .lab-task[data-lab=ferry] .lab-steps{margin:9px 0 12px;padding:8px 10px}
+  .lab-task[data-lab=ferry] .lab-heading h3{font-size:20px}
+}
+@media(max-width:380px){
+  .steer-log{padding:8px;font-size:14px}
+  .steer-log>div{gap:6px}
+}
 @media(prefers-reduced-motion:no-preference){.steer-boat{transition:transform .55s ease-in-out}}

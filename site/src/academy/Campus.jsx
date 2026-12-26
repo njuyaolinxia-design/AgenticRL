@@ -142,6 +142,8 @@ export default function Campus({legacy=false}){
       const room=document.getElementById('room');
       room?.focus({preventScroll:true});
       room?.scrollIntoView({block:'start'});
+      // Leave room for the first control above a sticky action bar on short screens.
+      room?.querySelector('[data-show-on-entry]')?.scrollIntoView({block:'nearest'});
     });
     return ()=>cancelAnimationFrame(frame);
   },[stageId,step,inRoom]);

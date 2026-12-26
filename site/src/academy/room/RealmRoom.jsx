@@ -5,7 +5,6 @@ import {byId,regions,trialPath} from '../world/regions';
 import {Guardian} from '../world/Atlas';
 import Battle from '../world/Battle';
 import Exercises from '../volume/Exercises';
-import {boatPlan} from '../volume/route';
 import {guide} from '../volume/guide';
 import {notebook} from './notebook';
 import '../volume/Volume.css';
@@ -75,7 +74,7 @@ function Practice({id,step,curriculum,continueTo}){
   </div>;
   if(lab)return <div className="rr-lab">
     {retry&&record?.last===false&&<small className="rr-revisit">上次未通过，可以继续尝试。</small>}
-    <Exercises id={id} plan={boatPlan(saved)} continueTo={continueTo}/>
+    <Exercises id={id} continueTo={continueTo}/>
   </div>;
   return <>
     <p className="rr-brief">{transitions[id]}</p>
@@ -118,7 +117,7 @@ export default function RealmRoom({id,step,go,curriculum,back}){
   const region=byId(id),index=regions.indexOf(region);
   const page=sequence.findIndex(([key])=>key===step);
   const next=regions[index+1];
-  const targets=['动手做实验','挑战'+region.spirit,'试试代码',next?'下一境 · '+next.place:'独立验收 · 接手训练工单'];
+  const targets=['动手做实验','下一步 · 挑战'+region.spirit,'试试代码',next?'下一境 · '+next.place:'独立验收 · 接手训练工单'];
   const content=<>{targets[page]}<Icon name="arrow" size={17}/></>;
   const button='arl-btn rr-next';
   const continueTo=page===3&&!next?
